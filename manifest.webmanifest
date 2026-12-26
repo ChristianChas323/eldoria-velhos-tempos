@@ -1,0 +1,38 @@
+{
+  "id": "./?source=pwa",
+  "name": "Eldoria: Velhos Tempos",
+  "short_name": "Eldoria",
+  "description": "RPG 2D Pixel Art Full HD (100 andares, 7 heróis, contas multiplataforma e co-op online 2–4 jogadores).",
+  "version": "3.6.0",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0e0c12",
+  "theme_color": "#0e0c12",
+  "lang": "pt-BR",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
