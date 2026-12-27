@@ -3,7 +3,7 @@
   "name": "Eldoria: Velhos Tempos",
   "short_name": "Eldoria",
   "description": "RPG 2D Pixel Art Full HD (100 andares, 7 heróis, contas multiplataforma e co-op online 2–4 jogadores).",
-  "version": "3.6.0",
+  "version": "3.7.0",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

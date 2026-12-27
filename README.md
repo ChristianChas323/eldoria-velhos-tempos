@@ -1,4 +1,4 @@
-# Eldoria: Velhos Tempos — v3.6.0
+# Eldoria: Velhos Tempos — v3.7.0
 
 RPG 2D Pixel Art Full HD (100 andares, 7 heróis jogáveis, mapas sandbox gigantes, contas sincronizadas PC ↔ Celular e **Multijogador Online 2–4 jogadores**).
 
