@@ -721,6 +721,21 @@
     @media(max-width:820px){.inventory-columns{grid-template-columns:minmax(0,1fr)}.inventory-columns>.bag-column{grid-row:1}}
     @media(max-width:520px){.bag-row{grid-template-columns:minmax(0,1fr)}.bag-row>div:last-child{justify-content:flex-end}.inventory-columns button{min-height:30px}.compare-panel td,.compare-panel th{padding:3px 2px}}
   </style>
+  <style>
+    @media(min-width:640px){
+      #top-header>div:first-child{flex:0 0 232px}
+      #top-header>div:last-child{justify-content:flex-end}
+    }
+    #guide-panel{background:#14121c;border-color:#373040}
+    #guide-panel>summary{padding:10px 12px;color:#f3d399}
+    #guide-panel .guide-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 10px 10px}
+    #guide-panel section{font:12px/1.55 system-ui;color:#c5c2cf;background:#0f0e16;border:1px solid #292538;border-radius:6px;padding:10px}
+    #guide-panel h3{margin:0 0 7px;color:#ffdfa0;font-size:13px;font-weight:700}
+    #guide-panel p{margin:4px 0}
+    #guide-panel b{color:#f5f3ff}
+    #guide-panel kbd{color:#8de2ef;font:700 11px/1.2 monospace}
+    @media(max-width:700px){#guide-panel .guide-grid{grid-template-columns:1fr}}
+  </style>
   <meta name="theme-color" content="#0e0c12" />
   <link rel="manifest" href="./manifest.webmanifest" />
 </head>
@@ -734,7 +749,7 @@
             Eldoria: Velhos Tempos
           </h1>
           <p class="text-[10px] sm:text-xs text-[var(--muted-foreground,#a8a29e)] truncate">
-            RPG 16-bit • v4.0.0 • 10 Heróis • Desktop &amp; Celular
+            <span data-build-version></span> • 10 heróis • PC e celular
           </p>
         </div>
       </div>
@@ -899,31 +914,30 @@
     <!-- Collapsible Keyboard, Roster & Combat Rules Guide (collapsed on phones, open on desktop) -->
     <details id="guide-panel" class="rounded-lg border border-[var(--border,#322c3a)] bg-[var(--card,#17141d)] text-xs">
       <summary class="px-2.5 py-1.5 font-semibold text-[var(--foreground,#f5f5f4)] cursor-pointer select-none flex items-center justify-between gap-2">
-        <span class="truncate">📖 Controles, 10 Heróis &amp; Regras v3.5.0 (Solo/Continuar • Filtro/Venda • Recordes • Online 2–4P)</span>
-        <span class="text-[10px] text-[var(--muted-foreground,#a8a29e)] shrink-0">Abrir/fechar</span>
+        <span>Guia de Eldoria　·　<span data-build-version></span></span>
+        <span class="text-[10px] text-[var(--muted-foreground,#a8a29e)] shrink-0">Abrir ou fechar</span>
       </summary>
-      <div class="p-2 pt-0 grid grid-cols-1 md:grid-cols-3 gap-2">
-        <div class="p-2 rounded border border-[var(--border,#322c3a)] bg-black/25 space-y-0.5">
-          <div class="font-semibold text-[var(--foreground,#f5f5f4)]">Teclado &amp; Celular</div>
-          <div class="text-[var(--muted-foreground,#a8a29e)] leading-snug font-mono text-[11px]">
-            WASD/Joystick • Espaço/PULO • J/⚔ ATQ (mín. 1.0s)<br />
-            U/I/O/R: Habilidades (custo dobra 2x ao repetir; reseta em 10s)<br />
-            P/★ SUP • F: Esconder • G: Emote • 1/2/3: Cartas<br />
-            TAB: Trocar • B: Equip. • K: Árvore • M: Mapa • E: Ação
-          </div>
-        </div>
-        <div class="p-2 rounded border border-[var(--border,#322c3a)] bg-black/25 space-y-0.5">
-          <div class="font-semibold text-[var(--foreground,#f5f5f4)]">10 Heróis Jogáveis</div>
-          <div class="text-[var(--muted-foreground,#a8a29e)] leading-snug">
-            <strong>Baltazar</strong> (Dragão Alado) • <strong>Kirk</strong> (8 Facas &amp; Costas) • <strong>Nayel</strong> (Arco, Estrelinha &amp; Cofrinho) • <strong>Dravok</strong> (Raio &amp; Fadas Violet/Nephrites) • <strong>Irk</strong> (Chefe 5F: Clones &amp; Zonas 3s) • <strong>Kingdra</strong> (Copia &amp; Transforma) • <strong>Thalion</strong> (Portais &amp; Fogo AoE).
-          </div>
-        </div>
-        <div class="p-2 rounded border border-[var(--border,#322c3a)] bg-black/25 space-y-0.5">
-          <div class="font-semibold text-[var(--foreground,#f5f5f4)]">Sobrevivência &amp; Cadência</div>
-          <div class="text-[var(--muted-foreground,#a8a29e)] leading-snug">
-            Ataque básico a cada <strong>1,0s mínimo</strong>. Repetir a mesma habilidade dobra o custo de mana (<strong>2x → 4x → 8x</strong>) até ficar <strong>10s sem usá-la</strong>. 5♥ vidas; cada morte perde 1 artefato. Cure-se na Taverna!
-          </div>
-        </div>
+      <div class="guide-grid">
+        <section>
+          <h3>Controles</h3>
+          <p><kbd>WASD</kbd> mover　<kbd>Espaço</kbd> pular　<kbd>J</kbd> atacar</p>
+          <p><kbd>U I O</kbd> técnicas　<kbd>P</kbd> suprema　<kbd>R</kbd> magia</p>
+          <p><kbd>E</kbd> interagir　<kbd>F</kbd> esconder　<kbd>G</kbd> falar</p>
+          <p><kbd>B</kbd> mochila　<kbd>K</kbd> árvore　<kbd>M</kbd> mapa　<kbd>T</kbd> taverna</p>
+          <p>No celular, ative <b>Pad</b> no topo da página.</p>
+        </section>
+        <section>
+          <h3>Novos heróis</h3>
+          <p><b>Tyler</b> · Ative <kbd>U</kbd> e acerte um soco para lançar vento nos inimigos atrás do alvo.</p>
+          <p><b>Noctoris</b> · <kbd>U</kbd> escolhe a runa e <kbd>I</kbd> armazena até quatro. Use <kbd>O</kbd> para avançar, parar e ativar.</p>
+          <p><b>Alien Von Tek</b> · Vença o andar 20. Use <kbd>O</kbd> para trocar de arma e <kbd>P</kbd> para mirar a nave.</p>
+        </section>
+        <section>
+          <h3>Supremas e modo online</h3>
+          <p><b>30 → 35 → 40 → 45 segundos</b></p>
+          <p>No Mestre, cada nível da suprema custa <b>2 ◆</b> e aumenta o dano em 8% durante o efeito. Outros treinos custam <b>1 ◆</b>.</p>
+          <p>Quando cair, use <kbd>Tab</kbd>, <kbd>A/D</kbd> ou toque nas setas para acompanhar outro aliado, inclusive dentro das salas.</p>
+        </section>
       </div>
     </details>
   </div>
@@ -24863,14 +24877,14 @@ Object.assign(window.ELDORIA_ASSETS,{"tyler":"data:image/webp;base64,UklGRuxqAQB
       ctx.textAlign = "center";
       ctx.font = "bold 7.4px sans-serif";
       const netLbl = pubCount > 0 ? `🟢 ${pubCount} SALA(S) ABERTA(S)` : "🌐 MULTIJOGADOR";
-      let ribbonTxt = `v4.0.0 • PC & CELULAR • 10 HERÓIS • ${netLbl} • RENDALL (30F)`;
+      let ribbonTxt = `v${window.ELDORIA_BUILD.versionName} • PC & CELULAR • 10 HERÓIS • ${netLbl} • RENDALL (30F)`;
       let ribbonCol = "#f3e6c8";
       if (otaSt && otaSt.msg) {
         if (otaSt.phase === "downloading") { ribbonTxt = otaSt.msg; ribbonCol = "#7dd3fc"; }
         else if (otaSt.phase === "ready") { ribbonTxt = otaSt.msg; ribbonCol = "#86efac"; }
         else if (otaSt.phase === "checking") { ribbonTxt = otaSt.msg; ribbonCol = "#fde68a"; }
-        else if (otaSt.phase === "uptodate") { ribbonTxt = `v4.0.0 • PC & CELULAR • ✔ ATUALIZADO • ${netLbl}`; ribbonCol = "#d1fae5"; }
-        else if (otaSt.phase === "offline") { ribbonTxt = `v4.0.0 • PC & CELULAR • OFFLINE • 10 HERÓIS • ${netLbl}`; ribbonCol = "#e2d4b7"; }
+        else if (otaSt.phase === "uptodate") { ribbonTxt = `v${window.ELDORIA_BUILD.versionName} • PC & CELULAR • ✔ ATUALIZADO • ${netLbl}`; ribbonCol = "#d1fae5"; }
+        else if (otaSt.phase === "offline") { ribbonTxt = `v${window.ELDORIA_BUILD.versionName} • PC & CELULAR • OFFLINE • 10 HERÓIS • ${netLbl}`; ribbonCol = "#e2d4b7"; }
       }
       ctx.lineWidth = 1.4; ctx.strokeStyle = "#04060a";
       ctx.strokeText(ribbonTxt, VIEW_W / 2, VIEW_H - 6.5);
@@ -25032,7 +25046,7 @@ Object.assign(window.ELDORIA_ASSETS,{"tyler":"data:image/webp;base64,UklGRuxqAQB
         kingdra: "💧 Doppler + Transforma",
         thalion: "🌀 Mãos Enfaixadas",
         dravok: "🐉 Dragão (Cura +50%/25%)",
-        kirk: "🗡 8 Facas + Costas",
+        kirk: "Modo assassino • costas",
       };
       ctx.textAlign = "center"; ctx.font = "bold 7.1px sans-serif"; ctx.fillStyle = "#a5f3fc";
       ctx.fillText(passiveMap[focusId] || "", 82, 214);
@@ -25354,6 +25368,7 @@ Object.assign(window.ELDORIA_ASSETS,{"tyler":"data:image/webp;base64,UklGRuxqAQB
   const canvas = document.getElementById("game-canvas");
   const loading = document.getElementById("loading-overlay");
   const btnAccount = document.getElementById("btn-account");
+  document.querySelectorAll("[data-build-version]").forEach(el=>{el.textContent="v"+window.ELDORIA_BUILD.versionName;});
   const btnInstall = document.getElementById("btn-install");
   if(btnInstall)btnInstall.insertAdjacentHTML("afterend",`<dialog id="install-help" style="margin:auto;max-width:min(355px,90vw);background:#131725;color:#e9eefb;padding:22px;border-radius:14px;border:1px solid #bb925c;font:15px/1.5 sans-serif">
     <b style="color:#ffdf9b;font-size:19px">Instalar Eldoria 4.0.0</b>
@@ -25950,7 +25965,7 @@ Object.assign(window.ELDORIA_ASSETS,{"tyler":"data:image/webp;base64,UklGRuxqAQB
 
     // Hide overlay controls cleanly on non-gameplay screens so canvas buttons are 100% tappable in landscape!
     const inMenu = game.state === "TITLE" || game.state === "SELECT" || game.state === "GAME_OVER" || game.state === "VICTORY" || game.state === "MODAL";
-    if (gameShell) gameShell.classList.toggle("pad-menu-hide", inMenu);
+    if (gameShell) gameShell.classList.toggle("pad-menu-hide", inMenu||game.viewIndex()!==game.activeIdx);
 
     // Live open room count badge on header Online button (even on TITLE / SELECT!)
     if (btnOnline && game.netCoop) {
@@ -25966,7 +25981,7 @@ Object.assign(window.ELDORIA_ASSETS,{"tyler":"data:image/webp;base64,UklGRuxqAQB
 
     // 1.0s / 0.7s (Kirk) Attack Cooldown overlay on ATQ button
     const atkCd = h.attackCooldown || 0;
-    const atkMax = h.attackMaxCooldown || 1.0;
+    const atkMax = h.assassin>0?.5:(V4.attackTime(h)||(h.id==="kirk"?.7:h.attackMaxCooldown||1));
     if (atkCdFill) {
       const pct = atkCd > 0.01 ? Math.min(100, (atkCd / atkMax) * 100) : 0;
       atkCdFill.style.height = `${pct.toFixed(0)}%`;
