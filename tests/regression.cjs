@@ -476,6 +476,24 @@ async function online(){
   a._removeGuest(b.peerId);assert.equal(host.gold,ending);assert.equal(captain.outing.kind,"result");
   for(const g of [fourth,third,guest,host])g.netCoop.leaveRoom(true,true);
 }
+function fallback400(){
+  const {g,w,modal}=gameContext(),nc=g.netCoop;
+  g.modals.open("multiplayer");assert.match(modal.innerHTML,/Vença o andar 20/);g.modals.close();
+  nc._forcedLocal=false;
+  const servers=w.ELDORIA_MQTT_BROKERS;
+  nc.lastDiag={ts:Date.now(),okCount:2,brokers:servers.map((url,i)=>({url,ok:i!==1,ms:[100,0,30][i]}))};
+  assert.deepEqual(Array.from(nc._rankedServers()),[servers[2],servers[0],servers[1]]);
+  nc.lastDiag.ts-=301000;
+  assert.deepEqual(Array.from(nc._rankedServers()),Array.from(servers));
+  const tested=[];
+  nc._makeTransportInstance=(msg,status,urls)=>({kind:"mqtt",client:{
+    connect(){tested.push(urls[0]);status("error","WSS");},close(){}
+  }});
+  nc.joinRoom("ABC123");
+  assert.equal(nc.status,"error");assert.deepEqual(tested,Array.from(servers));
+  nc.leaveRoom(true);
+  console.log("OK | busca por código continua após falha WSS e prioriza o servidor com menor ping recente");
+}
 function routing(){
   const {g}=gameContext();
   const net=g.netCoop;
@@ -598,7 +616,7 @@ function spectator400(){
 }
 
 async function run(){
-  heroes400();account400();spectator400();
+  heroes400();account400();spectator400();fallback400();
   mapsAndSettings();expansion();ultimates();buttonsAndRoom();heroRoster();equipment();collapse();anomalies();bosses();routing();await online();
 }
 run().then(()=>process.exit(0)).catch(e=>{console.error(e);process.exit(1)});

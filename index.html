@@ -8232,7 +8232,7 @@ Object.assign(window.ELDORIA_ASSETS,{"tyler":"data:image/webp;base64,UklGRuxqAQB
           <button data-ui-act="mp-hero" data-id="${hid}" ${ok ? "" : "disabled"}
             class="px-2 py-1.5 rounded-lg border text-left transition ${sel ? "bg-amber-800/80 border-amber-300 text-amber-100 ring-1 ring-amber-300" : ok ? "bg-stone-900 border-stone-700 text-stone-200 hover:bg-stone-800 cursor-pointer" : "bg-stone-950 border-stone-800 text-stone-500 opacity-60"}">
             <div class="font-bold text-[11px] truncate">${ok ? hd.shortName : "🔒 " + hd.shortName}</div>
-            <div class="text-[9px] text-stone-400 truncate">${ok ? (hd.title || hd.role || "Herói") : "Derrote Chefe 5"}</div>
+            <div class="text-[9px] text-stone-400 truncate">${ok ? (hd.title || hd.role || "Herói") : (hid==="alien"?"Vença o andar 20":"Vença o andar 5")}</div>
           </button>`;
       }).join("");
 
@@ -8461,15 +8461,16 @@ Object.assign(window.ELDORIA_ASSETS,{"tyler":"data:image/webp;base64,UklGRuxqAQB
         const rows = (d.brokers || []).map((b) => `
           <div class="flex items-center justify-between gap-2 text-[10px] font-mono">
             <span class="${b.ok ? "text-emerald-200" : "text-red-200"} truncate">${b.ok ? "🟢" : "🔴"} ${b.host}</span>
-            <span class="${b.ok ? "text-emerald-300" : "text-red-200"} shrink-0">${b.ok ? `${b.ms}ms OK` : (b.err || "FALHA")}</span>
+            <span class="${b.ok ? "text-emerald-300" : "text-red-200"} shrink-0">${b.ok ? `Ping ${b.ms} ms · conexão ${b.setup} ms` : (b.err || "FALHA")}</span>
           </div>`).join("");
         const summary = d.okCount >= 1
-          ? `🟢 Conexão Online OK (${d.okCount}/${d.total} servidores) • WebRTC P2P: ${d.webrtc ? "Ativo" : "Relay"}`
+          ? `🟢 Conexão Online OK (${d.okCount}/${d.total} servidores) • WebRTC ${d.webrtc ? "disponível" : "indisponível"}`
           : `🔴 Sem resposta dos servidores (${d.online ? "rede bloqueando WebSocket/WSS?" : "dispositivo offline"})`;
         diagHtml = `
           <div class="p-2.5 rounded-xl border ${okCol} space-y-1.5">
             <div class="text-[10.5px] font-bold text-stone-100">${summary}</div>
             <div class="space-y-1">${rows}</div>
+            ${d.okCount?'<div class="text-[10px] text-stone-300">O ping mede o trajeto até cada servidor. A próxima sala prioriza o menor ping por 5 min.</div>':""}
           </div>`;
       }
 
@@ -17017,6 +17018,14 @@ Object.assign(window.ELDORIA_ASSETS,{"tyler":"data:image/webp;base64,UklGRuxqAQB
     }
 
     // === PUBLIC ROOM DIRECTORY (DISCOVER & JOIN WITHOUT ANY LINK OR CODE!) ===
+    _rankedServers(){
+      // Only observations made on this device affect new rooms. Active rooms stay pinned.
+      const d=this.lastDiag;
+      if(!d||Date.now()-d.ts>300000||!d.okCount)return BROKER_URLS.slice();
+      const rank=url=>d.brokers.find(b=>b.url===url&&b.ok)?.ms??Infinity;
+      return BROKER_URLS.slice().sort((a,b)=>rank(a)-rank(b));
+    }
+
     _makeTransportInstance(onMsg, onStatus, customBrokerUrls) {
       let wsOverride = "";
       try {
@@ -17029,7 +17038,7 @@ Object.assign(window.ELDORIA_ASSETS,{"tyler":"data:image/webp;base64,UklGRuxqAQB
       }
       const urls = wsOverride
         ? [wsOverride]
-        : (Array.isArray(customBrokerUrls) && customBrokerUrls.length ? customBrokerUrls : BROKER_URLS);
+        : (Array.isArray(customBrokerUrls) && customBrokerUrls.length ? customBrokerUrls : this._rankedServers());
       return { kind: "mqtt", client: new MiniMqttClient(urls, onMsg, onStatus) };
     }
 
@@ -17116,7 +17125,7 @@ Object.assign(window.ELDORIA_ASSETS,{"tyler":"data:image/webp;base64,UklGRuxqAQB
         return;
       }
 
-      const scanUrls = wsOverride ? [wsOverride] : BROKER_URLS.slice(0, 2);
+      const scanUrls = wsOverride ? [wsOverride] : this._rankedServers();
       const failedSet = new Set();
       this.discoveryTransports = [];
 
@@ -17248,7 +17257,7 @@ Object.assign(window.ELDORIA_ASSETS,{"tyler":"data:image/webp;base64,UklGRuxqAQB
       this.transport.publish(`${TOPIC_ROOT}pub/${this.roomCode}`, JSON.stringify({ active: false, roomCode: this.roomCode }), false);
     }
 
-    _createTransport(onReady, customBrokerUrls) {
+    _createTransport(onReady, customBrokerUrls, onUnavailable) {
       if (this.transport) { this.transport.close(); this.transport = null; }
       this.activeBrokerUrl = "";
       const onMsg = (topic, raw) => {
@@ -17289,6 +17298,11 @@ Object.assign(window.ELDORIA_ASSETS,{"tyler":"data:image/webp;base64,UklGRuxqAQB
           this.statusMsg = detail;
           this._notify();
         } else if (st === "error") {
+          if(onUnavailable && this.role==="guest" && this.mySlotIdx<0 && this.status==="connecting"){
+            clearInterval(this._joinRetryTimer);
+            onUnavailable();
+            return;
+          }
           const isLocalHost = typeof location !== "undefined" && (location.hostname === "127.0.0.1" || location.hostname === "localhost");
           if (isLocalHost && this.transportKind !== "local" && !customBrokerUrls) {
             this.transportKind = "local";
@@ -17418,7 +17432,7 @@ Object.assign(window.ELDORIA_ASSETS,{"tyler":"data:image/webp;base64,UklGRuxqAQB
         ? [wsOverride]
         : (preferredBrokerUrl && preferredBrokerUrl.startsWith("wss://")
           ? [preferredBrokerUrl, ...BROKER_URLS.filter((u) => u !== preferredBrokerUrl)]
-          : BROKER_URLS.slice());
+          : this._rankedServers());
 
       const tryHop = (hopIdx) => {
         if (this.role !== "guest" || this.mySlotIdx >= 0) return;
@@ -17464,7 +17478,7 @@ Object.assign(window.ELDORIA_ASSETS,{"tyler":"data:image/webp;base64,UklGRuxqAQB
             }
             sendJoin();
           }, 1200);
-        }, singleBroker);
+        }, singleBroker, !isLocalOnly && hopIdx+1<orderedBrokers.length ? ()=>tryHop(hopIdx+1) : null);
       };
 
       tryHop(0);
@@ -17480,6 +17494,8 @@ Object.assign(window.ELDORIA_ASSETS,{"tyler":"data:image/webp;base64,UklGRuxqAQB
       const probeBroker = (url, idx) => new Promise((resolve) => {
         const host = this._shortBrokerHost(url);
         const t0 = Date.now();
+        const samples=[];
+        let echoStart=0,setup=0;
         let settled = false;
         let client = null;
         const topic = `eldoria/v2/diag/${this.peerId}_${idx}_${t0}`;
@@ -17488,20 +17504,26 @@ Object.assign(window.ELDORIA_ASSETS,{"tyler":"data:image/webp;base64,UklGRuxqAQB
           settled = true;
           clearTimeout(timer);
           try { if (client) client.close(); } catch (_) {}
-          resolve({ host, url, ok, ms: Date.now() - t0, err: err || "" });
+          const sorted=samples.slice().sort((a,b)=>a-b);
+          resolve({host,url,ok,setup,ms:sorted[Math.floor(sorted.length/2)]||0,err:err||""});
         };
-        const timer = setTimeout(() => finish(false, "timeout"), 5000);
+        const timer = setTimeout(() => finish(samples.length>0, samples.length?"":"timeout"), 6000);
+        const probe=()=>{
+          if(settled||!client?.connected)return;
+          echoStart=performance.now();
+          client.publish(topic,JSON.stringify({p:samples.length+1}),false);
+        };
         try {
-          client = new MiniMqttClient([url], (rxTopic) => {
-            if (rxTopic === topic) finish(true, "");
+          client = new MiniMqttClient([url], (rxTopic,raw) => {
+            if(settled||rxTopic!==topic||raw!==JSON.stringify({p:samples.length+1}))return;
+            samples.push(Math.max(1,Math.round(performance.now()-echoStart)));
+            if(samples.length>=3)finish(true,"");
+            else setTimeout(probe,60);
           }, (st) => {
             if (st === "connected") {
+              setup=Date.now()-t0;
               client.subscribe(topic);
-              setTimeout(() => {
-                if (!settled && client && client.connected) {
-                  client.publish(topic, JSON.stringify({ p: 1, ts: Date.now() }), false);
-                }
-              }, 120);
+              setTimeout(probe,120);
             } else if (st === "error") {
               finish(false, "falha WSS");
             }
@@ -17942,7 +17964,7 @@ Object.assign(window.ELDORIA_ASSETS,{"tyler":"data:image/webp;base64,UklGRuxqAQB
       }
 
       if (msg.t === "pong" && pl) {
-        pl.pingMs = Math.max(1, Math.min(999, Math.round(Date.now() - (msg.ts || Date.now()))));
+        pl.pingMs = Math.max(1,Math.round(Date.now()-(msg.ts||Date.now())));
         return;
       }
 
@@ -18082,7 +18104,7 @@ Object.assign(window.ELDORIA_ASSETS,{"tyler":"data:image/webp;base64,UklGRuxqAQB
       }
 
       if (msg.t === "pong") {
-        this.guestPingMs = Math.max(1, Math.min(999, Math.round(Date.now() - (msg.ts || Date.now()))));
+        this.guestPingMs = Math.max(1,Math.round(Date.now()-(msg.ts||Date.now())));
         return;
       }
 
