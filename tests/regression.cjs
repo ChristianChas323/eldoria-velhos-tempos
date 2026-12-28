@@ -166,7 +166,7 @@ function bosses(){
 
 function heroRoster() {
   const {g,w,key}=gameContext();
-  for(const id of ["dravok","kirk","nayel","dravok2","irk","kingdra","thalion"]){
+  for(const id of ["dravok","kirk","nayel","dravok2","irk","kingdra","thalion","tyler","noctoris","alien"]){
     g.selectedHeroId=id;g.startNewRun();g.loadFloor(3);g.roomScene.enter("s1_catacomb",{});
     const h=g.heroes[0],sys=w.ItemSystem,seen=new Set();
     assert.equal(h.id,id);
@@ -185,7 +185,7 @@ function heroRoster() {
     }
     g.roomScene.active=false;
   }
-  console.log("OK | sete heróis em sala e 56 relíquias compatíveis");
+  console.log("OK | dez heróis em sala e 80 relíquias compatíveis");
 }
 
 function mapsAndSettings(){
@@ -225,7 +225,7 @@ function mapsAndSettings(){
 }
 
 function expansion(){
-  for(const id of ["dravok","kirk","nayel","dravok2","irk","kingdra","thalion"]){
+  for(const id of ["dravok","kirk","nayel","dravok2","irk","kingdra","thalion","tyler","noctoris","alien"]){
     const {g,w,modal}=gameContext();g.selectedHeroId=id;g.startNewRun();
     const h=g.heroes[0],ss=w.SkillSystem;
     h.skills.points=100;
@@ -271,7 +271,7 @@ function expansion(){
   assert.equal(g.specialCoins,2);assert.equal(g.purse(partner).specialCoins,5);
   g.floor=11;g.killEnemy(g.spawnEnemy("anomalyBoss",235,220),partner);
   assert(g.purse(partner).specialCoins>5);
-  console.log("OK | 105 técnicas, três elementos, comparação fixa e automática, quatro elixires, Condenado e moedas por setor");
+  console.log("OK | 150 técnicas, três elementos, comparação fixa e automática, quatro elixires, Condenado e moedas por setor");
 }
 function ultimates(){
   const {g,w}=gameContext();g.selectedHeroId="kingdra";g.selectedPartnerId="kirk";g.startNewRun();
@@ -492,7 +492,113 @@ function routing(){
   assert.equal(sends,1);assert.equal(topics.length,1);
   console.log("OK | envio misto direto/servidor e controle de fila");
 }
+function heroes400(){
+  function pick(id){
+    const c=gameContext(),{g,w}=c;
+    g.selectedHeroId=id;g.startNewRun();g.enemies.length=0;
+    const h=g.heroes[0];h.x=240;h.y=210;h.invuln=0;h.stats.critChance=0;
+    return {...c,h,foe:(dx,dy=0)=>{const e=g.spawnEnemy("skeleton",240+dx,210+dy);e.hp=e.maxHp=10000;return e;}};
+  }
+  {
+    const {w,g,h,foe}=pick("tyler"),rear=foe(130),left=foe(-28),off=foe(90,-61);
+    assert(h.trySecondary(g,true));assert(h.tryAttack(g));
+    assert.equal(rear.hp,10000);assert.equal(off.hp,10000);
+    h.attackCooldown=0;
+    const main=foe(36);assert(h.tryAttack(g));
+    assert(main.hp<10000&&rear.hp<10000&&left.hp===10000);
+    const max=h.stats.maxHp;h.wind=0;const before=main.hp;g.damageEnemy(main,20,h,{isCrit:false});
+    const hp=main.hp;h.rage=100;assert(h.trySuper(g));assert(h.stats.maxHp>max);
+    g.damageEnemy(main,20,h,{isCrit:false});assert(Math.abs(hp-main.hp-2*(before-hp))<=1);
+    h.hp-=50;const hurt=h.hp;w.V4.tick(h,g,null,1.1);assert(h.hp>hurt);
+    w.V4.tick(h,g,null,30);assert.equal(h.stats.maxHp,max);assert(!h.ultTime);
+  }
+  {
+    const {w,g,h,foe}=pick("noctoris"),e=foe(50);
+    h.rage=100;h.energy=0;assert(h.trySuper(g));assert.equal(h.getSkillSlotMeta("sp1").cost,0);
+    for(let i=0;i<4;i++){assert(h.trySpecial1(g));assert(h.trySecondary(g,true));}
+    assert.equal(h.energy,0);assert(!h.trySpecial1(g));assert.equal(h.runes.length,4);
+    assert(h.trySpecial2(g));w.V4.tick(h,g,null,.1);assert(h.spell.x>h.x);
+    assert(h.trySpecial2(g));const x=h.spell.x;w.V4.tick(h,g,null,.5);assert.equal(x,h.spell.x);assert(h.spell.power>1);
+    assert(h.trySpecial2(g));assert(!h.spell&&h.flame&&h.water&&h.earth&&e.hp<10000);
+    w.V4.tick(h,g,null,31);assert(!h.trySpecial1(g));
+  }
+  {
+    const {g,w,h,foe}=pick("alien");
+    assert(!w.RosterV7.isUnlocked("alien"));g._recordFloorConquered(19);assert(!w.RosterV7.isUnlocked("alien"));g._recordFloorConquered(20);assert(w.RosterV7.isUnlocked("alien"));
+    const e=foe(64);assert(h.tryAttack(g));assert.equal(h.attackCooldown,.8);
+    assert(h.trySpecial2(g));h.attackCooldown=0;const hp=e.hp;assert(h.tryAttack(g));
+    assert(Math.abs((hp-e.hp)/(10000-hp)-1.5)<.09);
+    assert(h.trySecondary(g,true));w.V4.tick(h,g,null,1.98);assert.equal(e.captor,h);
+    w.V4.tick(h,g,{held:k=>k==="left"},.03);assert(!e.captor&&e.x<h.x);
+    const a=g.heroes[1];a.x=h.x+35;a.y=h.y;
+    assert(h.trySpecial1(g));assert.equal(a.carrier,h);
+    w.V4.tick(a,g,null,.05);assert.equal(a.x,h.x);
+    w.V4.tick(a,g,{held:()=>false,justPressed:k=>k==="jump"},.05);assert(!a.carrier&&!h.carry);
+    h.rage=100;assert(h.trySuper(g));const target=foe(h.ship.x-h.x,h.ship.y-h.y);
+    assert(h.trySuper(g));w.V4.tick(h,g,null,2.1);assert(target.hp<10000);
+  }
+  console.log("OK | Tyler acerta em cone após o impacto, quatro runas de Noctoris, abdução, soltura, nave e desbloqueio no andar 20");
+  for(const id of gameContext().w.RosterV7.ORDER){
+    const {w,g,h}=pick(id);g.tavernUnlockedThisSector=true;g.specialCoins=1;
+    g.requestVisit("learn","ultimate");assert.equal(g.specialCoins,1);assert(!h.skills.master?.ultimate);
+    g.specialCoins=8;
+    for(let rank=0;rank<4;rank++){
+      if(rank)g.requestVisit("learn","ultimate");
+      assert.equal(g.specialCoins,8-rank*2);h.rage=100;
+      assert(h.trySuper(g),id+" suprema");assert.equal(h.ultTime,30+rank*5);
+      if(id==="kirk")assert.equal(h.assassin,h.ultTime);
+      if(id==="dravok")assert.equal(h.dragonTimer,h.ultTime);
+      if(id==="dravok2")assert.equal(h.fairiesUltTimer,h.ultTime);
+      assert(!h.trySuper(g)||id==="alien");
+      w.V4.tick(h,g,null,h.ultTime);assert.equal(h.ultTime,0);
+    }
+    g.requestVisit("learn","ultimate");assert.equal(g.specialCoins,2);
+    g.requestVisit("learn","power");assert.equal(g.specialCoins,1);
+  }
+  console.log("OK | dez supremas nos níveis 0, 1, 2 e 3, limites e custos de 1 e 2 moedas");
+}
+function account400(){
+  const {w,g}=gameContext(),account=w.EldoriaAccount;
+  account._session={mode:"guest",displayName:"Hooster323"};g.startNewRun();
+  assert(!w.RosterV7.isUnlocked("alien"));assert(g.gold<99999);
+  account._session={mode:"account",username:"visitante",displayName:"Hooster323",keyHex:"fixture"};
+  assert(!w.RosterV7.isUnlocked("alien"));
+  account._session={mode:"account",username:"hooster323",keyHex:"fixture"};
+  assert.equal(w.RosterV7.getUnlockedIds().length,10);
+  g.selectedHeroId="kingdra";g.startNewRun();const h=g.heroes[0];
+  assert.equal(g.gold,99999);assert.equal(g.specialCoins,500);assert.equal(g.unlockedElements.length,8);
+  assert(h.skills.forms.includes("baronBoss"));assert(h.bag.length>50);
+  assert(h.bag.every(i=>w.ItemSystem.canHeroEquipItem(h.id,i)));assert(g.purse(g.heroes[1]).gold<99999);
+  const size=h.bag.length;g.loadFloor(2);assert.equal(h.bag.length,size);
+  account._session={mode:"guest"};assert(!w.RosterV7.isUnlocked("alien"));
+  console.log("OK | Hooster323 em sessão simulada, recursos sem duplicação e sem acesso por apelido");
+}
+function spectator400(){
+  const {g,w,key}=start(3);g.onlineRole="host";
+  g.heroes.push(new w.Hero("alien",412,210,false));
+  const [me,a,b]=g.heroes;g.heroes.forEach((h,i)=>{h.onlineSlotIdx=i;h.isAI=false;});
+  me.permDead=true;me.hp=0;me.lives=0;
+  assert.equal(g.viewIndex(),1);g._handleCanvasClick(350,229);assert.equal(g.viewIndex(),2);
+  g.roomScene.enter("s1_catacomb",{});assert.equal(g.viewIndex(),2);
+  b.x=1260;b.y=861;
+  const old=[g.camX,g.roomScene.camX,g.roomScene.camY];
+  const draw=g.renderWorld;let pos;
+  g.renderWorld=()=>{pos=[g.roomScene.camX,g.roomScene.camY];};g.render();
+  assert.equal(pos[0],1020);assert(Math.abs(pos[1]-715.2)<.1);
+  assert.equal(g.activeIdx,0);assert.deepEqual([g.camX,g.roomScene.camX,g.roomScene.camY],old);
+  const guest=start(3).g;guest.onlineRole="guest";guest.netCoop.mySlotIdx=1;
+  a.permDead=true;a.hp=0;a.lives=0;const snap=g.buildOnlineSnapshot([]);
+  guest.applyOnlineSnapshot(snap);assert.equal(guest.activeIdx,1);assert.equal(guest.state,"ROOM");assert.equal(guest.viewIndex(),2);
+  guest.renderWorld=()=>{pos=[guest.roomScene.camX,guest.roomScene.camY];};guest.render();assert.equal(pos[0],1020);
+  a.permDead=false;a.hp=100;b.permDead=true;assert.equal(g.viewIndex(),1);
+  a.hidden=true;a.outing={kind:"master",x:640,y:420};assert.equal(g.viewIndex(),1);
+  me.permDead=false;me.hp=100;assert.equal(g.viewIndex(),0);
+  g.renderWorld=draw;
+  console.log("OK | câmera do anfitrião e convidado em sala, escolha e troca ao morrer, retorno ao reviver");
+}
+
 async function run(){
+  heroes400();account400();spectator400();
   mapsAndSettings();expansion();ultimates();buttonsAndRoom();heroRoster();equipment();collapse();anomalies();bosses();routing();await online();
 }
 run().then(()=>process.exit(0)).catch(e=>{console.error(e);process.exit(1)});
