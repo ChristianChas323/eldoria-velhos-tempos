@@ -1,13 +1,21 @@
-# Eldoria • Velhos Tempos 4.1.0
+# Eldoria • Velhos Tempos 4.2.0
 
-## [▶ Jogar Eldoria 4.1.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.1.0)
+## [▶ Jogar Eldoria 4.2.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.2.0)
 
 Escolha **Jogar**, selecione o herói e clique em **Entrar na Dungeon**. A campanha disponível tem três setores com dez andares cada. Para abrir seu progresso, use **Conta** antes de iniciar a partida.
 
 - **Instalar** fica no topo da página. No PC ou Android, use o Chrome ou o Edge. No iPhone ou iPad, abra no Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para entrar com amigos, todos devem usar a mesma versão. Abra **Online (Salas)** e escolha criar uma sala ou entrar pelo código.
-- Verifique **v4.1.0** no topo e no rodapé do menu. Se ainda aparecer uma versão antiga, abra o link acima no navegador e recarregue com **Ctrl + F5**. Evite apagar os dados do site, que podem incluir seu progresso.
+- Verifique **v4.2.0** no topo e no rodapé do menu. Se ainda aparecer uma versão antiga, abra o link acima no navegador e recarregue com **Ctrl + F5**. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe a versão atual da branch principal](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Os dados locais de um arquivo e os da página instalada ficam em locais diferentes. Use o backup da conta antes de mudar de endereço.
+
+## O que mudou na 4.2.0
+
+- **Avisos de perigo no cooperativo.** O anfitrião envia ao grupo as áreas de dano, suas posições e o tempo do golpe, inclusive dentro das salas. Bombas, pilares, golpes comuns e ataques de chefe usam o alcance de cada ataque. As criaturas podem voltar pelos corredores atrás dos jogadores.
+- **Rendall X.** Na risada, Rendall para por 1,65 s e recebe 90% menos dano. Quando a primeira barra acaba, ele volta com o dobro da vida máxima. Fuja das faixas em X e prepare-se para trocar de posição. Durante os 5 s do vínculo vermelho, atacar o chefe também fere um aliado. No modo offline, os ecos de Kirk e Baltazar entram em combate.
+- **Rendall jogável.** Derrote a segunda forma no andar 30 para desbloquear o anão mascarado. O terceiro golpe do martelo é mais forte. A risada do herói reduz o dano recebido em 45% por 2 s. Há três caminhos de talentos e equipamento próprio.
+- **Andar 26.** Sobreviva por três minutos, pule os buracos e passe por cima e por baixo dos muros seguindo as setas. Os triângulos no cronômetro mostram os dois caminhos já percorridos pelo grupo. Um jogador pode completar ambos.
+- **Codex → Atributos.** A armadura reduz até 55% do dano normal. Cada ponto percentual acima do teto concede 3 PV máximos. Com 65% de armadura bruta, você fica com 55% de redução e mais 30 PV de capacidade. Trocar armaduras não recupera a vida atual.
 
 ## Labirinto de Fauno
 
@@ -18,7 +26,7 @@ Na primeira passagem pelo setor 1 após a taverna, uma das escadas dos andares *
 - Use **E** junto às gaiolas. Os seis resgates são opcionais. Cada prisioneiro dá uma peça diferente de Fauno ao jogador que abrir sua gaiola.
 - Use **E** no portal verde para avançar com a equipe. Com dois jogadores no mesmo teclado, o segundo pode interagir com **8 do teclado numérico**.
 
-## Combate na versão 4.1.0
+## Combate e exploração
 
 - Baltazar caminha por padrão. Use **H**, o botão **Asas** ou **7 do teclado numérico** no segundo controle para alternar entre passos e voo. A mudança é visual e preserva as colisões.
 - Tyler, Noctoris e Alien Von Tek podem quebrar baús e objetos com **J**. Runas e bombardeio também atingem objetos. A troca de equipamento e a forja preservam os pontos de vida atuais até o limite da nova peça.
@@ -26,17 +34,21 @@ Na primeira passagem pelo setor 1 após a taverna, uma das escadas dos andares *
 - As naves trazem a **Gorja do Brejo** e o **Cirurgião de Órion** em ondas aleatórias de andares comuns. No lodo, o deslocamento fica em 36 pixels por segundo. O cirurgião recupera a vida de um aliado ferido próximo. Cada retorno depois de esgotar as vidas aumenta a chance por onda de 12,5% em 10,5 pontos percentuais, até 68%.
 - O Incendiário Mascarado marca a faixa do lança-chamas antes do disparo. Malakor tem o dobro da vida base, maior dano e lança mais cinzas em intervalos menores. A vida base do Barão aumentou 60%.
 
-## Heróis da versão 4.0
+## Controles dos heróis mais recentes
 
 | Herói | J | U | I | O | P |
 | --- | --- | --- | --- | --- | --- |
 | Tyler | Jab, cruzado e gancho | Vento por 8 s | Puxão tentacular | Guarda e contra-ataque | Divindade |
 | Noctoris | Estilhaço lunar | Mudar runa | Inscrever até 4 cargas | Avançar, estagnar e ativar | Lua cheia |
-| Alien Von Tek | Disparo ou garras | Abduzir inimigo | Levar ou soltar aliado | Trocar de arma | Bombardeio orbital |
+| Alien Von Tek | Disparo ou garras | Abduzir inimigo | Entrar ou sair de um aliado | Trocar de arma | Bombardeio orbital |
+| Rendall | Combo de martelo | Fissura | Trocar de lugar | Risada | Máscara X |
 
 - Tyler precisa acertar o primeiro alvo para projetar o vento sobre os inimigos atrás dele. A Divindade dobra o dano, aumenta a vida máxima em 35%, reduz o dano recebido em 32% e regenera vida.
 - Noctoris usa o Livro Lunar Nocinamanur. Fogo aumenta o dano, terra protege, água acelera e vento corta. Escolha o elemento com **U** antes de cada **I**. Pressione **O** para avançar, novamente para parar e concentrar energia e outra vez para detonar. Ao alcançar um inimigo a carga para sozinha. A Lua cheia zera o gasto de mana.
-- Conquiste o **andar 20** para liberar Alien Von Tek. A pistola lança o inimigo após 2 s na direção indicada. Chefes, anomalias e alvos imunes a deslocamento resistem. O aliado transportado pode sair com **Espaço**. As garras causam +50% de dano e o canhão dispara a cada 0,8 s. Mire a nave com **WASD** e confirme com **P**. Após 2 s a nave confirma a mira automaticamente.
+- Conquiste o **andar 20** para liberar Von Tek. Aponte com o mouse ou direcional e dispare com **J**. O canhão atinge em 360° e explode no impacto em um raio de 42 pixels. **O** alterna entre canhão e garras.
+- **U** lança a sonda verde. Por 1,8 s o inimigo fica parado e ainda recebe ataques. Após a captura, a pistola o lança 2 s depois na direção da mira. Chefes, anomalias e alvos imunes a deslocamento resistem.
+- Perto de um aliado, **I** ativa a simbiose. Von Tek entra nele e recupera 1% da vida máxima por segundo até atingir 50%. Entrar com mais de metade da vida preserva o valor atual. Use **I** ou **Espaço** para sair.
+- **P** abre a mira da nave. Ajuste a área com **↑ ↓ ← →** e confirme com **P**. Após 5 s o bombardeio começa automaticamente.
 
 ## Espectador online
 
@@ -53,14 +65,16 @@ O jogo passa a acompanhar um aliado vivo quando seu herói cai. Use **Tab**, **A
 
 ## Taverna, eventos e arena
 
-Use **T** quando a taverna estiver disponível. No salão, pressione **E** para escolher serviços e **T** para voltar. A tecla **B** abre a mochila para usar elixires. No cooperativo, o salão, os dois desafios individuais e a arena funcionam em paralelo à aventura. Os andares da campanha e as salas obrigatórias continuam compartilhados.
+Após vencer o chefe dos andares **5, 15 ou 25**, aproxime-se da **porta dourada** e aperte **E**. A porta volta a aparecer no início dos andares seguintes daquele setor, até o chefe final. No andar 26 ela fica perto da escada após a fuga. Pressionar **T** longe da porta indica o caminho.
+
+No salão, aproxime-se e use **E**. Bram cuida da forja, Hilda oferece comida e descanso, Morgana vende itens mágicos e Gideon recebe contratos e apostas. No modo offline, **T** abre os anexos. Online, use **E** no centro do salão para acessar o Mestre e a arena ou **T** para voltar. A tecla **B** abre a mochila para usar elixires. No cooperativo, o salão, os dois desafios individuais e a arena funcionam em paralelo à aventura. Os andares da campanha e as salas obrigatórias continuam compartilhados.
 
 - O último golpe no chefe concede ao responsável de 1 a 2 moedas especiais, até atingir 5 naquele setor. Gastar não reinicia o limite. O saldo atravessa setores. Em salvamentos antigos, a carteira compartilhada vai para o primeiro herói.
 - O Mestre ensina três níveis de golpe, defesa e canalização. Cada nível custa uma moeda especial. As supremas têm três melhorias de **2 moedas especiais** por nível. Todas começam com **30 s** e ganham **5 s e 8% de dano** por nível, chegando a **45 s e +24% de dano**. A transformação de chefe do Kingdra permanece até a perda de uma vida. A alquimia oferece quatro elixires por 35 de ouro cada.
 - No PvP online, os dois jogadores devem escolher a mesma aposta, inclusive zero. Use **WASD**, **J** para golpear, **I** para disparar, **U** para defender e **Espaço** para esquivar. Todos começam com 100 de vida de arena. O duelo dura até 90 s. Vitória por nocaute, maior vida restante ou desistência. O perdedor paga a aposta ao vencedor. Empate ou desconexão cancela a cobrança. A campanha conserva vida e corações. Há um treino sem aposta contra a máquina.
 - A caça aos cristais e a chuva de brasas duram até 40 s. Cada vitória concede 30 de ouro uma vez por desafio e andar.
-- As salas da masmorra medem 2240 × 1260. O Condenado aparece na Mansão Congelada do andar 21. As correntes avisam antes de arrancar um herói do esconderijo. As Anomalias perdem partes do corpo individualmente e as maldições de cada herói permanecem até ele perder uma vida.
+- As salas da masmorra medem 2240 × 1260. O Condenado aparece na Mansão Congelada do andar 21. Se ele sair sem ter sofrido dano na primeira aparição, não voltará nessa campanha. As correntes avisam antes de arrancar um herói do esconderijo. As Anomalias perdem partes do corpo individualmente e as maldições de cada herói permanecem até ele perder uma vida.
 
 ## Verificação
 
-Execute `node tests/regression.cjs` na raiz do projeto. A suíte verifica 40 mapas, percorre uma rota completa com invulnerabilidade de teste, mede o dano em cenários separados e simula sessões locais de dois e quatro jogadores com BroadcastChannel. A conexão pela internet, o desempenho em celulares e a sincronização de contas externas exigem testes nos dispositivos e serviços correspondentes.
+Execute `node tests/regression.cjs` na raiz do projeto. A suíte confere a posição e o tamanho dos avisos nas câmeras de três convidados, testa as duas formas de Rendall, a mira de Von Tek, as portas, as bordas do desmoronamento e 40 mapas, percorre uma rota completa com invulnerabilidade de teste, mede o dano em cenários separados e simula sessões locais de dois e quatro jogadores com BroadcastChannel. A conexão pela internet, o desempenho em celulares e a sincronização de contas externas exigem testes nos dispositivos e serviços correspondentes.

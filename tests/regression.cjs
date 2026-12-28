@@ -40,6 +40,7 @@ function gameContext() {
   const game=new env.EldoriaGame(canvas(),env.ELDORIA_ASSETS);
   game.canvas.focus=noop;
   game.audio=new Proxy({},{get:()=>noop});
+  game.input.aimKeys=()=>game.heroes[game.activeIdx]?.aimTime>0;
   game.input.bind(null,()=>game.state,()=>game.coopEnabled);
   const key=(code,down=true)=>listeners[down?"keydown":"keyup"].forEach(fn=>fn({code,preventDefault:noop}));
   return {g:game,w:env,key,modal};
@@ -98,23 +99,26 @@ function equipment(){
   g.modals.inspectUid=plan.old.uid;g.modals.render();
   assert.match(modal.innerHTML,/↓ -5,8%/);
   g.modals.close();g.gold=5000;g.tavernUnlockedThisSector=true;
+  g._setState("TAVERN");
   const price=sys.getUpgradeCost(it);
   for(let i=0;i<2;i++)g.requestTrade("forge",{uid:it.uid,level:2});
   assert.equal(it.upgradeLevel,3);assert.equal(g.gold,5000-price);
   console.log("OK | comparação, troca com item antigo, forja e custo único");
 }
 function collapse(){
-  const {g}=start(26);
-  const a=g.heroes[0];
-  a.invuln=200;
-  assert(g.collapseEvent.active);
-  for(let i=0;i<3610 && g.collapseEvent.active;i++){
-    a.x=150+i*5;g.camX=a.x-145;g.collapseEvent.update(.05,g);
+  const {g,key}=start(26),h=g.heroes[0],ev=g.collapseEvent;
+  g.heroes[1].hidden=true;h.invuln=999;key("KeyD");
+  assert(ev.active);
+  for(let f=0;f<4900&&g.floor===26;f++){
+    const wall=ev.obstacles.find(p=>p.kind==="gate"&&p.x+p.w+13>h.x);
+    key("KeyS",!!(wall&&wall.y<210&&h.y<238));key("KeyW",!!(wall&&wall.y>210&&h.y>179));
+    key("Space",ev.obstacles.some(p=>p.kind!=="gate"&&p.x>h.x&&p.x<h.x+28));
+    g.update(.04);g.input.endFrame();
+    if(g.floor===26&&g.stairsOpen)assert(g.floorCfg.stairsX<g.floorCfg.worldLen-24);
   }
-  assert(!g.collapseEvent.active && g.stairsOpen);
-  assert(g.floorCfg.stairsX<g.floorCfg.worldLen-24);
-  a.x=g.floorCfg.stairsX;g.update(.016);assert.equal(g.floor,27);
-  console.log("OK | desmoronamento de 180 s e passagem ao andar 27");
+  assert(!ev.active && ev.passages===3 && ev.elapsed>=180);
+  assert.equal(g.floor,27);
+  console.log("OK | desmoronamento de 180 s, travessias, saltos e passagem ao andar 27 com WASD");
 }
 function anomalies(){
   const {g}=start(10);
@@ -166,7 +170,7 @@ function bosses(){
 
 function heroRoster() {
   const {g,w,key}=gameContext();
-  for(const id of ["dravok","kirk","nayel","dravok2","irk","kingdra","thalion","tyler","noctoris","alien"]){
+  for(const id of ["dravok","kirk","nayel","dravok2","irk","kingdra","thalion","tyler","noctoris","alien","rendall"]){
     g.selectedHeroId=id;g.startNewRun();g.loadFloor(3);g.roomScene.enter("s1_catacomb",{});
     const h=g.heroes[0],sys=w.ItemSystem,seen=new Set();
     assert.equal(h.id,id);
@@ -185,7 +189,7 @@ function heroRoster() {
     }
     g.roomScene.active=false;
   }
-  console.log("OK | dez heróis em sala e 80 relíquias compatíveis");
+  console.log("OK | onze heróis em sala e 88 relíquias compatíveis");
 }
 
 function mapsAndSettings(){
@@ -195,7 +199,7 @@ function mapsAndSettings(){
   g.applyAccountState({phrase:{at:1,line:"Avancem comigo!"}});
   assert.equal(g.exportAccountState().phrase.line,"Avancem comigo!");
   key("KeyG");g.update(.01);key("KeyG",false);g.input.endFrame();assert.equal(player.banterText,"Avancem comigo!");
-  key("KeyT");g.update(.01);key("KeyT",false);g.input.endFrame();
+  key("KeyT");g.update(.01);key("KeyT",false);g.input.endFrame();assert(!g.modals.isOpen()&&!player.outing);g.loadFloor(27);Object.assign(player,g.tavernDoor());g.enterTavern();g.annexMenu();
   assert.equal(g.modals.openType,"tavern");assert.match(modal.innerHTML,/Sala do mestre/);g.modals.close();
   for(const kind of ["practice","trial","storm","master"]){
     g.requestVisit(kind);assert.equal(player.outing.kind,kind);
@@ -225,7 +229,7 @@ function mapsAndSettings(){
 }
 
 function expansion(){
-  for(const id of ["dravok","kirk","nayel","dravok2","irk","kingdra","thalion","tyler","noctoris","alien"]){
+  for(const id of ["dravok","kirk","nayel","dravok2","irk","kingdra","thalion","tyler","noctoris","alien","rendall"]){
     const {g,w,modal}=gameContext();g.selectedHeroId=id;g.startNewRun();
     const h=g.heroes[0],ss=w.SkillSystem;
     h.skills.points=100;
@@ -256,10 +260,12 @@ function expansion(){
   g.preference(0,{kind:"swap",value:"armorPct",auto:true});
   assert(sys.tryAutoEquip(h,h.bag,item));assert.equal(h.equip.helmet.uid,item.uid);assert(!sys.tryAutoEquip(h,h.bag,ref));
   g.specialCoins=5;const before=g.gold;
+  g._setState("TAVERN");
   for(let i=0;i<4;i++)g.visit(h,"learn","power");
   assert.equal(h.skills.master.power,3);assert.equal(g.specialCoins,2);assert.equal(g.gold,before);
   for(const kind of Object.keys(w.brews)){g.visit(h,"brew",kind);assert.equal(h.bag.at(-1).consumableKind,kind);g.drink(h,h.bag,h.bag.length-1);}
   assert.equal(g.gold,before-140);
+  g._setState("PLAYING");
   g.roomScene.enter("s3_frost_manor",{});
   const boss=g.roomScene.enemies.find(e=>e.type==="condemnedBoss");
   assert(boss.firstJudgment&&g.roomScene.isWalkable(boss.x,boss.y));
@@ -271,7 +277,7 @@ function expansion(){
   assert.equal(g.specialCoins,2);assert.equal(g.purse(partner).specialCoins,5);
   g.floor=11;g.killEnemy(g.spawnEnemy("anomalyBoss",235,220),partner);
   assert(g.purse(partner).specialCoins>5);
-  console.log("OK | 150 técnicas, três elementos, comparação fixa e automática, quatro elixires, Condenado e moedas por setor");
+  console.log("OK | 165 técnicas, três elementos, comparação fixa e automática, quatro elixires, Condenado e moedas por setor");
 }
 function ultimates(){
   const {g,w}=gameContext();g.selectedHeroId="kingdra";g.selectedPartnerId="kirk";g.startNewRun();
@@ -323,7 +329,12 @@ async function online(){
   host.collapseEvent.update(.05,host);a.tick(.1);
   await until(()=>guest.collapseEvent.obstacles.length>0,"obstacles");
   assert.equal(guest.collapseEvent.obstacles[0].kind,host.collapseEvent.obstacles[0].kind);
-  assert(guest.hasTavernAccess());
+  assert(!guest.hasTavernAccess());guest.requestVisit("hall");assert(!host.heroes[1].outing);
+  host.collapseEvent.active=false;host.floorCfg.stairsX=640;host.stairsOpen=true;
+  Object.assign(host.heroes[1],host.tavernDoor());
+  a.tick(.1);await until(()=>guest.stairsOpen,"término da fuga");
+  guest.requestVisit("hall");await until(()=>host.heroes[1].outing,"entrada depois da fuga");a.tick(.1);
+  await until(()=>guest.heroes[1].outing,"salão");
   guest.modals.open("tavern");guest.modals.tavernTab="shop";guest.modals.render();
   assert(guest.modals.tavernStock.length);
   const hostStart=ids(host,0);
@@ -363,6 +374,7 @@ async function online(){
   assert.deepEqual(ids(guest,1).sort(),remaining);
   assert(!host.transferBagItem(1,0,0,0).ok);
   console.log("OK | andar 26 online, compra, presente, equipamento, forja, venda, repetição e índice desatualizado");
+  guest.requestVisit("leave");await until(()=>!host.heroes[1].outing,"saída da taverna");a.tick(.1);
   const send=b._sendToHost.bind(b);
   const packets=[];
   b._sendToHost=(m,r)=>{if(m.t==="inp")packets.push({m,r});else return send(m,r);};
@@ -377,12 +389,29 @@ async function online(){
   const input=a.remoteInputs[1];
   assert(!input.held("confirm") && input.justPressed("confirm") && !input.justPressed("sup"));
   input.endFrame();a._handleHostMsg({...press.m,from:b.peerId});assert(!input.justPressed("confirm"));
+  guest.heroes[guest.activeIdx].aimTime=3;guest.input.pointerAim=1.23;
+  key("ArrowDown");b.tick(.1);const aim=packets.at(-1);
+  a._handleHostMsg({...aim.m,from:b.peerId});
+  assert(input.held("aimdown")&&!input.held("down"));assert.equal(input.pointerAim,1.23);
+  key("ArrowDown",false);guest.input.pointerAim=null;b.tick(.1);
+  a._handleHostMsg({...packets.at(-1).m,from:b.peerId});assert(!input.held("aimdown"));
+  console.log("OK | mira das setas e do mouse chega ao anfitrião sem acionar caminhada");
   b._sendToHost=send;
   const latest=b.lastSnapshot;
   b._handleGuestMsg({...b.guestSnap,seq:latest-1,floor:1});assert.equal(b.lastSnapshot,latest);assert.equal(guest.floor,26);
   console.log("OK | "+idle+" pacotes de entrada em 10 s ocioso a 60 FPS, ordem e tecla E remota");
   host.loadFloor(3);host.roomScene.enter("s1_catacomb",{});a.tick(.1);
   await until(()=>guest.state==="ROOM","room scene");
+  const marked=host.roomScene.enemies[0];
+  marked.zones=[{x:127,y:216,r:54,t:.562,dur:1.35,col:"#ff2508",label:"JUÍZO"}];
+  marked.state="windup";marked.stateTimer=.25;marked.atkDidHit=false;
+  a.tick(.1);
+  await until(()=>guest.roomScene.enemies.some(e=>e.zones?.[0]?.label==="JUÍZO"),"aviso de sala");
+  const replica=guest.roomScene.enemies.find(e=>e.uid===marked.uid);
+  assert.equal(replica.zones[0].t,.562);assert.equal(replica.stateTimer,.25);
+  marked.zones=[];a.tick(.1);
+  await until(()=>!guest.roomScene.enemies.some(e=>e.zones?.length),"fim da marca de sala");
+  console.log("OK | convidado recebe e remove o alerta dentro da sala");
   const {g:third}=gameContext(),{g:fourth}=gameContext();
   await join(third);await join(fourth);a.tick(.1);
   await until(()=>fourth.state==="ROOM" && third.heroes.length===4 && guest.heroes.length===4,"entrada na sala");
@@ -410,6 +439,36 @@ async function online(){
   assert.equal(restored.heroes.length,4);assert(ids(restored,2).includes(item4));
   console.log("OK | entrada no interior, quatro jogadores, transferência P4 para P3 e salvamento");
   host.roomScene.active=false;host._setState("PLAYING");host.loadFloor(20);
+  const randall=host.spawnEnemy("dwarfBoss",280,212);randall._startSpecial("exec",host.heroes[1],host);
+  const chain=host.spawnEnemy("chainWraith",210,210);chain.zones=[{x:215,y:194,r:46,t:.25,dur:1.9,col:"#38bdf8",label:"CORRENTES!"}];
+  const fire=host.spawnEnemy("maskedArsonist",245,210);fire.state="windup";fire.stateTimer=.24;fire.facing=-1;
+  const guard=host.spawnEnemy("skeleton",185,202);guard.state="windup";guard.stateTimer=.21;
+  host.spawnEnemyProjectile({kind:"bomb",x:110,y:234,tx:310,ty:205,t:.33,dur:.77,alive:true});
+  host.spawnHazardPillar(202,198,1,10);
+  a.tick(.1);
+  await until(()=>[guest,third,fourth].every(c=>c.enemies.some(e=>e.telegraphs?.[0]?.shape==="exec")),"aviso de execução para P2 a P4");
+  for(const client of [guest,third,fourth]){
+    const find=src=>client.enemies.find(e=>e.uid===src.uid);
+    const shapes=[];
+    const c=new Proxy({},{get:(_,k)=>(...args)=>shapes.push([k,...args])});
+    const cx=client.activeIdx*19;
+    const spec=find(randall);
+    assert.equal(spec.specialDur,randall.specialDur);assert.equal(spec.specialState,"exec");
+    assert.equal(find(fire).stateTimer,.24);assert.equal(find(chain).zones[0].t,.25);
+    spec.drawGroundEffects(c,cx,{},.2);
+    find(chain).draw(c,cx,{},.2);find(fire).draw(c,cx,{},.2);
+    w.Danger42.ground(find(guard),c,cx,.2);
+    w.Danger42.bombs(client,c,cx);
+    const check=(x,y,r,aspect)=>assert(shapes.some(a=>a[0]==="ellipse"&&a[1]===x-cx&&a[2]===y&&a[3]===r&&Math.abs(a[4]-r/aspect)<.01),"área "+[x,y,r]);
+    const exec=randall.telegraphs[0];
+    check(exec.x,exec.y,84,1.45);check(215,194,46,1.55);check(310,205,42,1.45);check(202,198,34,1.4);
+    assert(shapes.some(a=>a[0]==="rect"&&a[3]===guard.def.reach+34));
+    assert(shapes.some(a=>a[0]==="strokeRect"&&a[3]===fire.def.reach+34));
+  }
+  randall.telegraphs=[];randall.specialState=null;chain.zones=[];host.enemyProjectiles=[];host.hazardPillars=[];
+  a.tick(.1);
+  await until(()=>[guest,third,fourth].every(c=>!c.enemyProjectiles.length&&!c.enemies.some(e=>e.telegraphs?.length||e.zones?.length)),"limpeza de avisos");
+  console.log("OK | P2, P3 e P4 desenham execução, correntes, bomba, pilar, golpe e lança-chamas com câmeras diferentes");
   const boss=host.spawnEnemy("baronBoss",280,210);boss._castGuardian(host,host.heroes[0]);
   const x=host.spawnEnemy("anomalyBoss",230,210),y=host.spawnEnemy("anomalyBoss",310,210);
   y.hp-=100;
@@ -429,6 +488,8 @@ async function online(){
   assert.deepEqual(ids(host,3),kept);
   assert.equal(host.heroes[3].anomalyHistory.length,2);
   const captain=host.heroes[0],client=host.heroes[1];
+  host.loadFloor(17); for(const h of host.heroes)Object.assign(h,host.tavernDoor());a.tick(.1);
+  await until(()=>guest.floor===17,"porta no setor 2");
   host.enterTavern();
   assert.equal(host.state,"PLAYING");
   assert.equal(captain.outing.kind,"hall");assert(!client.hidden);
@@ -436,6 +497,7 @@ async function online(){
   await until(()=>guest.heroes[0].outing?.kind==="hall","taverna isolada");
   assert.equal(guest.state,"PLAYING");
   host.modals.close();
+  guest.requestVisit("hall");await until(()=>client.outing?.kind==="hall","entrada do convidado");
   guest.requestVisit("trial");
   await until(()=>client.outing?.kind==="trial","visita pessoal");
   host.requestVisit("master");a.tick(.1);
@@ -465,12 +527,14 @@ async function online(){
   host.requestVisit("leave");guest.requestVisit("leave");
   await until(()=>!client.outing,"saída");
   assert(!captain.hidden&&!client.hidden);
+  guest.requestVisit("hall");await until(()=>client.outing?.kind==="hall","retorno à loja");
   const stock=host.shopStock(2).find(it=>it.slot==="helmet");
   guest.requestTrade("buy",{id:stock.templateId});
   await sync(()=>host.soldStock[2]?.includes(stock.templateId),"NPC");
   assert.equal(guest.getHeroBag(1).at(-1).templateId,stock.templateId);
   console.log("OK | reconexão, taverna individual, eventos paralelos, mestre, aposta consentida, PvP sem mortes, NPC");
   const ending=host.gold;
+  host.enterTavern();
   host.requestVisit("arena",25);guest.requestVisit("arena",25);
   await until(()=>captain.outing.peer===1,"desconexão durante aposta");
   a._removeGuest(b.peerId);assert.equal(host.gold,ending);assert.equal(captain.outing.kind,"result");
@@ -546,18 +610,21 @@ function heroes400(){
     const e=foe(64);assert(h.tryAttack(g));assert.equal(h.attackCooldown,.8);
     assert(h.trySpecial2(g));h.attackCooldown=0;const hp=e.hp;assert(h.tryAttack(g));
     assert(Math.abs((hp-e.hp)/(10000-hp)-1.5)<.09);
-    assert(h.trySecondary(g,true));w.V4.tick(h,g,null,1.98);assert.equal(e.captor,h);
+    assert(h.trySecondary(g,true));w.V4.tick(h,g,null,.9);assert(!e.captor&&e.sonde);
+    const old=e.hp;g.damageEnemy(e,20,g.heroes[1],{});assert(e.hp<old);
+    w.V4.tick(h,g,null,.91);assert.equal(e.captor,h);w.V4.tick(h,g,null,1.98);
     w.V4.tick(h,g,{held:k=>k==="left"},.03);assert(!e.captor&&e.x<h.x);
     const a=g.heroes[1];a.x=h.x+35;a.y=h.y;
-    assert(h.trySpecial1(g));assert.equal(a.carrier,h);
-    w.V4.tick(a,g,null,.05);assert.equal(a.x,h.x);
-    w.V4.tick(a,g,{held:()=>false,justPressed:k=>k==="jump"},.05);assert(!a.carrier&&!h.carry);
+    h.hp=10;assert(h.trySpecial1(g));assert.equal(h.carrier,a);
+    w.V4.tick(h,g,null,10);assert.equal(a.x,h.x);assert.equal(h.hp,10+Math.floor(h.stats.maxHp*.1));w.V4.tick(h,g,null,100);assert.equal(h.hp,Math.floor(h.stats.maxHp*.5));
+    w.V4.tick(h,g,{held:()=>false,justPressed:k=>k==="sp1"},.05);assert(!h.carrier&&!a.carry);
     h.rage=100;assert(h.trySuper(g));const target=foe(h.ship.x-h.x,h.ship.y-h.y);
     assert(h.trySuper(g));w.V4.tick(h,g,null,2.1);assert(target.hp<10000);
   }
   console.log("OK | Tyler acerta em cone após o impacto, quatro runas de Noctoris, abdução, soltura, nave e desbloqueio no andar 20");
   for(const id of gameContext().w.RosterV7.ORDER){
     const {w,g,h}=pick(id);g.tavernUnlockedThisSector=true;g.specialCoins=1;
+    g._setState("TAVERN");
     g.requestVisit("learn","ultimate");assert.equal(g.specialCoins,1);assert(!h.skills.master?.ultimate);
     g.specialCoins=8;
     for(let rank=0;rank<4;rank++){
@@ -573,7 +640,7 @@ function heroes400(){
     g.requestVisit("learn","ultimate");assert.equal(g.specialCoins,2);
     g.requestVisit("learn","power");assert.equal(g.specialCoins,1);
   }
-  console.log("OK | dez supremas nos níveis 0, 1, 2 e 3, limites e custos de 1 e 2 moedas");
+  console.log("OK | onze supremas nos níveis 0, 1, 2 e 3, limites e custos de 1 e 2 moedas");
 }
 function account400(){
   const {w,g}=gameContext(),account=w.EldoriaAccount;
@@ -582,7 +649,7 @@ function account400(){
   account._session={mode:"account",username:"visitante",displayName:"Hooster323",keyHex:"fixture"};
   assert(!w.RosterV7.isUnlocked("alien"));
   account._session={mode:"account",username:"hooster323",keyHex:"fixture"};
-  assert.equal(w.RosterV7.getUnlockedIds().length,10);
+  assert.equal(w.RosterV7.getUnlockedIds().length,11);
   g.selectedHeroId="kingdra";g.startNewRun();const h=g.heroes[0];
   assert.equal(g.gold,99999);assert.equal(g.specialCoins,500);assert.equal(g.unlockedElements.length,8);
   assert(h.skills.forms.includes("baronBoss"));assert(h.bag.length>50);
@@ -617,7 +684,7 @@ function spectator400(){
 
 function update410(){
   const {g,w,key}=start(6),I=w.ItemSystem,F=w.Fauno,h=g.heroes[0];
-  for(const id of ["tyler","noctoris","alien"]){
+  for(const id of ["tyler","noctoris","alien","rendall"]){
     const c=start(6),a=new c.w.Hero(id,122,201,false);
     c.g.heroes[0]=a;c.g.enemies=[];
     const chest={type:"chest",x:170,y:201,hp:1,alive:true,drop:"none"};
@@ -631,7 +698,7 @@ function update410(){
     a.tryAttack({...c.g,state:"ROOM",enemies:[],props:room.props,damageProp:c.g.damageProp.bind(c.g)});
     assert(p.alive);
   }
-  console.log("OK | três kits acertam baús na rua e na sala, sem atacar através de paredes");
+  console.log("OK | quatro kits acertam baús na rua e na sala, sem atacar através de paredes");
   const armor=I.createItemInstance("arm_ferro");
   h.hp=47;
   for(let i=0;i<6;i++){
@@ -767,7 +834,104 @@ function route410(){
   console.log("OK | percurso completo com WASD, "+m.length+" trechos, perseguição e portal");
 }
 
+function sector420(){
+  for(const edge of [166,254]){
+    const {g}=start(26),h=g.heroes[0];g.heroes[1].hidden=true;h.invuln=999;
+    for(let i=0;i<3650;i++){h.y=edge;h.x+=5;g.camX=h.x-125;g.collapseEvent.update(.05,g);}
+    assert(g.collapseEvent.active&&!g.stairsOpen);
+    assert.notEqual(g.collapseEvent.passages,3);
+  }
+  console.log("OK | as duas bordas do andar 26 continuam bloqueadas após os três minutos");
+  for(const attacked of [true,false]){
+    const {g}=start(21);g.roomScene.enter("s3_frost_manor",{});
+    const e=g.roomScene.enemies.find(t=>t.firstJudgment);
+    if(attacked)g.damageEnemy(e,100,g.heroes[0],{});
+    g.roomScene._saveToCache();
+    const cache=g.roomScene.importCacheMap(g.roomScene.exportCacheMap(g.floorRoomCache));
+    assert.equal(cache["21_s3_frost_manor"].enemies.find(t=>t.firstJudgment).wasHitByPlayer,attacked);
+    g.floorRoomCache=cache;
+    if(!attacked){e.introTimer=0;e.pacificTimer=19.97;e.update(.04,g);e.update(1.5,g);assert(g.condemnedPeace);}
+    g._setState("PLAYING");g.loadFloor(23);
+    g._spawnWave(g.zones[1],0);
+    assert.equal(g.enemies.some(t=>t.type==="condemnedBoss"),attacked);
+    const {g:copy}=gameContext();copy.loadSavedRun(g._buildSaveDataObject());
+    assert.equal(copy.condemnedPeace,!attacked);
+    copy.loadFloor(28);copy._spawnWave(copy.zones[1],0);
+    assert.equal(copy.enemies.some(t=>t.type==="condemnedBoss"),attacked);
+  }
+  console.log("OK | Condenado com e sem dano, salas salvas e encontros dos andares 23 e 28");
+}
+function rendall420(){
+  const {g,w}=start(30),[h,other]=g.heroes;
+  const e=g.spawnEnemy("dwarfBoss",350,215),max=e.maxHp;
+  assert(!w.RosterV7.isUnlocked("rendall"));e.laughCd=0;e.update(.05,g);
+  assert(e.laugh>0);const x=e.x;
+  g.damageEnemy(e,100,null,{});assert.equal(max-e.hp,10);e.update(.25,g);assert.equal(e.x,x);
+  const gold=g.gold;
+  g.damageEnemy(e,1e7,h,{});
+  assert(e.formX&&e.alive&&!e.laugh&&e.hp===2*max&&e.maxHp===2*max);
+  assert(!w.RosterV7.isUnlocked("rendall"));assert.equal(gold,g.gold);
+  e.update(1.9,g);assert.equal(g.enemies.filter(t=>t.echo).length,2);
+  e.update(.2,g);assert.equal(e.plot.kind,"swap");
+  const before=h.x;e.update(1.1,g);assert.equal(e.x,before);assert.equal(h.x,x);
+  other.hidden=false;other.invuln=0;other.stats.dodgePct=0;other.isAI=false;
+  e.plot={kind:"link",dur:1,t:.96};e.update(.05,g);const hp=other.hp;
+  g.damageEnemy(e,70,h,{});assert(other.hp<hp);
+  assert(!w.RosterV7.isUnlocked("rendall"));g.damageEnemy(e,1e7,h,{});
+  assert(!e.alive&&w.RosterV7.isUnlocked("rendall")&&g.rendallWon);
+  const c=start(30);c.g.onlineRole="guest";g.onlineRole="host";
+  c.g.applyOnlineSnapshot(JSON.parse(JSON.stringify(g.buildOnlineSnapshot([]))));
+  assert(c.w.RosterV7.isUnlocked("rendall"));
+  console.log("OK | Rendall ri, resiste, renasce com 2× PV, invoca, troca, liga e desbloqueia para a equipe");
+}
+function captain420(){
+  const {g,w,key}=gameContext();
+  g.selectedHeroId="alien";g.startNewRun();g.enemies=[];g.props=[];
+  const h=g.heroes[0];h.x=208;h.y=210;h.rage=100;
+  function press(k){key(k);g.update(.04);g.input.endFrame();key(k,false);}
+  press("KeyP");assert(h.aimTime>0);
+  for(const [k,axis,sign] of [["Up","y",-1],["Left","x",-1],["Down","y",1],["Right","x",1]]){
+    const v=h.ship[axis];press("Arrow"+k);assert((h.ship[axis]-v)*sign>0,"mira "+k);
+    assert.equal(h.x,208);assert.equal(h.y,210);
+  }
+  press("KeyP");assert(!h.aimTime);assert(h.blast>0);
+  const [a,b,d]=[[-64,-30],[-65,8],[-135,-62]].map(([x,y])=>g.spawnEnemy("skeleton",h.x+x,h.y+y));
+  g.input.pointerAim=Math.atan2(-30,-64);h.attackCooldown=0;w.V4.tick(h,g,g.input,.01);
+  w.Tek42.bolt(h,g);assert(a.hp<a.maxHp&&b.hp<b.maxHp&&d.hp===d.maxHp);
+  assert(h.arc.impact&&h.arc.tx===a.x);
+  const m=g.heroes[1];m.hidden=false;m.x=h.x+35;m.y=h.y;
+  h.hp=h.stats.maxHp-9;const hp=h.hp;
+  assert(h.trySpecial1(g));w.V4.tick(h,g,null,3);assert.equal(h.hp,hp);
+  console.log("OK | Von Tek usa P e as quatro setas, impacto oblíquo com explosão, simbiose sem reduzir PV acima de 50%");
+}
+function tavern420(){
+  for(const floor of [5,15,25]){
+    const {g,key,w}=start(floor),h=g.heroes[0];assert(!g.tavernDoor());
+    g.stairsOpen=true;g.tavernUnlockedThisSector=true;
+    g.enterTavern();assert.equal(g.state,"PLAYING");assert(!h.outing);
+    g.visit(h,"hall");assert(!h.outing);
+    Object.assign(h,g.tavernDoor());h.z=0;key("KeyE");g.update(.03);assert.equal(g.state,"TAVERN");
+    assert.equal(w.TavernPlan.npcs.length,4);
+    for(const n of w.TavernPlan.npcs){
+      assert.equal(g.serviceNear({x:n.x*8/3,y:n.y*8/3}).id,n.id);
+    }
+  }
+  const {g,w,modal}=start(6),h=g.heroes[0];
+  h.equip.armor=w.ItemSystem.createItemInstance("arm_ferro");
+  h.equip.armor.stats={armorPct:60};h.recalcStats();const base=h.stats.maxHp;
+  h.hp=37;h.equip.armor.stats.armorPct+=10;h.recalcStats();
+  assert.equal(h.stats.maxHp,base+30);assert.equal(h.stats.armorPct,55);assert.equal(h.hp,37);
+  g.modals.open("codex");g.modals.codexTab="attributes";g.modals.render();assert(modal.innerHTML.includes("3 de vida máxima"));
+  console.log("OK | porta após os chefes 5, 15 e 25, quatro serviços, excedente de armadura e Codex");
+  g.heroes[1].hidden=true;h.x=80;h.y=201;g.camX=420;g.props=[];
+  const e=g.spawnEnemy("skeleton",550,201);
+  for(let i=0;i<120;i++)e.update(.05,g);
+  assert(e.x<350&&e.x>=70);
+  console.log("OK | perseguição para trás fora da câmera do anfitrião");
+}
+
 async function run(){
+  sector420();rendall420();captain420();tavern420();
   update410();route410();await onlineFaun();
   heroes400();account400();spectator400();fallback400();
   mapsAndSettings();expansion();ultimates();buttonsAndRoom();heroRoster();equipment();collapse();anomalies();bosses();routing();await online();
