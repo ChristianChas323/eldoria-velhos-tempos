@@ -1,38 +1,30 @@
-# Eldoria: Velhos Tempos — v3.8.0
+# Eldoria • Velhos Tempos 3.9.0
 
-RPG 2D Pixel Art Full HD (100 andares, 7 heróis jogáveis, mapas sandbox gigantes, contas sincronizadas PC ↔ Celular e **Multijogador Online 2–4 jogadores**).
+## Como jogar esta versão
 
-## 🎮 Jogar & Instalar no PC (Windows / Mac / Linux) — Zero vírus!
-Abra no **Chrome** ou **Edge**:
+Baixe o [ZIP da versão 3.9.0](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/codex/eldoria-3-9.zip), extraia a pasta e abra **index.html** no navegador. Confira **v3.9.0** na parte inferior do menu. Escolha **Entrar como Convidado** para experimentar sem login. **Jogar** inicia uma partida. Para entrar com amigos, abram a mesma versão e usem **Online (Salas) → Código**.
 
-👉 **https://christianchas323.github.io/eldoria-velhos-tempos/**
+O endereço público pode estar em outra versão enquanto a atualização aguarda revisão. O HTML baixado oferece o jogo completo. Não há atualização automática do arquivo local nem migração automática dos dados locais de outro endereço.
 
-1. Clique no botão **📲 Instalar** no topo do jogo (ou no ícone de instalação na barra de endereços do navegador).
-2. Confirme **Instalar**.
-3. Pronto! O jogo fica na Área de Trabalho e Barra de Tarefas com o ícone oficial de Eldoria, abre em janela própria, funciona offline e **atualiza sozinho** sem baixar `.exe`!
+## Habilidades e equipamentos
 
-## 📱 Jogar & Instalar no Celular (Android / iPhone)
-- **Android / iPhone via Navegador (PWA):** abra o link acima no Chrome/Safari e toque em **Instalar aplicativo** / **Adicionar à Tela de Início**.
-- **APK Android Oficial (com OTA automático):** [https://drive.google.com/file/d/1euKQEBj9CExYHvIRxy0ExIAn2X_WQQuQ/view?usp=sharing](https://drive.google.com/file/d/1euKQEBj9CExYHvIRxy0ExIAn2X_WQQuQ/view?usp=sharing)
+- **K** abre as técnicas do personagem. São 15 por herói, em três caminhos. Aprenda a primeira técnica, escolha pelo menos uma das duas especializações e avance até a técnica final. A árvore marcial continua disponível. Maré, Natureza e Vazio completam os oito elementos. O nível 3 libera a magia em **R**.
+- **B** abre o equipamento. Clique na lupa e em **Comparar · fixar**, depois escolha outro item do mesmo tipo. A tabela usa os atributos atuais, incluindo a forja. Selecione um atributo na mochila ou nas configurações para priorizar o menor valor equipado quando o grupo de espaços estiver cheio. A troca automática é opcional, aplicada às próximas compras e coletas que melhoram esse valor. O equipamento substituído volta à mochila.
+- **G** usa a frase definida na Conta. Apague a frase para voltar às falas aleatórias.
+- **E** interage e **P** ativa a suprema. Kingdra registra as formas dos chefes que finaliza. Em **K**, selecione uma forma antes de ativar **P**. A forma fica ativa até perder uma vida. As formas aprendidas continuam no salvamento da partida. **U** e **O** usam a habilidade copiada.
+- Kirk ganha 30 s de modo assassino, mais tempo com orbes e especialização. O ataque básico recarrega em 0,5 s. O quarto ataque procura um inimigo acessível em até 320 px. O dano pelas costas aumenta em 55%, a chance aleatória de crítico cai pela metade e as mortes dão 50% a mais de ouro.
+- Orbes amplificam o dano das habilidades. Cada herói tem um núcleo próprio. Os grimórios e os pontos de habilidade compartilhados continuam valendo para o grupo.
 
-## 🌐 Multijogador Online (2–4 Jogadores)
-1. Toque em **🌐 Online** no topo ou no menu principal.
-2. Em **Salas**, veja salas abertas automaticamente ou toque em **🩺 Testar Conexão** para checar a latência real dos servidores.
-3. Em **Criar Sala**, crie uma sala **Pública** (visível para todos sem link!) ou **Privada** (com código `ELD-XXXXXX` e link de convite).
-4. Também funciona com **Contas** multiplataforma: o mesmo login funciona no PC e no Celular.
+## Taverna, eventos e arena
 
+Use **T** quando a taverna estiver disponível. No salão, pressione **E** para escolher serviços e **T** para voltar. A tecla **B** abre a mochila para usar elixires. No cooperativo, o salão, os dois desafios individuais e a arena funcionam em paralelo à aventura. Os andares da campanha e as salas obrigatórias continuam compartilhados.
 
-## Alterações da versão 3.8.0
-
-- **Cooperativo.** O anfitrião valida compras, vendas, presentes e melhorias. Cada jogador mantém sua mochila, e o grupo compartilha ouro e estoque por setor. Os botões de presente indicam o jogador de destino. Para usar as novas operações e a compactação do inventário, atualizem o jogo em todos os dispositivos antes de entrar na sala.
-- **Andar 26.** A fuga dura três minutos. Os obstáculos e a saída são sincronizados, e o corredor cresce para a escada continuar acessível.
-- **Controles.** Use E para interagir e P para a suprema. Nas salas, direcione o golpe com o movimento. Parado, o ataque básico busca um alvo próximo com caminho livre.
-- **Inventário.** Abra B, procure por nome, atributo ou efeito e filtre por categoria ou raridade. Clique no item da mochila e escolha o espaço que ele substituirá. A tabela compara os itens e o resumo indica o efeito final no herói. Cada nível da forja soma 10% dos atributos positivos de base, até +5.
-- **HUD e Anomalias.** As barras numeradas mostram vidas independentes. Cada herói recebe até oito relíquias diferentes por partida. Quando o conjunto se completa, a próxima vitória concede 1 PH. As partidas antigas incorporam as relíquias que o herói ainda possui.
-- **Chefes.** No andar 10, Malakor alterna Chuva de Cinzas e Coroa de Brasas. No 20, o Barão usa Dízimo Carmesim e Guilhotina. As áreas marcadas indicam onde o ataque acertará. A segunda fase começa com 55% de vida.
+- O último golpe no chefe concede ao responsável de 1 a 2 moedas especiais, até atingir 5 naquele setor. Gastar não reinicia o limite. O saldo atravessa setores. Em salvamentos antigos, a carteira compartilhada vai para o primeiro herói.
+- O Mestre ensina três níveis de golpe, defesa e canalização. Cada nível custa uma moeda especial. A alquimia oferece quatro elixires por 35 de ouro cada.
+- No PvP online, os dois jogadores devem escolher a mesma aposta, inclusive zero. Use **WASD**, **J** para golpear, **I** para disparar, **U** para defender e **Espaço** para esquivar. Todos começam com 100 de vida de arena. O duelo dura até 90 s. Vitória por nocaute, maior vida restante ou desistência. O perdedor paga a aposta ao vencedor. Empate ou desconexão cancela a cobrança. A campanha conserva vida e corações. Há um treino sem aposta contra a máquina.
+- A caça aos cristais e a chuva de brasas duram até 40 s. Cada vitória concede 30 de ouro uma vez por desafio e andar.
+- As salas da masmorra medem 2240 × 1260. O Condenado aparece na Mansão Congelada do andar 21. As correntes avisam antes de arrancar um herói do esconderijo. As Anomalias perdem partes do corpo individualmente e as maldições de cada herói permanecem até ele perder uma vida.
 
 ## Verificação
 
-Na raiz do projeto, com Node.js 20 ou posterior, execute `node tests/regression.cjs`. O teste usa o código do jogo com uma simulação de DOM e quatro instâncias locais ligadas por BroadcastChannel. Nenhum pacote adicional é necessário.
-
-Para testar em navegador, sirva a pasta por HTTP local e abra `/?net=local` em duas abas. Crie uma sala na primeira e entre pelo código na segunda. Confira as mochilas após uma compra e um presente. Para avaliar o ping, repita em duas redes reais sem o parâmetro local. Observe o indicador de conexão e os milissegundos no HUD do convidado.
+Execute `node tests/regression.cjs` na raiz do projeto. A suíte testa as regras do jogo e simula quatro jogadores com BroadcastChannel. A conexão pela internet, o desempenho em celulares e a sincronização de contas externas exigem testes nos dispositivos e serviços correspondentes.

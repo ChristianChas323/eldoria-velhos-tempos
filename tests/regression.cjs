@@ -188,6 +188,116 @@ function heroRoster() {
   console.log("OK | sete heróis em sala e 56 relíquias compatíveis");
 }
 
+function mapsAndSettings(){
+  const {g,w,key,modal}=start(21);
+  const player=g.heroes[0];
+  g.modals.open("account");assert.match(modal.innerHTML,/my-phrase/);g.modals.close();
+  g.applyAccountState({phrase:{at:1,line:"Avancem comigo!"}});
+  assert.equal(g.exportAccountState().phrase.line,"Avancem comigo!");
+  key("KeyG");g.update(.01);key("KeyG",false);g.input.endFrame();assert.equal(player.banterText,"Avancem comigo!");
+  key("KeyT");g.update(.01);key("KeyT",false);g.input.endFrame();
+  assert.equal(g.modals.openType,"tavern");assert.match(modal.innerHTML,/Sala do mestre/);g.modals.close();
+  for(const kind of ["practice","trial","storm","master"]){
+    g.requestVisit(kind);assert.equal(player.outing.kind,kind);
+    const x=player.outing.x;
+    key("KeyD");g.update(.02);key("KeyD",false);g.input.endFrame();
+    assert(player.outing.x>x);g.requestVisit("leave");assert(!player.hidden);
+  }
+  g.netCoop.roomCode="ABC123";assert(!g.netCoop.getShareText().includes("github.io"));
+  const rooms=new Set(Object.values(w.ROOM_DEFS_V11));
+  assert.equal(rooms.size,7);
+  for(const def of rooms){
+    g.roomScene.enter(def.id,{});
+    const room=g.roomScene, p=room.entryPos;
+    const cells=new Set(),queue=[[Math.round(p.x),Math.round(p.y)]];
+    for(let i=0;i<queue.length;i++){
+      const [x,y]=queue[i];
+      for(const [a,b] of [[x-12,y],[x+12,y],[x,y-12],[x,y+12]]){
+        const k=b*3000+a;
+        if(!cells.has(k)&&room.isWalkable(a,b,10)){cells.add(k);queue.push([a,b]);}
+      }
+    }
+    for(const q of [def.exitGate,...def.objectives,...def.hidingSpots,...def.enemies,def.terminal].filter(Boolean)){
+      assert(queue.some(([x,y])=>Math.hypot(q.x-x,q.y-y)<30),def.id+" "+(q.id||q.type));
+    }
+  }
+  console.log("OK | G por conta, convite local, acesso à taverna, deslocamento e caminhos nos sete mapas");
+}
+
+function expansion(){
+  for(const id of ["dravok","kirk","nayel","dravok2","irk","kingdra","thalion"]){
+    const {g,w,modal}=gameContext();g.selectedHeroId=id;g.startNewRun();
+    const h=g.heroes[0],ss=w.SkillSystem;
+    h.skills.points=100;
+    const branch=ss.PERSONAL_NODES.filter(n=>n.hero===id);
+    assert.equal(branch.length,15);
+    assert(!ss.canUnlockNode(h,branch[4].id).ok);assert(!ss.canUnlockNode(h,ss.PERSONAL_NODES.find(n=>n.hero!==id).id).ok);
+    g.modals.open("skills");assert(modal.innerHTML.includes(branch[4].name));g.modals.close();
+    const before=h.stats.atk;
+    for(const n of branch)assert(ss.unlockNode(h,n.id,[]).ok,id+" "+n.name);
+    assert(h.stats.atk>before);
+    const foe=g.spawnEnemy("skeleton",h.x+38,h.y);
+    foe.hp=foe.maxHp=50000;
+    for(let i=0;i<9;i++)g.damageEnemy(foe,10,h,{});
+    assert(foe.hp<50000);
+    for(const element of ["tide","bloom","void"]){
+      g.unlockedElements.push(element);
+      for(let tier=1;tier<=5;tier++)assert(ss.unlockNode(h,"el_"+element+"_"+tier,g.unlockedElements).ok);
+      h.skills.activeElement=element;h.elemSpellCd=0;h.state="idle";h.energy=h.stats.maxMana;
+      h.resetSkillRepeats();assert(h.tryElementalSpell(g),id+" "+element+" "+h.canAct());assert(Number.isFinite(foe.hp));
+    }
+  }
+  const {g,w,modal}=start(21),h=g.heroes[0],partner=g.heroes[1],sys=w.ItemSystem;
+  h.skills.points=20;
+  const item=sys.createItemInstance("helm_ferro",4),ref=sys.createItemInstance("helm_ferro",1);
+  h.bag.push(ref,item);
+  g.modals.open("equip");g.modals.inspectUid=item.uid;g.modals.pinnedUid=ref.uid;g.modals.render();
+  assert.match(modal.innerHTML,/Comparação fixa/);assert.match(modal.innerHTML,/Fixo/);g.modals.close();
+  g.preference(0,{kind:"swap",value:"armorPct",auto:true});
+  assert(sys.tryAutoEquip(h,h.bag,item));assert.equal(h.equip.helmet.uid,item.uid);assert(!sys.tryAutoEquip(h,h.bag,ref));
+  g.specialCoins=5;const before=g.gold;
+  for(let i=0;i<4;i++)g.visit(h,"learn","power");
+  assert.equal(h.skills.master.power,3);assert.equal(g.specialCoins,2);assert.equal(g.gold,before);
+  for(const kind of Object.keys(w.brews)){g.visit(h,"brew",kind);assert.equal(h.bag.at(-1).consumableKind,kind);g.drink(h,h.bag,h.bag.length-1);}
+  assert.equal(g.gold,before-140);
+  g.roomScene.enter("s3_frost_manor",{});
+  const boss=g.roomScene.enemies.find(e=>e.type==="condemnedBoss");
+  assert(boss.firstJudgment&&g.roomScene.isWalkable(boss.x,boss.y));
+  assert(g.roomScene.entryPos.y>1000);
+  boss.introTimer=0;boss.chainCd=0;h.hidingInAlcove=true;h.hidingSpotId=301;
+  boss.update(.1,g);assert(h.hidingInAlcove);boss.update(1.4,g);assert(!h.hidingInAlcove);
+  g.roomScene.active=false;g._setState("PLAYING");g.loadFloor(22);
+  for(let i=0;i<8;i++)g.killEnemy(g.spawnEnemy("anomalyBoss",235,220),partner);
+  assert.equal(g.specialCoins,2);assert.equal(g.purse(partner).specialCoins,5);
+  g.floor=11;g.killEnemy(g.spawnEnemy("anomalyBoss",235,220),partner);
+  assert(g.purse(partner).specialCoins>5);
+  console.log("OK | 105 técnicas, três elementos, comparação fixa e automática, quatro elixires, Condenado e moedas por setor");
+}
+function ultimates(){
+  const {g,w}=gameContext();g.selectedHeroId="kingdra";g.selectedPartnerId="kirk";g.startNewRun();
+  const [k,r]=g.heroes;
+  g.killEnemy(g.spawnEnemy("guardBoss",205,198),r);
+  assert(!k.skills.forms?.length);
+  g.killEnemy(g.spawnEnemy("guardBoss",205,198),k);
+  g.killEnemy(g.spawnEnemy("guardBoss",205,198),k);
+  assert.equal(k.skills.forms.length,1);
+  k.rage=100;assert(k.trySuper(g));assert.equal(k.skills.activeForm,"guardBoss");
+  g.loadFloor(2);assert.equal(k.dopplerMorphType,"guardBoss");
+  k.curseHeadless=true;k.curseHalfBody=true;
+  const data=g._buildSaveDataObject();const {g:restored}=gameContext();restored.loadSavedRun(data);
+  assert.equal(restored.heroes[0].dopplerMorphType,"guardBoss");assert(restored.heroes[0].curseHeadless);
+  k._handleDeath(30,g,{});assert(!k.skills.activeForm&&!k.curseHalfBody&&!k.curseHeadless);assert.equal(k.skills.forms.length,1);
+  r.rage=100;r.equip.orbs.fill(null);r.state="idle";r.isAI=false;
+  assert(r.trySuper(g));assert.equal(r.assassin,30);
+  const target=g.spawnEnemy("skeleton",r.x+90,r.y);target.facing=-1;
+  for(let i=0;i<4;i++){r.state="idle";r.attackCooldown=0;assert(r.tryAttack(g));assert.equal(r.attackCooldown,.5);}
+  assert(r.x>target.x&&r.facing===-1);
+  const balance=g.purse(r).gold;
+  g.withPayer(r,()=>g.addGold(20,{kill:r}));
+  assert.equal(g.purse(r).gold,balance+30);
+  console.log("OK | último golpe, transformação persistente, morte, maldições, teleporte e ouro do Kirk");
+}
+
 async function online(){
   const {g:host,w}=start(26), {g:guest,key}=gameContext();
   host.gold=5000;
@@ -204,10 +314,12 @@ async function online(){
     await until(test,"host "+label);
     a.tick(.1);
     await until(()=>host.heroes.every((h,i)=>JSON.stringify(ids(host,i))===JSON.stringify(ids(guest,i))) &&
-      host.gold===guest.gold,"guest "+label);
+      host.purse(host.heroes[1]).gold===guest.gold,"guest "+label);
   }
   await join(guest);
   assert.equal(guest.activeIdx,1);
+  host.purse(host.heroes[1]).gold=5000;
+  assert.equal(host.gold,5000);
   host.collapseEvent.update(.05,host);a.tick(.1);
   await until(()=>guest.collapseEvent.obstacles.length>0,"obstacles");
   assert.equal(guest.collapseEvent.obstacles[0].kind,host.collapseEvent.obstacles[0].kind);
@@ -240,13 +352,13 @@ async function online(){
   assert.equal(findEquipped(guest).upgradeLevel,oldLevel+1);
   b.sendRpc("unequip",{slot:helm.slot,idx:0});
   await sync(()=>bagIdx()>=0 || ids(host,1).includes(uid),"desequipar");
-  const gold=host.gold,price=w.ItemSystem.getSellPrice(guest.getHeroBag(1)[bagIdx()]);
+  const gold=guest.gold,price=w.ItemSystem.getSellPrice(guest.getHeroBag(1)[bagIdx()]);
   assert(price>0);
   const index=bagIdx(), remaining=ids(guest,1).filter(id=>id!==uid).sort();
   host.getHeroBag(1).reverse();
   b.sendRpc("sell-bag",{bIdx:index});b.sendRpc("sell-bag",{bIdx:index});
   await sync(()=>!ids(host,1).includes(uid),"venda");
-  assert.equal(host.gold,gold+price);
+  assert.equal(guest.gold,gold+price);assert.equal(host.gold,5000);
   assert.deepEqual(ids(guest,0),hostStart);
   assert.deepEqual(ids(guest,1).sort(),remaining);
   assert(!host.transferBagItem(1,0,0,0).ok);
@@ -316,18 +428,52 @@ async function online(){
   await until(()=>a.players.length===4 && !host.heroes[3].isAI,"reconexão");
   assert.deepEqual(ids(host,3),kept);
   assert.equal(host.heroes[3].anomalyHistory.length,2);
-  host.enterTavern();a.tick(.1);
-  await until(()=>guest.state==="TAVERN","entrada na taverna");
-  guest.tavern._openNpcPanel("bramShop",{name:"Bram",accent:"#ffe4aa"});
-  const stock=guest.tavern.bramStock[0];
-  guest.requestTrade("buy",{id:stock.templateId,learn:true});
+  const captain=host.heroes[0],client=host.heroes[1];
+  host.enterTavern();
+  assert.equal(host.state,"PLAYING");
+  assert.equal(captain.outing.kind,"hall");assert(!client.hidden);
+  host.update(.02);a.tick(.1);
+  await until(()=>guest.heroes[0].outing?.kind==="hall","taverna isolada");
+  assert.equal(guest.state,"PLAYING");
+  host.modals.close();
+  guest.requestVisit("trial");
+  await until(()=>client.outing?.kind==="trial","visita pessoal");
+  host.requestVisit("master");a.tick(.1);
+  await until(()=>guest.heroes[0].outing?.kind==="master" && guest.heroes[1].outing?.kind==="trial","locais distintos");
+  host.purse(client).specialCoins=3;
+  guest.requestVisit("learn","power");
+  await sync(()=>client.skills.master?.power===1,"treino");
+  assert.equal(host.purse(client).specialCoins,2);
+  const balance=host.purse(client).gold;
+  guest.requestVisit("brew","mist");
+  await sync(()=>client.bag.at(-1)?.consumableKind==="mist","elixir");
+  assert.equal(guest.gold,balance-35);
+  const lives=[captain.lives,client.lives],hp=[captain.hp,client.hp];
+  const funds=[host.gold,guest.gold];
+  host.requestVisit("arena",25);guest.requestVisit("arena",10);
+  await until(()=>client.outing?.kind==="arena","fila");
+  assert.equal(captain.outing.peer,undefined);
+  guest.requestVisit("arena",25);
+  await until(()=>captain.outing.peer===1&&client.outing.peer===0,"duelo aceito");
+  assert.equal(host.gold,funds[0]);
+  for(let i=0;i<160;i++)host.stepAnnex(.025);
+  client.outing.x=captain.outing.x+32;client.outing.hp=10;
+  host.input.pressVirtual("atk");host.stepAnnex(.02);host.stepAnnex(.02);host.input.releaseVirtual("atk");
+  assert.equal(captain.outing.kind,"result");assert.equal(client.outing.kind,"result");
+  assert.equal(host.gold,funds[0]+25);assert.equal(host.purse(client).gold,funds[1]-25);
+  assert.deepEqual([captain.lives,client.lives],lives);assert.deepEqual([captain.hp,client.hp],hp);
+  host.requestVisit("leave");guest.requestVisit("leave");
+  await until(()=>!client.outing,"saída");
+  assert(!captain.hidden&&!client.hidden);
+  const stock=host.shopStock(2).find(it=>it.slot==="helmet");
+  guest.requestTrade("buy",{id:stock.templateId});
   await sync(()=>host.soldStock[2]?.includes(stock.templateId),"NPC");
   assert.equal(guest.getHeroBag(1).at(-1).templateId,stock.templateId);
-  assert(!guest.tavern.bramStock.some(i=>i.templateId===stock.templateId));
-  host.tavern.leave(false);a.tick(.1);
-  await until(()=>guest.state==="PLAYING","saída da taverna");
-  assert(!guest.tavern.subPanel);
-  console.log("OK | reconexão na sessão, compra em NPC, saída durante comércio");
+  console.log("OK | reconexão, taverna individual, eventos paralelos, mestre, aposta consentida, PvP sem mortes, NPC");
+  const ending=host.gold;
+  host.requestVisit("arena",25);guest.requestVisit("arena",25);
+  await until(()=>captain.outing.peer===1,"desconexão durante aposta");
+  a._removeGuest(b.peerId);assert.equal(host.gold,ending);assert.equal(captain.outing.kind,"result");
   for(const g of [fourth,third,guest,host])g.netCoop.leaveRoom(true,true);
 }
 function routing(){
@@ -347,6 +493,6 @@ function routing(){
   console.log("OK | envio misto direto/servidor e controle de fila");
 }
 async function run(){
-  buttonsAndRoom();heroRoster();equipment();collapse();anomalies();bosses();routing();await online();
+  mapsAndSettings();expansion();ultimates();buttonsAndRoom();heroRoster();equipment();collapse();anomalies();bosses();routing();await online();
 }
 run().then(()=>process.exit(0)).catch(e=>{console.error(e);process.exit(1)});
