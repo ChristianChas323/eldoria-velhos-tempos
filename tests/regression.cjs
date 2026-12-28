@@ -615,7 +615,160 @@ function spectator400(){
   console.log("OK | câmera do anfitrião e convidado em sala, escolha e troca ao morrer, retorno ao reviver");
 }
 
+function update410(){
+  const {g,w,key}=start(6),I=w.ItemSystem,F=w.Fauno,h=g.heroes[0];
+  for(const id of ["tyler","noctoris","alien"]){
+    const c=start(6),a=new c.w.Hero(id,122,201,false);
+    c.g.heroes[0]=a;c.g.enemies=[];
+    const chest={type:"chest",x:170,y:201,hp:1,alive:true,drop:"none"};
+    c.g.props=[chest];assert(a.tryAttack(c.g));assert(!chest.alive,id+" ao ar livre");
+    c.g.roomScene.enter("s1_catacomb",{});
+    const room=c.g.roomScene,p=room.props.find(p=>p.type==="chest");
+    a.x=p.x;a.y=p.y-45;a.roomAim=[0,1];a.attackCooldown=0;p.hp=1;
+    assert(room.isWalkable(a.x,a.y));assert(a.tryAttack({...c.g,state:"ROOM",enemies:[],props:room.props,damageProp:c.g.damageProp.bind(c.g)}));
+    assert(!p.alive,id+" na sala");
+    a.attackCooldown=0;p.alive=true;room.clearPath=()=>false;
+    a.tryAttack({...c.g,state:"ROOM",enemies:[],props:room.props,damageProp:c.g.damageProp.bind(c.g)});
+    assert(p.alive);
+  }
+  console.log("OK | três kits acertam baús na rua e na sala, sem atacar através de paredes");
+  const armor=I.createItemInstance("arm_ferro");
+  h.hp=47;
+  for(let i=0;i<6;i++){
+    const bag=[armor];const prev=h.equip.armor;
+    assert(I.equipBagItem(h,bag,0));assert.equal(h.hp,47);
+    h.equip.armor=prev;h.recalcStats();assert.equal(h.hp,47);
+  }
+  for(const id of Object.keys(w.HERO_DEFS)){
+    assert(I.acceptsDrop(id,I.ITEM_CATALOG.faca_veneno_drop));
+    assert(I.acceptsDrop(id,I.ITEM_CATALOG.arma_machado_drop));
+    assert.equal(I.acceptsDrop(id,I.ITEM_CATALOG.boss_tyler),id==="tyler");
+    assert(!I.acceptsDrop(id,I.ITEM_CATALOG.fauno_0));
+  }
+  console.log("OK | trocas repetidas sem cura, armas genéricas e itens de assinatura");
+  key("KeyH");g.update(.04);g.input.endFrame();key("KeyH",false);
+  assert(h.skills.flight&&h.wingSpan>0);assert(w.V4.pack(h).wingSpan>0);
+  key("KeyH");g.update(.05);g.input.endFrame();key("KeyH",false);assert(!h.skills.flight&&!h.wingSpan);
+  assert.equal(w.ENEMY_DEFS.boss.maxHp,1800);assert.equal(w.ENEMY_DEFS.baronBoss.maxHp,1840);
+  const f=g.spawnEnemy("maskedArsonist",100,200);f.enteringCenter=false;
+  h.x=100+195;h.y=232;h.invuln=0;h.stats.dodgePct=0;
+  g.heroes[1].hidden=true;
+  f.state="attack";f.stateTimer=.21;f.facing=1;f.update(.01,g);assert(h.hp<47);
+  h.invuln=0;h.x++;const hp=h.hp;f.state="attack";f.atkDidHit=false;f.update(.01,g);assert.equal(h.hp,hp);
+  console.log("OK | animação H sincronizada, vida dos guardiões e borda do lança-chamas");
+  const other=start(7),a=other.g.heroes[0];
+  a.permDead=true;a.lives=0;a.resurrectForNewSector(other.g);assert.equal(other.g.returns,1);
+  assert(F.chance(1)>F.chance(0)&&F.chance(10)<1);
+  other.g.enemies=[];other.g.airship={type:"oozer",x:a.x+90,y:a.y,left:.2};
+  F.surface(other.g,.1);assert.equal(other.g.enemies.length,0);F.surface(other.g,.12);
+  const sludge=other.g.enemies[0];sludge.special=0;sludge.update(.04,other.g);assert(sludge.cast);
+  for(let n=0;n<24;n++)sludge.update(.04,other.g);
+  assert(other.g.mud.length);F.surface(other.g,.04);
+  a.coldChill=1;other.key("KeyW");other.key("KeyD");const x=a.x,y=a.y;
+  a.update(.05,other.g.input,other.g,a);
+  assert(Math.abs(Math.hypot(a.x-x,a.y-y)-1.8)<.01);
+  F.surface(other.g,6);assert(!a.inMud);
+  const medic=other.g.spawnEnemy("medicX",sludge.x+40,sludge.y);
+  sludge.hp=3;medic.special=0;medic.update(.01,other.g);assert.equal(medic.cast.id,sludge.uid);
+  for(let n=0;n<24;n++)medic.update(.04,other.g);
+  assert(sludge.hp>3&&sludge.hp<=sludge.maxHp);
+  console.log("OK | retornos após cinco vidas, nave, lodo a velocidade fixa e cura de aliado");
+  const samples=new Set();
+  for(let n=0;n<40;n++){
+    const m=new F.Maze(n*104729);
+    assert(m.toExit.order.length>1100);assert.equal(m.toExit.order.length,m.grid.reduce((a,b)=>a+b));
+    assert(m.length>70);assert.equal(new Set(m.cages.map(c=>c.i)).size,6);
+    assert(m.nests.length>=2);
+    samples.add(m.grid.join(""));
+    for(const p of m.cages)assert(m.toExit.prev[p.i]>=0);
+  }
+  assert.equal(samples.size,40);
+  console.log("OK | 40 labirintos diferentes, rotas completas e seis gaiolas alcançáveis por mapa");
+  const run=start(7),host=run.g;host.faunFloor=7;host.faunSeed=42;
+  host.enemies=[];host.zones.forEach(z=>z.cleared=true);
+  host.floorCfg.roomDoor=null;host.stairsOpen=true;host.camX=host.floorCfg.stairsX-240;
+  host.heroes[0].x=host.floorCfg.stairsX;
+  host.update(.016);
+  const m=host.maze;assert(m&&m.intro>5);
+  const hero=host.heroes[0];host.heroes[1].hidden=true;
+  for(let i=0;i<148;i++)host.update(.04);
+  assert(!m.intro);assert.equal(host.state,"PLAYING");
+  const startX=hero.x;run.key("KeyA");
+  for(let i=0;i<28;i++)host.update(.02);
+  assert(hero.x<startX&&hero.x>=115);run.key("KeyA",false);
+  assert(!m.clearPath(156,156,35,156));
+  const count=hero.bag.length;
+  Object.assign(hero,{x:m.cages[0].x,y:m.cages[0].y});
+  run.key("KeyE");host.update(.02);host.input.endFrame();run.key("KeyE",false);
+  assert(m.open&1);assert.equal(hero.bag.length,count+1);assert.equal(hero.bag.at(-1).templateId,"fauno_0");assert(!m.rescue(host,hero));
+  const restored=gameContext().g;
+  assert(restored.loadSavedRun(JSON.parse(JSON.stringify(host._buildSaveDataObject()))));assert.equal(restored.maze.open,1);
+  assert.equal(restored.maze.grid.join(""),m.grid.join(""));
+  const guest=gameContext().g;guest.onlineRole="guest";guest.netCoop.mySlotIdx=1;
+  host.onlineRole="host";host.heroes.forEach((h,i)=>{h.onlineSlotIdx=i;h.isAI=false;});
+  guest.applyOnlineSnapshot(JSON.parse(JSON.stringify(host.buildOnlineSnapshot([]))));
+  assert(guest.maze);assert.equal(guest.maze.open,1);assert.equal(guest.maze.end,m.end);
+  assert.equal(guest.maze.grid.join(""),m.grid.join(""));
+  console.log("OK | entrada pela escada, recompensa única, retomada e mapa idêntico no convidado");
+  const q=m.nests[0];Object.assign(hero,{x:q.x,y:q.y});host.update(.02);assert(host.enemies.length);
+  assert(!host.enemies.includes(m.hunter));
+  Object.assign(m.hunter,{x:q.x,y:q.y,cool:0,wind:0,hit:0});
+  hero.hp=hero.stats.maxHp;hero.invuln=0;hero.stats.dodgePct=0;
+  m.chase(host,.02,[hero]);assert(m.hunter.wind>0);m.chase(host,.9,[hero]);assert(hero.hp<hero.stats.maxHp);
+  Object.assign(hero,F.center(m.end));run.key("KeyE");host.update(.02);run.key("KeyE",false);
+  assert(!host.maze);assert.equal(host.floor,8);
+  guest.applyOnlineSnapshot(host.buildOnlineSnapshot([]));assert(!guest.maze&&guest.floor===8);
+  console.log("OK | guardiões, aviso de machado, dano e saída cooperativa para o próximo andar");
+}
+
+async function onlineFaun(){
+  const {g:host,w}=start(7),{g:guest,key}=gameContext();
+  const a=host.netCoop,b=guest.netCoop;
+  await a.createRoom({isPublic:false});
+  await until(()=>a.status==="playing","sala do bosque");
+  await b.joinRoom(a.roomCode);await until(()=>b.status==="playing","entrada do convidado");
+  host.faunFloor=7;host.faunSeed=157;
+  const maze=w.Fauno.enter(host);maze.intro=0;
+  const actor=host.heroes.find(h=>h.onlineSlotIdx===1);
+  Object.assign(actor,{x:maze.cages[1].x,y:maze.cages[1].y});
+  a.tick(.1);
+  await until(()=>guest.maze?.seed===157&&guest.activeIdx===1,"sincronização da rota");
+  key("KeyE");b.tick(.06);guest.input.endFrame();key("KeyE",false);
+  await until(()=>a.remoteInputs[1].justPressed("confirm"),"resgate remoto");
+  host.update(.02);a.endHostFrame();a.tick(.1);
+  await until(()=>guest.maze?.open===2&&guest.getHeroBag(1).some(it=>it.templateId==="fauno_1"),"resgate chega ao dono");
+  assert(!host.getHeroBag(0).some(it=>it.templateId==="fauno_1"));
+  assert.equal(guest.maze.end,maze.end);
+  Object.assign(actor,w.Fauno.center(maze.end));
+  key("KeyE");b.tick(.1);guest.input.endFrame();key("KeyE",false);
+  await until(()=>a.remoteInputs[1].justPressed("confirm"),"portal remoto");
+  host.update(.02);a.tick(.1);
+  await until(()=>guest.floor===8&&!guest.maze,"saída em grupo");
+  b.leaveRoom(true,true);a.leaveRoom(true,true);
+  console.log("OK | convidado abre gaiola, recebe o item e leva o grupo ao próximo andar via BroadcastChannel");
+}
+
+function route410(){
+  const {g,w,key}=start(6),F=w.Fauno;
+  const h=g.heroes[0];g.heroes[1].hidden=true;g.faunSeed=8361;g.faunFloor=6;
+  const m=F.enter(g);m.intro=0;h.invuln=99999;
+  let index=F.cell(h.x,h.y),close=0;
+  for(let i=0;i<30000&&index!==m.end;i++){
+    const q=F.center(m.toExit.prev[index]),dx=q.x-h.x,dy=q.y-h.y;
+    if(Math.abs(dx)<4&&Math.abs(dy)<4){index=F.cell(h.x,h.y);continue;}
+    const k=Math.abs(dx)>=Math.abs(dy)?dx>0?"KeyD":"KeyA":dy>0?"KeyS":"KeyW";
+    key(k);g.update(.04);g.input.endFrame();key(k,false);
+    const p=m.hunter;
+    assert(m.isWalkable(p.x,p.y,1)&&m.isWalkable(h.x,h.y,8));
+    if(Math.hypot(p.x-h.x,p.y-h.y)<120)close++;
+  }
+  assert.equal(index,m.end);assert(close>0);
+  key("KeyE");g.update(.02);assert.equal(g.floor,7);
+  console.log("OK | percurso completo com WASD, "+m.length+" trechos, perseguição e portal");
+}
+
 async function run(){
+  update410();route410();await onlineFaun();
   heroes400();account400();spectator400();fallback400();
   mapsAndSettings();expansion();ultimates();buttonsAndRoom();heroRoster();equipment();collapse();anomalies();bosses();routing();await online();
 }

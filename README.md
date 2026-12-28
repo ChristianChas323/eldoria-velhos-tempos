@@ -1,15 +1,32 @@
-# Eldoria • Velhos Tempos 4.0.0
+# Eldoria • Velhos Tempos 4.1.0
 
-## [▶ Jogar Eldoria 4.0.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.0.0)
+## [▶ Jogar Eldoria 4.1.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.1.0)
 
 Escolha **Jogar**, selecione o herói e clique em **Entrar na Dungeon**. A campanha disponível tem três setores com dez andares cada. Para abrir seu progresso, use **Conta** antes de iniciar a partida.
 
 - **Instalar** fica no topo da página. No PC ou Android, use o Chrome ou o Edge. No iPhone ou iPad, abra no Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para entrar com amigos, todos devem usar a mesma versão. Abra **Online (Salas)** e escolha criar uma sala ou entrar pelo código.
-- Verifique **v4.0.0** no topo e no rodapé do menu. Se ainda aparecer uma versão antiga, abra o link acima no navegador e recarregue com **Ctrl + F5**. Evite apagar os dados do site, que podem incluir seu progresso.
+- Verifique **v4.1.0** no topo e no rodapé do menu. Se ainda aparecer uma versão antiga, abra o link acima no navegador e recarregue com **Ctrl + F5**. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe a versão atual da branch principal](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Os dados locais de um arquivo e os da página instalada ficam em locais diferentes. Use o backup da conta antes de mudar de endereço.
 
-## Novos heróis
+## Labirinto de Fauno
+
+Na primeira passagem pelo setor 1 após a taverna, uma das escadas dos andares **6 a 9** dá acesso ao labirinto. O jogo sorteia o andar e o desenho dos corredores no início da campanha. Continuar um salvamento conserva a rota, os resgates e o perseguidor. Um grupo online compartilha o mesmo labirinto.
+
+- **Fuja do Minotauro branco.** Ele é imortal, persegue pelos corredores e acelera se ficar para trás. Saia do círculo antes da machadada. Desvie das mariposas que drenam mana e dos espinheiros que atacam em área.
+- Use **WASD** ou o direcional para caminhar. As pegadas marcam os trechos visitados. A tecla **F** mostra uma pista por 3,5 segundos e recarrega em 12 segundos.
+- Use **E** junto às gaiolas. Os seis resgates são opcionais. Cada prisioneiro dá uma peça diferente de Fauno ao jogador que abrir sua gaiola.
+- Use **E** no portal verde para avançar com a equipe. Com dois jogadores no mesmo teclado, o segundo pode interagir com **8 do teclado numérico**.
+
+## Combate na versão 4.1.0
+
+- Baltazar caminha por padrão. Use **H**, o botão **Asas** ou **7 do teclado numérico** no segundo controle para alternar entre passos e voo. A mudança é visual e preserva as colisões.
+- Tyler, Noctoris e Alien Von Tek podem quebrar baús e objetos com **J**. Runas e bombardeio também atingem objetos. A troca de equipamento e a forja preservam os pontos de vida atuais até o limite da nova peça.
+- Adagas e armas pesadas comuns ficam disponíveis para todas as classes. Os itens de assinatura continuam com seus personagens.
+- As naves trazem a **Gorja do Brejo** e o **Cirurgião de Órion** em ondas aleatórias de andares comuns. No lodo, o deslocamento fica em 36 pixels por segundo. O cirurgião recupera a vida de um aliado ferido próximo. Cada retorno depois de esgotar as vidas aumenta a chance por onda de 12,5% em 10,5 pontos percentuais, até 68%.
+- O Incendiário Mascarado marca a faixa do lança-chamas antes do disparo. Malakor tem o dobro da vida base, maior dano e lança mais cinzas em intervalos menores. A vida base do Barão aumentou 60%.
+
+## Heróis da versão 4.0
 
 | Herói | J | U | I | O | P |
 | --- | --- | --- | --- | --- | --- |
@@ -46,4 +63,4 @@ Use **T** quando a taverna estiver disponível. No salão, pressione **E** para 
 
 ## Verificação
 
-Execute `node tests/regression.cjs` na raiz do projeto. A suíte testa as regras do jogo e simula quatro jogadores com BroadcastChannel. A conexão pela internet, o desempenho em celulares e a sincronização de contas externas exigem testes nos dispositivos e serviços correspondentes.
+Execute `node tests/regression.cjs` na raiz do projeto. A suíte verifica 40 mapas, percorre uma rota completa com invulnerabilidade de teste, mede o dano em cenários separados e simula sessões locais de dois e quatro jogadores com BroadcastChannel. A conexão pela internet, o desempenho em celulares e a sincronização de contas externas exigem testes nos dispositivos e serviços correspondentes.
