@@ -476,6 +476,24 @@ async function online(){
   await until(()=>guest.enemies.some(e=>e.guardianZones?.length),"boss warning");
   const anoms=guest.enemies.filter(e=>e.def.isAnomaly);
   assert.equal(anoms.length,2);assert(anoms[0].hp!==anoms[1].hp);
+  boss.guardianZones=[];boss.state="walk";boss.duel.cd=0;
+  w.Fights.tick(boss,.25,host);
+  x.emergence=y.emergence=0;x.update(.04,host);y.update(.04,host);
+  const guests=[guest,third,fourth];
+  const received=c=>c.enemies.find(e=>e.uid===boss.uid);
+  a.tick(.1);
+  await until(()=>guests.every(c=>received(c)?.duel?.cast?.id==="drain"),"Cálice Rubro no grupo");
+  for(const client of guests){
+    const copy=received(client),cx=client.activeIdx*53,ellipses=[];
+    const ctx=new Proxy({ellipse:(...args)=>ellipses.push(args)},{get:(obj,k)=>obj[k]||(()=>{})});
+    w.Fights.ground(copy,ctx,cx,.25,{});
+    const mark=boss.duel.cast.z[0];
+    assert(ellipses.some(([x,y,r,s])=>x===mark.x-cx&&y===mark.y&&r===mark.rx&&s===mark.ry));
+    assert.equal(client.enemies.filter(e=>e.def.isAnomaly&&e.duel?.cast).length,1);
+  }
+  host.damageEnemy(boss,1e7,null,{});a.tick(.1);
+  await until(()=>guests.every(c=>received(c)?.duel?.bar===2&&!received(c).duel.cast),"troca de barra");
+  console.log("OK | P2 a P4 recebem o Cálice Rubro na posição certa, a única anomalia ativa e a troca de barra");
   host.killEnemy(x,host.heroes[0]);host.killEnemy(y,host.heroes[0]);
   await sync(()=>host.heroes.every(h=>h.anomalyHistory?.length===2),"recompensas individuais");
   assert(guest.heroes.every(h=>new Set(h.anomalyHistory).size===2));
@@ -930,7 +948,170 @@ function tavern420(){
   console.log("OK | perseguição para trás fora da câmera do anfitrião");
 }
 
+function mimic430(){
+  const guest=start(1).g;guest.onlineRole="guest";
+  for(const id of ["tyler","noctoris","alien","rendall","dravok","kirk","nayel","dravok2","irk","thalion"]){
+    const {g,w}=gameContext();g.selectedHeroId="kingdra";g.selectedPartnerId=id;g.startNewRun();
+    const [h,ally]=g.heroes,base=h.stats.maxHp;
+    h.skills.forms=["guardBoss"];h.skills.master={ultimate:2};h.energy=h.stats.maxMana;
+    h.x=162;h.facing=1;h.y=210;ally.hidden=false;ally.x=150;
+    const foe=g.spawnEnemy("guard",196,210);foe.hp=foe.maxHp=50000;
+    assert(h.trySpecial2(g));assert.equal(h.getEffectiveHeroId(),id);
+    assert.equal(h.mimicTimer,14);assert.equal(h.id,"kingdra");
+    h.rage=100;assert(h.trySuper(g));assert(!h.skills.activeForm);
+    assert.equal(h.ultTime,40);assert.equal(h.mimicTimer,40);
+    const step=dt=>w.V4.tick(h,g,g.input,dt);
+    if(id==="tyler"){
+      assert(h.stats.maxHp>base);h.hp-=35;const before=h.hp;step(1.1);assert(h.hp>before);
+      assert(h.trySecondary(g,true)&&h.wind>0);assert(h.trySpecial1(g));assert(h.trySpecial2(g)&&h.parry>0);
+      assert(h.tryAttack(g));assert.equal(w.V4.frame(h,0,0,0)[0],5);assert.equal(h.attackCooldown,.4);
+    }else if(id==="noctoris"){
+      h.energy=0;assert.equal(h.getSkillSlotMeta("sp1").cost,0);
+      for(let i=0;i<4;i++){assert(h.trySecondary(g,true));assert(h.trySpecial1(g));}
+      assert.equal(h.runes.length,4);assert.equal(h.energy,0);
+    }else if(id==="alien"){
+      const x=h.ship.x;
+      w.V4.tick(h,g,{held:k=>k==="aimright",pointerAim:.61},.1);
+      assert(h.gunAim[1]>.5&&h.ship.x>x);
+      assert(h.trySuper(g));step(.03);assert(h.blast>0);
+      assert(h.tryAttack(g)&&h.arc);assert(h.trySpecial2(g)&&h.melee);
+      assert(h.trySecondary(g,true));assert.equal(foe.sonde,h);step(1.84);assert.equal(foe.captor,h);
+    }else if(id==="rendall"){
+      assert(h.tryAttack(g));assert.equal(h.attackCooldown,.42);
+      assert(h.trySecondary(g,true));assert(h.trySpecial1(g));assert(h.trySpecial2(g));
+      assert.equal(w.V4.frame(h,0,0,0)[0],6);const before=foe.hp;step(4.1);assert(foe.hp<before);
+    }
+    g.onlineRole="host";
+    const sync=()=>guest.applyOnlineSnapshot(JSON.parse(JSON.stringify(g.buildOnlineSnapshot([]))));
+    sync();
+    const copy=guest.heroes[0];assert.equal(copy.getEffectiveHeroId(),id);assert.equal(copy.mimicDuration,40);
+    if(id==="noctoris"){
+      assert.deepEqual([...copy.runes],[1,2,3,0]);assert(h.trySpecial2(g));assert(h.spell);
+      assert(h.trySpecial2(g));assert(h.trySpecial2(g));assert(!h.spell);
+    }
+    if(id==="alien")assert(copy.melee&&copy.ship);
+    step(42);sync();
+    for(const p of [h,guest.heroes[0]]){
+      assert.equal(p.getEffectiveHeroId(),"kingdra");assert(!p.ultTime&&!p.ship&&!p.melee&&!p.spell&&!p.wind&&!p.chuckle);
+      assert(!p.runes?.length&&!p.gunAim);assert.equal(p.stats.maxHp,base);
+    }
+    assert(!foe.captor&&!foe.sonde&&!h.victim);assert.equal(h.skills.forms[0],"guardBoss");
+    if(id==="alien"){
+      h.mimicCd=h.mimicCycleIdx=0;assert(h.trySpecial2(g));assert(h.trySpecial1(g));
+      assert.equal(ally.carry,h);step(14.01);assert(!h.carrier&&!ally.carry&&!h.mimicId);
+    }
+  }
+  console.log("OK | Kingdra copia os dez parceiros, usa a suprema, solta a presa ou o aliado e restaura o corpo no convidado");
+}
+
+function pack430(){
+  const {g,w}=start(6),h=g.heroes[0];h.invuln=1e7;h.x=237;h.y=210;g.heroes[1].hidden=true;
+  for(const n of [2,3,4,5]){
+    g.enemies=[];
+    const gang=Array.from({length:n},(_,i)=>g.spawnEnemy("anomalyBoss",300+i*30,198));
+    let last=null,interrupt=false,seen=new Set(),attacks=new Set(),spread=false;
+    for(let k=0;k<1100;k++){
+      for(const e of gang)e.update(.033,g);
+      const casting=gang.filter(e=>e.alive&&e.duel?.cast);
+      assert(casting.length<=1,"Duas anomalias em ataque simultâneo");
+      for(const e of gang)assert(Number.isFinite(e.x+e.y));
+      if(Math.abs(gang[0].y-gang[1].y)>20)spread=true;
+      if(!casting.length)continue;
+      const e=casting[0],a=e.duel.cast;
+      if(a===last)continue;
+      last=a;seen.add(e.anomalyNo);attacks.add(a.id);
+      const s=w.Danger42.write(e),replica={};
+      w.Danger42.read(replica,JSON.parse(JSON.stringify(s)));assert.equal(replica.duel.cast.z[0].x,a.z[0].x);
+      if(!interrupt&&seen.size===n){e.gravityTimer=1.9;interrupt=true;}
+    }
+    assert.equal(seen.size,n);assert.equal(attacks.size,3);assert(spread&&interrupt);
+    for(const e of gang.slice(1))g.killEnemy(e,h);
+    for(let t=0;t<170;t++)gang[0].update(.04,g);
+    assert(!gang[0].duel&&gang[0].alive);
+  }
+  console.log("OK | grupos de 2 a 5 anomalias, revezamento, dispersão, paralisia, morte e último sobrevivente");
+}
+
+function duels430(){
+  const {g,w}=start(5),c=start(5),f=w.Fights;
+  const names=["irkBoss","boss","guardBoss","baronBoss","iceBoss","dwarfBoss"];
+  const totals=[],kit=new Set();
+  for(const [i,name] of names.entries()){
+    const floor=5*i+5;
+    g.onlineRole="offline";g.loadFloor(floor);g.enemies=[];g.camX=380;
+    const h=g.heroes[0];h.x=560;h.y=211;h.invuln=1e8;g.heroes[1].hidden=true;
+    g._spawnWave(g.zones[0],0);
+    const e=g.enemies[0],d=e.duel;assert.equal(e.type,name);
+    assert.equal(d.total,[2,3,2,3,2,2][i]);
+    let total=0;
+    const step=()=>{if(!f.tick(e,.033,g))e.update(.033,g);};
+    const wallet=g.purse(h),money=wallet.gold,coins=wallet.specialCoins;
+    const got=new Set();
+    for(let bar=1;bar<=d.total;bar++){
+      assert.equal(d.bar,bar);assert(e.alive&&e.hp===e.maxHp);total+=e.maxHp;
+      assert.equal(wallet.gold,money);assert.equal(wallet.specialCoins,coins);
+      let first=true;
+      for(let j=0;j<1030;j++){
+        step();const a=d.cast;if(!a)continue;
+        if(a.id==="sky"){
+          const prev=e.hp;g.damageEnemy(e,500,h,{});assert.equal(e.hp,prev);
+        }
+        if(got.has(a.id))continue;
+        got.add(a.id);kit.add(a.id);
+        assert(a.z.length>0);
+        for(const z of a.z)assert(z.at>a.t&&z.power>0&&z.rx>0&&z.ry>0);
+        if(first||a.id==="sky"||a.id==="fault"){
+          first=false;
+          g.onlineRole="host";c.g.onlineRole="guest";
+          const snap=JSON.parse(JSON.stringify(g.buildOnlineSnapshot([])));
+          c.g.applyOnlineSnapshot(snap);
+          const remote=c.g.enemies.find(q=>q.type===name);
+          assert.equal(remote.duel.bar,bar);assert.equal(remote.duel.cast.id,a.id);
+          assert.equal(remote.duel.cast.z[0].x,a.z[0].x);
+          assert.deepEqual(JSON.parse(JSON.stringify(c.w.Fights.pack(remote))),JSON.parse(JSON.stringify(f.pack(e))));
+          g.onlineRole="offline";
+        }
+      }
+      for(let k=0;f.shield(e)&&k<155;k++)step();
+      g.damageEnemy(e,1e8,h,{});
+      if(bar<d.total){
+        assert.equal(d.bar,bar+1);const hp=e.hp;
+        g.damageEnemy(e,1e8,h,{});assert.equal(hp,e.hp);
+        assert(e.alive&&!d.cast);
+      }
+    }
+    assert(!e.alive&&got.size>=3,name);totals.push(total);
+    if(i%2)assert(total>totals[i-1]);
+  }
+  assert.equal(kit.size,19);
+  console.log("OK | seis encontros, 14 barras, 19 técnicas, chefes finais mais fortes, avisos sincronizados e recompensa só na vitória");
+}
+
+function fissures430(){
+  const {g,w}=start(25);
+  const [a,b]=g.heroes,e=g.spawnEnemy("iceBoss",337,210);
+  for(const h of [a,b]){h.hidden=false;h.x=210;h.y=210;h.invuln=0;h.stats.dodgePct=0;h.stats.maxHp=h.hp=9999;}
+  const step=dt=>{if(!w.Fights.tick(e,dt,g))e.update(dt,g);};
+  g.damageEnemy(e,1e7,a,{});assert.equal(w.Fights.title(e),"IGNIS-CRYO");
+  for(let j=0;j<60;j++)step(.04);
+  assert.equal(e.duel.cast.id,"sky");const z=e.duel.cast.z[0],lock=z.x;
+  a.x=b.x=85;step(.18);assert.equal(z.x,lock);
+  while(e.duel.cast?.id==="sky")step(.04);
+  const hp=e.hp;g.damageEnemy(e,20,a,{});assert(e.hp<hp);
+  for(let j=0;j<150&&e.duel.cast?.id!=="fault";j++)step(.04);
+  assert.equal(e.duel.cast.id,"fault");
+  a.x=160;b.x=420;a.z=b.z=0;
+  for(const h of [a,b]){h.state="idle";h.hp=9999;h.invuln=0;h.shieldOrbs=0;}
+  while(e.duel.cast.t<1.21)step(.02);
+  assert(a.tryJump(g));
+  for(let k=0;k<23;k++){a.update(.02,g.input,g,b);step(.02);}
+  assert.equal(a.hp,9999);assert(b.hp<9999);
+  console.log("OK | Ignis-Cryo alterna intangibilidade e vulnerabilidade, fixa a mira e permite saltar o magma");
+}
+
+
 async function run(){
+  mimic430();pack430();duels430();fissures430();
   sector420();rendall420();captain420();tavern420();
   update410();route410();await onlineFaun();
   heroes400();account400();spectator400();fallback400();

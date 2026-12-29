@@ -1,15 +1,34 @@
-# Eldoria • Velhos Tempos 4.2.0
+# Eldoria • Velhos Tempos 4.3.0
 
-## [▶ Jogar Eldoria 4.2.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.2.0)
+## [▶ Jogar Eldoria 4.3.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.3.0)
 
 Escolha **Jogar**, selecione o herói e clique em **Entrar na Dungeon**. A campanha disponível tem três setores com dez andares cada. Para abrir seu progresso, use **Conta** antes de iniciar a partida.
 
 - **Instalar** fica no topo da página. No PC ou Android, use o Chrome ou o Edge. No iPhone ou iPad, abra no Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para entrar com amigos, todos devem usar a mesma versão. Abra **Online (Salas)** e escolha criar uma sala ou entrar pelo código.
-- Verifique **v4.2.0** no topo e no rodapé do menu. Se ainda aparecer uma versão antiga, abra o link acima no navegador e recarregue com **Ctrl + F5**. Evite apagar os dados do site, que podem incluir seu progresso.
+- Verifique **v4.3.0** no topo e no rodapé do menu. Se ainda aparecer uma versão antiga, abra o link acima no navegador e recarregue com **Ctrl + F5**. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe a versão atual da branch principal](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Os dados locais de um arquivo e os da página instalada ficam em locais diferentes. Use o backup da conta antes de mudar de endereço.
 
-## O que mudou na 4.2.0
+## Desafio dos Chefes · 4.3.0
+
+Os seis chefes ganharam 19 técnicas. Cada segmento da barra de vida representa uma fase. Ao esgotar uma barra, o chefe interrompe o ataque atual e inicia a fase seguinte. A recompensa e o desbloqueio só chegam na vitória final.
+
+| Andar | Chefe | Barras | Como sobreviver |
+| --- | --- | --- | --- |
+| 5 | Irk | 2 | Saia da linha do Passo Escarlate, desvie dos espelhos e continue andando quando o rastro aparecer. |
+| 10 | Malakor | 3 | Passe entre as colunas. Saia do centro do Sol de Cinzas e volte para dentro do anel verde. Corra dos cometas. |
+| 15 | Capitão da Guarda Corrupta | 2 | Evite a carga, mude de faixa ao ver a falange e pule o cerco de lanças. |
+| 20 | Barão Sanguinário | 3 | Saia das marcas para impedir a cura. Passe entre os espinhos e pule as correntes. |
+| 25 | Tirano Glacial e Ignis-Cryo | 2 | Atravesse a avalanche. Na segunda fase, desvie do bombardeio enquanto o titã está intangível e pule as três fendas de magma. |
+| 30 | Rendall e Rendall X | 2 | Salte as ondas do martelo e alterne os espaços entre as máscaras. Na forma X, os golpes atingem as posições que você acabou de deixar. |
+
+Use **Espaço** ao ver **PULE AGORA**. Após cada técnica nova, o chefe recebe 25% mais dano por 0,85 s. Após o bombardeio do Ignis-Cryo, a janela dura 1,55 s.
+
+**Anomalias em grupo** se revezam no bote, na fenda e na emboscada. Uma seta dourada identifica a atacante. As demais procuram os flancos e a rota de fuga. Paralisar a atacante interrompe o golpe e passa a vez.
+
+**Kingdra** usa **O** na forma de slime para copiar um aliado por 14 s. O primeiro alvo é o parceiro, seguido pelos demais heróis disponíveis em rotação. Durante a cópia, use **J, U, I e O** para os golpes do aliado. **P** ativa a suprema dele e mantém a forma por 30, 35, 40 ou 45 s, conforme o treino. O equipamento e os talentos continuam sendo de Kingdra. Para assimilar um chefe, use **P** fora da cópia.
+
+## Outras mecânicas
 
 - **Avisos de perigo no cooperativo.** O anfitrião envia ao grupo as áreas de dano, suas posições e o tempo do golpe, inclusive dentro das salas. Bombas, pilares, golpes comuns e ataques de chefe usam o alcance de cada ataque. As criaturas podem voltar pelos corredores atrás dos jogadores.
 - **Rendall X.** Na risada, Rendall para por 1,65 s e recebe 90% menos dano. Quando a primeira barra acaba, ele volta com o dobro da vida máxima. Fuja das faixas em X e prepare-se para trocar de posição. Durante os 5 s do vínculo vermelho, atacar o chefe também fere um aliado. No modo offline, os ecos de Kirk e Baltazar entram em combate.
@@ -77,4 +96,4 @@ No salão, aproxime-se e use **E**. Bram cuida da forja, Hilda oferece comida e 
 
 ## Verificação
 
-Execute `node tests/regression.cjs` na raiz do projeto. A suíte confere a posição e o tamanho dos avisos nas câmeras de três convidados, testa as duas formas de Rendall, a mira de Von Tek, as portas, as bordas do desmoronamento e 40 mapas, percorre uma rota completa com invulnerabilidade de teste, mede o dano em cenários separados e simula sessões locais de dois e quatro jogadores com BroadcastChannel. A conexão pela internet, o desempenho em celulares e a sincronização de contas externas exigem testes nos dispositivos e serviços correspondentes.
+Execute `node tests/regression.cjs` na raiz do projeto. A suíte testa as dez cópias de Kingdra, grupos de duas a cinco anomalias, as 14 barras dos chefes, as 19 técnicas e o salto nas fendas. Também confere a posição e o tamanho dos avisos nas câmeras de três convidados, testa as duas formas de Rendall, a mira de Von Tek, as portas, as bordas do desmoronamento e 40 mapas, percorre uma rota completa com invulnerabilidade de teste, mede o dano em cenários separados e simula sessões locais de dois e quatro jogadores com BroadcastChannel. A conexão pela internet, o desempenho em celulares e a sincronização de contas externas exigem testes nos dispositivos e serviços correspondentes.
