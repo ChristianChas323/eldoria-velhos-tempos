@@ -1241,8 +1241,33 @@ function media431(){
   console.log("OK | arquivos de arte, trilha em repetição, som de rato, volume e mudo");
 }
 
+// Hunter and cage use world coordinates. Hero and keeper sprites subtract
+// the horizontal camera offset internally. Check their shared depth pass.
+function mazeCamera431(){
+  const {w,g}=start(7),F=w.Fauno,h=g.heroes[0],frame={};
+  g.faunSeed=87;g.heroes[1].hidden=true;
+  const m=F.enter(g);m.intro=0;g.sprites={fauno:frame};
+  h.draw=()=>{};
+  for(const i of [56,640]){
+    const p=F.center(i);
+    Object.assign(h,p);Object.assign(m.hunter,{x:p.x+23,y:p.y});
+    m.cages=[{n:0,x:p.x-25,y:p.y,i}];
+    let offset=0,beast,prisoner;
+    const stack=[],noop=()=>{},gradient=()=>({addColorStop:noop});
+    const c=new Proxy({
+      save(){stack.push(offset)},restore(){offset=stack.pop()},translate(x){offset+=x},
+      createRadialGradient:gradient,createLinearGradient:gradient,
+      drawImage(sheet){if(sheet===frame)beast=offset},
+      fillText(s,x){if(s==="Mira")prisoner=offset+x}
+    },{get:(o,k)=>o[k]??noop});
+    F.render(g,c);assert.equal(beast,263);assert.equal(prisoner,215);
+    assert.equal(offset,0);assert.equal(stack.length,0);
+  }
+  console.log("OK | posições do Minotauro e da gaiola com a câmera perto e longe da entrada");
+}
+
 async function run(){
-  media431();axe431();
+  mazeCamera431();media431();axe431();
   guardians431();labyrinth431();
   mimic430();pack430();duels430();fissures430();
   sector420();rendall420();captain420();tavern420();

@@ -21711,7 +21711,7 @@ window.Danger42={
     const others=g.heroes.filter(p=>p!==h&&p.rat&&!p.hidden&&!p.permDead&&!p.isAI);
     c.save();c.translate(351,46);
     c.fillStyle="#070916ed";c.fillRect(0,0,118,108);c.strokeStyle="#7b839d";c.strokeRect(0,0,118,108);
-    label(c,"FARO  •  "+others.length+" aliado(s)",59,13,"#edd2ff",9);
+    label(c,"FARO  •  "+others.length+(others.length===1?" aliado":" aliados"),59,13,"#edd2ff",9);
     c.translate(4,17);c.fillStyle="#4b5266";
     for(let i=0;i<W*H;i++)if(g.maze.grid[i])c.fillRect(i%W*2,Math.floor(i/W)*2,2,2);
     for(const p of [...others,h]){
@@ -22482,11 +22482,15 @@ window.Danger42={
     const exit=center(m.end);
     if(visible(exit))gateway(c,exit.x,exit.y,t);
     const layers=[];
-    for(const p of m.cages)if(visible(p))layers.push([p.y,()=>{
+    // World-space actors share the depth pass with sprites that apply cx internally.
+    const worldLayer=(p,draw)=>{if(visible(p))layers.push([p.y,()=>{
+      c.save();c.translate(-cx,0);draw();c.restore();
+    }]);};
+    for(const p of m.cages)worldLayer(p,()=>{
       cage(c,p,m.open&(1<<p.n),t);
       if(m.lastFreed===p.n&&m.focus>1)release(c,p,3-m.focus);
-    }]);
-    if(visible(a))layers.push([a.y,()=>drawHunter(c,g,a,m,t)]);
+    });
+    worldLayer(a,()=>drawHunter(c,g,a,m,t));
     c.translate(cx,0);
     for(const e of g.enemies)if(!e.captor&&!e.captured&&visible(e))layers.push([e.y,()=>e.draw(c,cx,g.sprites,t)]);
     for(const hero of g.heroes)if(!hero.hidden&&!hero.permDead&&(hero===h||visible(hero)))
@@ -22521,7 +22525,10 @@ window.Danger42={
     const near=dist(a,h);
     const pursuing=m.heads.find(p=>g.heroes[p.slot]===h);
     if(h.bound>0)label(c,"PRESO  "+h.bound.toFixed(1)+" s",240,47,"#ff8f94",11);
-    else if(pursuing)label(c,h.swallow?"ENGOLIDO":"FUJA DA BOCA  •  "+Math.round(dist(h,pursuing)/S)+" trechos",240,47,"#ff8f94",11);
+    else if(pursuing){
+      const steps=Math.ceil(dist(h,pursuing)/S);
+      label(c,h.swallow?"ENGOLIDO":"FUJA DA BOCA  •  "+steps+(steps===1?" trecho":" trechos"),240,47,"#ff8f94",11);
+    }
     else if(m.quake?.left>0)label(c,m.quake.shift?"AS PAREDES SE MOVEM":"ESPINHOS DE PEDRA  •  PULE",240,47,"#ffbc8a",11);
     else if(near<335)label(c,a.wind?"SAIA DO CÍRCULO":near<116?"FUJA!":"O machado se aproxima…",240,47,"#ff9389",11);
     const msg=dist(exit,h)<49?"[E] Atravessar o portal com a equipe":close?"[E] Abrir a gaiola de "+people[close.n]:
