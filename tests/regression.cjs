@@ -667,7 +667,7 @@ function account400(){
   account._session={mode:"account",username:"visitante",displayName:"Hooster323",keyHex:"fixture"};
   assert(!w.RosterV7.isUnlocked("alien"));
   account._session={mode:"account",username:"hooster323",keyHex:"fixture"};
-  assert.equal(w.RosterV7.getUnlockedIds().length,11);
+  assert.equal(w.RosterV7.getUnlockedIds().length,12);
   g.selectedHeroId="kingdra";g.startNewRun();const h=g.heroes[0];
   assert.equal(g.gold,99999);assert.equal(g.specialCoins,500);assert.equal(g.unlockedElements.length,8);
   assert(h.skills.forms.includes("baronBoss"));assert(h.bag.length>50);
@@ -1110,7 +1110,49 @@ function fissures430(){
 }
 
 
+
+function adm440(){
+  const {g,w,key}=gameContext(),a=w.EldoriaAccount;
+  a._session={mode:"guest",displayName:"Hooster323"};
+  assert(!w.RosterV7.isUnlocked("adm"));g.selectedHeroId="adm";g.startNewRun();assert.notEqual(g.heroes[0].id,"adm");
+  a._session={mode:"account",username:"visitante",displayName:"Hooster323",keyHex:"fixture"};
+  assert(!w.RosterV7.isUnlocked("adm"));w.RosterV7.setUnlockedIds(["adm"]);assert(!w.RosterV7.isUnlocked("adm"));
+  a._session={mode:"account",username:"hooster323",keyHex:"fixture"};
+  assert(w.RosterV7.isUnlocked("adm"));g.selectSlot=1;g._selectRosterHero("adm");assert.notEqual(g.selectedPartnerId,"adm");
+  g.selectSlot=0;g._selectRosterHero("adm");g.startNewRun();const h=g.heroes[0];assert.equal(h.id,"adm");assert(g.unrankedADM);
+  const cash=g.purse(h).gold;g.purse(h).gold-=900;assert.equal(g.purse(h).gold,cash);
+  h.takeDamage(999999999,h.x,g,true,{lethal:true,wipeAllLives:true,ignoreInvuln:true});assert.equal(h.hp,h.stats.maxHp);assert.equal(h.lives,5);
+  h._handleDeath(h.x,g,{wipeAllLives:true});assert(!h.permDead);assert.equal(h.lives,5);
+  assert(h.spendSkillMana("sp1",99999,g));assert.equal(h.energy,h.stats.maxMana);
+  let e=g.spawnEnemy("skeleton",h.x+25,h.y);h.facing=1;assert(h.tryAttack(g));assert(!e.alive);assert.equal(h.admForm,0);
+  const e1=g.spawnEnemy("skeleton",h.x+30,h.y),e2=g.spawnEnemy("skeleton",h.x-30,h.y);assert(h.trySecondary(g,true));assert(!e1.alive&&!e2.alive);assert.equal(h.admForm,1);
+  g.loadFloor(5);e=g.spawnEnemy("irkBoss",h.x+20,h.y);assert(h.trySuper(g));assert(!e.alive);assert.equal(e.duel.bar,e.duel.total);
+  // Room objectives, phasing, safe return from an obstacle.
+  g.loadFloor(3);g.roomScene.enter("s1_catacomb",{});assert(h.trySpecial1(g));assert(g.roomScene.getMissionProgress().complete);assert.equal(h.admForm,2);
+  h.state="idle";assert(h.trySpecial2(g));assert(h.admPhase);
+  const obs=g.roomScene.def.obstacles[0];h.x=obs.x+obs.w/2;h.y=obs.y+obs.h/2;const pos=[h.x,h.y];
+  g.roomScene.clampEntityPos(h);assert.deepEqual([h.x,h.y],pos);
+  assert(h.trySpecial2(g));assert(!h.admPhase);assert(g.roomScene.isWalkable(h.x,h.y,10));
+  const records=w.EldoriaRecords.exportState();g._recordFloorConquered(3);w.EldoriaRecords.recordRun(g,"victory");assert.equal(JSON.stringify(records),JSON.stringify(w.EldoriaRecords.exportState()));
+  let snap=g.buildOnlineSnapshot([]);assert(snap.g.unrankedADM);assert(snap.h[0].adm);
+  const saved=JSON.parse(JSON.stringify(g._buildSaveDataObject()));assert(saved.unrankedADM);
+  // The entire save remains unranked even if the ADM's hero no longer appears.
+  saved.heroes[0].id="dravok";g.loadSavedRun(saved);assert(g.unrankedADM);
+  w.EldoriaRecords.recordRun(g,"victory");assert.equal(JSON.stringify(records),JSON.stringify(w.EldoriaRecords.exportState()));
+  g.selectedHeroId="kingdra";g.startNewRun();assert(!g.unrankedADM);const k=g.heroes[0];
+  g.heroes[1]=new w.Hero("adm",100,210,false);
+  for(let i=0;i<15;i++){k.energy=k.stats.maxMana;k.mimicTimer=k.mimicCd=0;k.mimicId=null;k.ultTime=0;k.trySpecial2(g);assert.notEqual(k.mimicId,"adm");}
+  const remote={slotIdx:1,heroId:"adm",name:"Hooster323",peerId:"remote",isHost:false};
+  g.startOnlineHostRun([{slotIdx:0,heroId:"adm",isHost:true},remote]);assert.equal(g.heroes[0].id,"adm");assert.notEqual(g.heroes[1].id,"adm");assert(g.unrankedADM);
+  g.addOnlineHeroMidRun({...remote,slotIdx:2,peerId:"another"});assert(g.heroes.slice(1).every(x=>x.id!=="adm"));
+  assert.match(g.visit(g.heroes[0],"arena",0),/ADM/);
+  const guest=gameContext();guest.g.onlineRole="guest";guest.g.applyOnlineSnapshot(g.buildOnlineSnapshot([]));assert(guest.g.unrankedADM);assert.equal(guest.g.heroes[0].id,"adm");
+  assert(!guest.w.RosterV7.isUnlocked("adm"));
+  console.log("OK | ADM: acesso exclusivo, 3 formas, execução de chefes, objetivos, paredes, recursos, morte, save, ranking, Kingdra e rede");
+}
+
 async function run(){
+  adm440();
   mimic430();pack430();duels430();fissures430();
   sector420();rendall420();captain420();tavern420();
   update410();route410();await onlineFaun();

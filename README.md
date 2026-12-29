@@ -1,13 +1,27 @@
-# Eldoria • Velhos Tempos 4.3.0
+# Eldoria • Velhos Tempos 4.4.0
 
-## [▶ Jogar Eldoria 4.3.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.3.0)
+## [▶ Jogar Eldoria 4.4.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.4.0)
 
 Escolha **Jogar**, selecione o herói e clique em **Entrar na Dungeon**. A campanha disponível tem três setores com dez andares cada. Para abrir seu progresso, use **Conta** antes de iniciar a partida.
 
 - **Instalar** fica no topo da página. No PC ou Android, use o Chrome ou o Edge. No iPhone ou iPad, abra no Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para entrar com amigos, todos devem usar a mesma versão. Abra **Online (Salas)** e escolha criar uma sala ou entrar pelo código.
-- Verifique **v4.3.0** no topo e no rodapé do menu. Se ainda aparecer uma versão antiga, abra o link acima no navegador e recarregue com **Ctrl + F5**. Evite apagar os dados do site, que podem incluir seu progresso.
+- Verifique **v4.4.0** no topo e no rodapé do menu. Se ainda aparecer uma versão antiga, abra o link acima no navegador e recarregue com **Ctrl + F5**. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe a versão atual da branch principal](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Os dados locais de um arquivo e os da página instalada ficam em locais diferentes. Use o backup da conta antes de mudar de endereço.
+
+## ADM · 4.4.0
+
+Herói exclusivo de Hooster323 autenticado; escolha como líder (P1), no solo, coop local ou como anfitrião. Convidados não podem selecionar ADM, e Kingdra não pode copiá-lo. Toda partida que inclua ADM fica fora dos recordes e da arena competitiva, inclusive após salvar e retomar. O jogo continua sendo um cliente web: não oferece autenticação administrativa inviolável contra modificações externas do cliente.
+
+| Tecla | Forma | Função |
+| --- | --- | --- |
+| J | Vermelha | Sentença: executa o alvo atingido. |
+| U | Dourada | Juízo: executa os inimigos ao redor. |
+| I | Azul | Autoridade: coleta os objetivos da casa, cartões, alavancas e recursos do labirinto. |
+| O | Azul | Alterna intangibilidade para atravessar paredes. |
+| P | Dourada | Fim absoluto: executa todos os inimigos presentes. |
+
+Imune a dano, morte, maldições e armadilhas; mana, ouro e moedas especiais não se esgotam. O ADM tem três aparências próprias com animações e efeitos de execução. Os demais heróis continuam sujeitos às regras normais.
 
 ## Desafio dos Chefes · 4.3.0
 
