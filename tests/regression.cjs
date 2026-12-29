@@ -199,7 +199,9 @@ function mapsAndSettings(){
   g.applyAccountState({phrase:{at:1,line:"Avancem comigo!"}});
   assert.equal(g.exportAccountState().phrase.line,"Avancem comigo!");
   key("KeyG");g.update(.01);key("KeyG",false);g.input.endFrame();assert.equal(player.banterText,"Avancem comigo!");
-  key("KeyT");g.update(.01);key("KeyT",false);g.input.endFrame();assert(!g.modals.isOpen()&&!player.outing);g.loadFloor(27);Object.assign(player,g.tavernDoor());g.enterTavern();g.annexMenu();
+  key("KeyT");g.update(.01);key("KeyT",false);g.input.endFrame();assert(!g.modals.isOpen()&&!player.outing);g.loadFloor(27);assert(!g.tavernDoor());
+  g.loadFloor(25);g.tavernUnlockedThisSector=g.stairsOpen=true;
+  Object.assign(player,g.tavernDoor());g.enterTavern();g.update(5.3);g.annexMenu();
   assert.equal(g.modals.openType,"tavern");assert.match(modal.innerHTML,/Sala do mestre/);g.modals.close();
   for(const kind of ["practice","trial","storm","master"]){
     g.requestVisit(kind);assert.equal(player.outing.kind,kind);
@@ -331,10 +333,15 @@ async function online(){
   assert.equal(guest.collapseEvent.obstacles[0].kind,host.collapseEvent.obstacles[0].kind);
   assert(!guest.hasTavernAccess());guest.requestVisit("hall");assert(!host.heroes[1].outing);
   host.collapseEvent.active=false;host.floorCfg.stairsX=640;host.stairsOpen=true;
-  Object.assign(host.heroes[1],host.tavernDoor());
+  assert(!host.tavernDoor(),"a fuga não permite visitar a taverna");
+  host.loadFloor(25);host.tavernUnlockedThisSector=host.stairsOpen=true;
+  Object.assign(host.heroes[1],host.tavernDoor(host.heroes[1]));
   a.tick(.1);await until(()=>guest.stairsOpen,"término da fuga");
   guest.requestVisit("hall");await until(()=>host.heroes[1].outing,"entrada depois da fuga");a.tick(.1);
-  await until(()=>guest.heroes[1].outing,"salão");
+  await until(()=>guest.heroes[1].outing?.kind==="arrival","abertura");
+  assert.match(host.applyTrade(1,"buy",{id:"helm_guarda"}),/Aguarde/);
+  host.stepAnnex(5.3);a.tick(.1);guest.update(5.3);
+  await until(()=>guest.heroes[1].outing?.kind==="hall","salão");
   guest.modals.open("tavern");guest.modals.tavernTab="shop";guest.modals.render();
   assert(guest.modals.tavernStock.length);
   const hostStart=ids(host,0);
@@ -398,7 +405,7 @@ async function online(){
   console.log("OK | mira das setas e do mouse chega ao anfitrião sem acionar caminhada");
   b._sendToHost=send;
   const latest=b.lastSnapshot;
-  b._handleGuestMsg({...b.guestSnap,seq:latest-1,floor:1});assert.equal(b.lastSnapshot,latest);assert.equal(guest.floor,26);
+  b._handleGuestMsg({...b.guestSnap,seq:latest-1,floor:1});assert.equal(b.lastSnapshot,latest);assert.equal(guest.floor,25);
   console.log("OK | "+idle+" pacotes de entrada em 10 s ocioso a 60 FPS, ordem e tecla E remota");
   host.loadFloor(3);host.roomScene.enter("s1_catacomb",{});a.tick(.1);
   await until(()=>guest.state==="ROOM","room scene");
@@ -506,16 +513,25 @@ async function online(){
   assert.deepEqual(ids(host,3),kept);
   assert.equal(host.heroes[3].anomalyHistory.length,2);
   const captain=host.heroes[0],client=host.heroes[1];
-  host.loadFloor(17); for(const h of host.heroes)Object.assign(h,host.tavernDoor());a.tick(.1);
-  await until(()=>guest.floor===17,"porta no setor 2");
+  host.loadFloor(15);host.tavernUnlockedThisSector=host.stairsOpen=true;
+  for(const h of host.heroes)Object.assign(h,host.tavernDoor(h));a.tick(.1);
+  await until(()=>guest.floor===15,"porta no setor 2");
   host.enterTavern();
   assert.equal(host.state,"PLAYING");
-  assert.equal(captain.outing.kind,"hall");assert(!client.hidden);
+  assert.equal(captain.outing.kind,"arrival");assert(!client.hidden);
+  assert(!host.tavernDoor(captain)&&host.tavernDoor(client));host.stepAnnex(5.3);
   host.update(.02);a.tick(.1);
   await until(()=>guest.heroes[0].outing?.kind==="hall","taverna isolada");
   assert.equal(guest.state,"PLAYING");
   host.modals.close();
-  guest.requestVisit("hall");await until(()=>client.outing?.kind==="hall","entrada do convidado");
+  guest.requestVisit("hall");await until(()=>client.outing?.kind==="arrival","entrada do convidado");
+  host.stepAnnex(5.3);a.tick(.1);
+  await until(()=>client.outing?.kind==="hall","entrada completa");
+  client.skills.fragments=6;
+  for(let i=0;i<2;i++)b.sendRpc("soul",{slot:0,level:0,equip:false});
+  await sync(()=>client.skills.soulRanks?.[0]===1,"aprendizado individual");
+  assert.equal(client.skills.fragments,4);assert(!captain.skills.soulRanks);
+  await until(()=>guest.heroes[1].skills.soulRanks?.[0]===1,"técnica replicada");
   guest.requestVisit("trial");
   await until(()=>client.outing?.kind==="trial","visita pessoal");
   host.requestVisit("master");a.tick(.1);
@@ -543,16 +559,14 @@ async function online(){
   assert.equal(host.gold,funds[0]+25);assert.equal(host.purse(client).gold,funds[1]-25);
   assert.deepEqual([captain.lives,client.lives],lives);assert.deepEqual([captain.hp,client.hp],hp);
   host.requestVisit("leave");guest.requestVisit("leave");
-  await until(()=>!client.outing,"saída");
-  assert(!captain.hidden&&!client.hidden);
-  guest.requestVisit("hall");await until(()=>client.outing?.kind==="hall","retorno à loja");
+  await until(()=>client.outing?.kind==="hall","retorno à loja sem nova entrada");
+  assert(captain.hidden&&client.hidden);
   const stock=host.shopStock(2).find(it=>it.slot==="helmet");
   guest.requestTrade("buy",{id:stock.templateId});
   await sync(()=>host.soldStock[2]?.includes(stock.templateId),"NPC");
   assert.equal(guest.getHeroBag(1).at(-1).templateId,stock.templateId);
   console.log("OK | reconexão, taverna individual, eventos paralelos, mestre, aposta consentida, PvP sem mortes, NPC");
   const ending=host.gold;
-  host.enterTavern();
   host.requestVisit("arena",25);guest.requestVisit("arena",25);
   await until(()=>captain.outing.peer===1,"desconexão durante aposta");
   a._removeGuest(b.peerId);assert.equal(host.gold,ending);assert.equal(captain.outing.kind,"result");
@@ -928,7 +942,14 @@ function tavern420(){
     g.stairsOpen=true;g.tavernUnlockedThisSector=true;
     g.enterTavern();assert.equal(g.state,"PLAYING");assert(!h.outing);
     g.visit(h,"hall");assert(!h.outing);
-    Object.assign(h,g.tavernDoor());h.z=0;key("KeyE");g.update(.03);assert.equal(g.state,"TAVERN");
+    Object.assign(h,g.tavernDoor());h.z=0;key("KeyE");g.update(.03);key("KeyE",false);g.input.endFrame();
+    assert.equal(g.state,"INN_LOADING");g.update(4.99);assert.equal(g.state,"INN_LOADING");
+    g.modals.open("tavern");assert(!g.modals.isOpen());g.update(.32);assert.equal(g.state,"TAVERN");
+    const saved=g._buildSaveDataObject();
+    const {g:again}=gameContext();again.loadSavedRun(saved);assert.equal(again.state,"TAVERN");
+    again.tavern.leave(false);assert(!again.tavernDoor());again.enterTavern();assert.equal(again.state,"PLAYING");
+    g.tavern.leave(false);assert(!g.tavernDoor());
+    const {g:outside}=gameContext();outside.loadSavedRun(g._buildSaveDataObject());assert(!outside.tavernDoor());
     assert.equal(w.TavernPlan.npcs.length,4);
     for(const n of w.TavernPlan.npcs){
       assert.equal(g.serviceNear({x:n.x*8/3,y:n.y*8/3}).id,n.id);
@@ -1110,7 +1131,55 @@ function fissures430(){
 }
 
 
+function soul450(){
+  const {g,w}=start(1),A=w.SoulArts;
+  for(let f=1;f<=30;f++){
+    g.loadFloor(f);assert(!g.tavernDoor());
+    g.tavernUnlockedThisSector=g.stairsOpen=true;
+    assert.equal(!!g.tavernDoor(),[5,15,25].includes(f));
+  }
+  let last=[];
+  for(let sec=1;sec<=3;sec++){
+    const stock=g.shopStock(sec).filter(it=>it.templateId.startsWith("inn_"));
+    assert.equal(stock.length,6);
+    for(const [i,item] of stock.entries()){
+      assert.equal(item.tier,sec);assert(item.desc.includes(" · "));
+      assert.equal(item.icon,64+(sec-1)*6+i);
+      if(last.length)for(const k of Object.keys(item.stats))assert(item.stats[k]>last[i].stats[k]);
+    }
+    last=stock;
+  }
+  assert.equal(A.heroes.length,11);
+  for(const id of A.heroes){
+    const {w,g,key}=gameContext();g.selectedHeroId=id;g.soloNoAlly=true;g.startNewRun();
+    const h=g.heroes[0],a=w.SoulArts;assert.equal(h.id,id);
+    g.specialCoins=3;assert(!a.learn(g,h,0,0,false));assert(!a.cast(h,g));
+    g._recordFloorConquered(1);g._recordFloorConquered(1);g._recordFloorConquered(5);
+    assert.equal(h.skills.fragments,4);
+    h.skills.fragments=24;
+    for(const s of [0,1]){
+      for(let r=0;r<3;r++){
+        assert(a.learn(g,h,s,r,false));assert(!a.learn(g,h,s,r,false));
+        assert.equal(a.rank(h,s),r+1);
+        g.enemies=[];const e=g.spawnEnemy("skeleton",h.x+50,h.y);e.hp=e.maxHp=5000;
+        h.state="idle";h.soulCd=0;
+        assert(a.cast(h,g),id+" "+s);assert(!a.cast(h,g));
+        if(!s)assert(e.hp<5000,id);assert.equal(h.soulCd,10-r);
+        assert.equal(g.buildOnlineSnapshot([]).h[0].soulFx.s,s);
+      }
+      assert(!a.learn(g,h,s,3,false));
+    }
+    assert.equal(g.specialCoins,3);assert.equal(h.skills.fragments,0);
+    assert(a.learn(g,h,0,3,true));assert.equal(h.soulCd,8);
+    const {g:back}=gameContext();back.loadSavedRun(g._buildSaveDataObject());
+    assert.equal(back.heroes[0].skills.soulRanks.join(","),"3,3");assert.equal(back.heroes[0].soulCd,8);
+    h.soulFx=null;h.soulCd=0;key("KeyL");g.update(.016);assert(h.soulFx,id+" L");
+  }
+  console.log("OK | 30 andares, 18 itens, 22 técnicas de alma nos 3 níveis, custos, recargas e salvamento");
+}
+
 async function run(){
+  soul450();
   mimic430();pack430();duels430();fissures430();
   sector420();rendall420();captain420();tavern420();
   update410();route410();await onlineFaun();

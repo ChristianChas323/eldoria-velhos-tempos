@@ -1,13 +1,51 @@
-# Eldoria • Velhos Tempos 4.3.0
+# Eldoria • Velhos Tempos 4.5.0
 
-## [▶ Jogar Eldoria 4.3.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.3.0)
+## [▶ Jogar Eldoria 4.5.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.5.0)
 
 Escolha **Jogar**, selecione o herói e clique em **Entrar na Dungeon**. A campanha disponível tem três setores com dez andares cada. Para abrir seu progresso, use **Conta** antes de iniciar a partida.
 
 - **Instalar** fica no topo da página. No PC ou Android, use o Chrome ou o Edge. No iPhone ou iPad, abra no Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para entrar com amigos, todos devem usar a mesma versão. Abra **Online (Salas)** e escolha criar uma sala ou entrar pelo código.
-- Verifique **v4.3.0** no topo e no rodapé do menu. Se ainda aparecer uma versão antiga, abra o link acima no navegador e recarregue com **Ctrl + F5**. Evite apagar os dados do site, que podem incluir seu progresso.
-- Para jogar a partir de um arquivo, [baixe a versão atual da branch principal](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Os dados locais de um arquivo e os da página instalada ficam em locais diferentes. Use o backup da conta antes de mudar de endereço.
+- Verifique **v4.5.0** no topo e no rodapé do menu. Se ainda aparecer uma versão antiga, abra o link acima no navegador e recarregue com **Ctrl + F5**. Evite apagar os dados do site, que podem incluir seu progresso.
+- Para jogar a partir de um arquivo, [baixe a versão atual da branch principal](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha a pasta **assets** junto do arquivo para carregar as ilustrações e animações. Os dados locais de um arquivo e os da página instalada ficam em locais diferentes. Use o backup da conta antes de mudar de endereço.
+
+## Fragmentos de Alma e tavernas de setor · 4.5.0
+
+**29 de dezembro de 2026** · Cada um dos 11 protagonistas ganhou duas técnicas ativas, seis novas poses e uma cena própria na taverna. A porta abre uma única vez por setor. Faça suas compras antes de descer a escada.
+
+### Como aprender e usar as técnicas
+
+Cada herói recebe **1 Fragmento de Alma por andar comum** e **3 por andar de chefe** na primeira vitória de cada andar. Abra **K → Alma**, escolha o herói e aprenda uma técnica por **2 fragmentos**. Os níveis 2 e 3 custam **4** e **6** fragmentos adicionais. O saldo e as melhorias ficam no salvamento da partida.
+
+Aprender equipa a técnica imediatamente. Você pode alternar entre as duas na aba **Alma**. Use **L** ou toque em **Alma** durante o combate. O segundo jogador local usa **9 do teclado numérico**. As técnicas dispensam mana e compartilham a recarga, que cai de **10 s** para **9 s** e depois **8 s**.
+
+| Herói | Ataque | Tática |
+| --- | --- | --- |
+| Baltazar | **Caldeira viva** incendeia os inimigos ao redor. | **Muralha de basalto** protege os aliados com escudos. |
+| Kirk | **Penas de navalha** desfere três cortes no alvo mais próximo. | **Voo silencioso** concede invisibilidade e libera o ataque básico. |
+| Nayel | **Flecha de hera** atravessa e desacelera inimigos em linha. | **Colheita celeste** restaura a mana do grupo próximo. |
+| Dravok | **Arco voltaico** salta entre alvos e os atordoa. | **Dínamo das fadas** carrega as supremas dos aliados. |
+| Irk | **Lua degolada** dobra o dano contra alvos com até 30% de vida. | **Pacto das sombras** esconde o grupo e concede breve invulnerabilidade. |
+| Kingdra | **Ressaca de vidro** desacelera os inimigos e cria uma barreira. | **Pele de mercúrio** reflete um golpe comum e recupera mana. |
+| Thalion | **Ninho da fênix** provoca uma erupção sob a presa. | **Pira ritual** consome as chamas dos inimigos para carregar a suprema. |
+| Tyler | **Punho do tufão** arremessa criaturas comuns à frente. | **Segundo fôlego** ativa o punho de vento e prepara uma aparada. |
+| Noctoris | **Eclipse de marfim** enfraquece os inimigos na área do impacto. | **Página em branco** reduz as recargas de elemento e artefato e zera o custo acumulado. |
+| Von Tek | **Trilho de Órion** perfura os inimigos com um raio de longo alcance. | **Pulso de interferência** desacelera inimigos e elimina projéteis próximos. |
+| Rendall | **Bigorna do rei** atordoa e enfraquece os inimigos ao redor. | **Última gargalhada** concede escudos e enfraquece quem estiver perto. |
+
+### O que mudou nas lojas
+
+Bram vende elmos, peitorais e botas. Morgana oferece orbes, anéis e mantos. São **18 peças novas**, com atributos melhores a cada setor. Os preços abaixo são em ouro.
+
+| Andar | Taverna | Coleção | Raridade | Preços |
+| --- | --- | --- | --- | --- |
+| 5 | Dragão Musgoso | Bosque | Rara | 125 a 210 |
+| 15 | Tormenta Azul | Tormenta | Épica | 210 a 295 |
+| 25 | Coroa de Cinzas | Dragão Rubro | Lendária, já forjada em +1 | 295 a 380 |
+
+### Arte e animações
+
+As seis folhas de sprites reúnem **108 imagens**. São 66 poses de combate, seis quadros da porta, 24 ícones de equipamentos e coletas e 12 ilustrações da taverna. As poses aparecem no terceiro ataque do combo básico e nas técnicas de Alma. Os efeitos das técnicas têm 24 quadros de animação. Ao entrar na taverna, a vista da fachada dá lugar à cena do herói ativo, com uma barra de progresso na parte inferior. A transição dura pelo menos cinco segundos.
 
 ## Desafio dos Chefes · 4.3.0
 
@@ -75,7 +113,7 @@ O jogo passa a acompanhar um aliado vivo quando seu herói cai. Use **Tab**, **A
 
 ## Habilidades e equipamentos
 
-- **K** abre as técnicas do personagem. São 15 por herói, em três caminhos. Aprenda a primeira técnica, escolha pelo menos uma das duas especializações e avance até a técnica final. A árvore marcial continua disponível. Maré, Natureza e Vazio completam os oito elementos. O nível 3 libera a magia em **R**.
+- **K** abre as técnicas do personagem. Além das duas técnicas de Alma, há 15 técnicas por herói em três caminhos. Aprenda a primeira técnica, escolha pelo menos uma das duas especializações e avance até a técnica final. A árvore marcial continua disponível. Maré, Natureza e Vazio completam os oito elementos. O nível 3 libera a magia em **R**.
 - **B** abre o equipamento. Clique na lupa e em **Comparar · fixar**, depois escolha outro item do mesmo tipo. A tabela usa os atributos atuais, incluindo a forja. Selecione um atributo na mochila ou nas configurações para priorizar o menor valor equipado quando o grupo de espaços estiver cheio. A troca automática é opcional, aplicada às próximas compras e coletas que melhoram esse valor. O equipamento substituído volta à mochila.
 - **G** usa a frase definida na Conta. Apague a frase para voltar às falas aleatórias.
 - **E** interage e **P** ativa a suprema. Kingdra registra as formas dos chefes que finaliza. Em **K**, selecione uma forma antes de ativar **P**. A forma fica ativa até perder uma vida. As formas aprendidas continuam no salvamento da partida. **U** e **O** usam a habilidade copiada.
@@ -84,7 +122,7 @@ O jogo passa a acompanhar um aliado vivo quando seu herói cai. Use **Tab**, **A
 
 ## Taverna, eventos e arena
 
-Após vencer o chefe dos andares **5, 15 ou 25**, aproxime-se da **porta dourada** e aperte **E**. A porta volta a aparecer no início dos andares seguintes daquele setor, até o chefe final. No andar 26 ela fica perto da escada após a fuga. Pressionar **T** longe da porta indica o caminho.
+Derrote a última fase do chefe do andar **5, 15 ou 25**. Pressione **T** para localizar a porta animada, aproxime-se e aperte **E** antes de descer a escada. Há **uma visita por setor** para o grupo no modo local e uma por jogador no modo online. Ao sair ou avançar para o próximo andar, a porta desaparece até o quinto andar do setor seguinte.
 
 No salão, aproxime-se e use **E**. Bram cuida da forja, Hilda oferece comida e descanso, Morgana vende itens mágicos e Gideon recebe contratos e apostas. No modo offline, **T** abre os anexos. Online, use **E** no centro do salão para acessar o Mestre e a arena ou **T** para voltar. A tecla **B** abre a mochila para usar elixires. No cooperativo, o salão, os dois desafios individuais e a arena funcionam em paralelo à aventura. Os andares da campanha e as salas obrigatórias continuam compartilhados.
 
@@ -96,4 +134,4 @@ No salão, aproxime-se e use **E**. Bram cuida da forja, Hilda oferece comida e 
 
 ## Verificação
 
-Execute `node tests/regression.cjs` na raiz do projeto. A suíte testa as dez cópias de Kingdra, grupos de duas a cinco anomalias, as 14 barras dos chefes, as 19 técnicas e o salto nas fendas. Também confere a posição e o tamanho dos avisos nas câmeras de três convidados, testa as duas formas de Rendall, a mira de Von Tek, as portas, as bordas do desmoronamento e 40 mapas, percorre uma rota completa com invulnerabilidade de teste, mede o dano em cenários separados e simula sessões locais de dois e quatro jogadores com BroadcastChannel. A conexão pela internet, o desempenho em celulares e a sincronização de contas externas exigem testes nos dispositivos e serviços correspondentes.
+Execute `node tests/regression.cjs` na raiz do projeto. A suíte cobre as portas nos 30 andares, os 18 equipamentos, as 22 técnicas de Alma nos três níveis, as recargas e o salvamento. Também testa as dez cópias de Kingdra, grupos de duas a cinco anomalias, as 14 barras dos chefes, as 19 técnicas e o salto nas fendas. Também confere a posição e o tamanho dos avisos nas câmeras de três convidados, testa as duas formas de Rendall, a mira de Von Tek, as portas, as bordas do desmoronamento e 40 mapas, percorre uma rota completa com invulnerabilidade de teste, mede o dano em cenários separados e simula sessões locais de dois e quatro jogadores com BroadcastChannel. A conexão pela internet, o desempenho em celulares e a sincronização de contas externas exigem testes nos dispositivos e serviços correspondentes.
