@@ -1,10 +1,12 @@
-// Eldoria: Velhos Tempos — PWA Service Worker v4.3.0
+// Eldoria: Velhos Tempos — PWA Service Worker v4.3.1
 // Network-first for same-origin GET so updates apply automatically on reload;
 // cross-origin & WSS MQTT multiplayer traffic always bypasses the cache.
-const CACHE_NAME = "eldoria-pwa-v4.3.0";
+const CACHE_NAME = "eldoria-pwa-v4.3.1";
 const CORE_ASSETS = [
   "./",
   "./index.html",
+  "./media/adm.webp", "./media/sombras.webp",
+  "./media/abismo.mp3", "./media/rato.mp3",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",

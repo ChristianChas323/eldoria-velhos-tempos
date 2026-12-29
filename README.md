@@ -1,13 +1,29 @@
-# Eldoria • Velhos Tempos 4.3.0
+# Eldoria • Velhos Tempos 4.3.1
 
-## [▶ Jogar Eldoria 4.3.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.3.0)
+## [Baixar a versão 4.3.1 para testar](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/codex/adm-labirinto.zip)
 
-Escolha **Jogar**, selecione o herói e clique em **Entrar na Dungeon**. A campanha disponível tem três setores com dez andares cada. Para abrir seu progresso, use **Conta** antes de iniciar a partida.
+Extraia o ZIP inteiro e abra **index.html**. Mantenha a pasta **media** ao lado dele para carregar as animações e os sons. Confira **v4.3.1** no menu. O [site do jogo](https://christianchas323.github.io/eldoria-velhos-tempos/) acompanha a versão publicada da campanha e pode estar em outra versão.
 
-- **Instalar** fica no topo da página. No PC ou Android, use o Chrome ou o Edge. No iPhone ou iPad, abra no Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
-- Para entrar com amigos, todos devem usar a mesma versão. Abra **Online (Salas)** e escolha criar uma sala ou entrar pelo código.
-- Verifique **v4.3.0** no topo e no rodapé do menu. Se ainda aparecer uma versão antiga, abra o link acima no navegador e recarregue com **Ctrl + F5**. Evite apagar os dados do site, que podem incluir seu progresso.
-- Para jogar a partir de um arquivo, [baixe a versão atual da branch principal](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Os dados locais de um arquivo e os da página instalada ficam em locais diferentes. Use o backup da conta antes de mudar de endereço.
+- Use **Conta** para entrar antes de escolher **Jogar**. Selecione o herói e clique em **Entrar na Dungeon**. A campanha tem três setores com dez andares cada.
+- O arquivo local e o site instalado guardam o progresso em locais diferentes. Faça um backup da conta antes de mudar de endereço. Preserve os dados do navegador.
+- Para jogar em grupo, usem a mesma versão. Em **Online (Salas)**, crie uma sala ou entre pelo código.
+- Em um site HTTPS, use **Instalar** no Chrome ou Edge. No iPhone ou iPad, abra o Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
+
+## ADM · As três máscaras
+
+Entre na conta **Hooster323** e escolha **ADM** como primeiro jogador local ou anfitrião da sala. A verificação usa a sessão da conta no navegador. O apelido de um convidado não concede acesso. Kingdra não pode copiar o ADM. A presença do ADM exclui a partida inteira dos placares e recordes, inclusive ao continuar um salvamento.
+
+A máscara muda com cada ação. O ADM não gasta mana, tem ouro e moedas especiais ilimitados e é imune a danos, morte e desmoronamento. A carteira dos aliados continua individual.
+
+| Tecla | Técnica | Forma | Efeito |
+| --- | --- | --- | --- |
+| J | Sentença | Caveira | Elimina o primeiro alvo na direção da mira. |
+| U | Juízo | Sorriso | Elimina os alvos próximos em área. |
+| I | Chaves | Cruz | Recolhe os objetivos da sala, incluindo chaves e cartões, e ativa o terminal. |
+| O | Véu | Cruz | Liga ou desliga a intangibilidade. Ao voltar ao normal dentro de uma parede, retorna a um ponto livre. |
+| P | Trindade | Sorriso | Executa os alvos em uma área maior. |
+
+O Minotauro e a cabeça são perigos permanentes do labirinto. O ADM pode eliminar as criaturas de combate e atravessar o labirinto sem sofrer a transformação.
 
 ## Desafio dos Chefes · 4.3.0
 
@@ -36,14 +52,18 @@ Use **Espaço** ao ver **PULE AGORA**. Após cada técnica nova, o chefe recebe 
 - **Andar 26.** Sobreviva por três minutos, pule os buracos e passe por cima e por baixo dos muros seguindo as setas. Os triângulos no cronômetro mostram os dois caminhos já percorridos pelo grupo. Um jogador pode completar ambos.
 - **Codex → Atributos.** A armadura reduz até 55% do dano normal. Cada ponto percentual acima do teto concede 3 PV máximos. Com 65% de armadura bruta, você fica com 55% de redução e mais 30 PV de capacidade. Trocar armaduras não recupera a vida atual.
 
-## Labirinto de Fauno
+## Labirinto de Fauno · 4.3.1
 
-Na primeira passagem pelo setor 1 após a taverna, uma das escadas dos andares **6 a 9** dá acesso ao labirinto. O jogo sorteia o andar e o desenho dos corredores no início da campanha. Continuar um salvamento conserva a rota, os resgates e o perseguidor. Um grupo online compartilha o mesmo labirinto.
+Na primeira passagem pelo setor 1 após a taverna, uma escada entre os andares **6 e 9** leva ao labirinto. O jogo sorteia o andar e os corredores no início da campanha. Os jogadores compartilham o mapa e ouvem a trilha de terror durante a fuga.
 
-- **Fuja do Minotauro branco.** Ele é imortal, persegue pelos corredores e acelera se ficar para trás. Saia do círculo antes da machadada. Desvie das mariposas que drenam mana e dos espinheiros que atacam em área.
-- Use **WASD** ou o direcional para caminhar. As pegadas marcam os trechos visitados. A tecla **F** mostra uma pista por 3,5 segundos e recarrega em 12 segundos.
+- **O Minotauro branco** segue a rota mais curta pelos corredores. Ele acelera se ficar para trás. O machado abre uma passagem e fecha outra, ou faz surgir espinhos de pedra. Saia da área marcada ou pule antes do impacto. As rotas são recalculadas a cada mudança.
+- **As mãos** saem das paredes. Desvie da faixa vermelha antes que os dedos se fechem. A captura prende o personagem por 2,2 segundos.
+- **O Retorcido** ataca à frente e drena mana. **O Esmagador** golpeia a área ao redor. **O Vigia** para quando você mira nele de longe. Evite deixá-lo chegar perto.
+- **Após 3 minutos de exploração**, uma cabeça persegue cada jogador humano vulnerável. Se ela o engolir, você vira um rato de **12 PV** e perde os ataques até sair do labirinto. A transformação persiste ao reviver e ao retomar a partida.
+- Como rato, pressione **U** para cavar uma toca e avançar por até cinco trechos em direção à saída. A recarga é de **120 segundos**. Use **I** para farejar os outros jogadores transformados e vê-los no mapa por **7 segundos**.
+- Use **WASD** ou o direcional para caminhar. As pegadas marcam os trechos visitados. **F** indica a próxima curva por 3,5 segundos e recarrega em 12 segundos.
 - Use **E** junto às gaiolas. Os seis resgates são opcionais. Cada prisioneiro dá uma peça diferente de Fauno ao jogador que abrir sua gaiola.
-- Use **E** no portal verde para avançar com a equipe. Com dois jogadores no mesmo teclado, o segundo pode interagir com **8 do teclado numérico**.
+- Pressione **E** no portal verde para avançar com a equipe e recuperar a forma original. No mesmo teclado, o segundo jogador pode interagir com **8 do teclado numérico**.
 
 ## Combate e exploração
 
@@ -96,4 +116,6 @@ No salão, aproxime-se e use **E**. Bram cuida da forja, Hilda oferece comida e 
 
 ## Verificação
 
-Execute `node tests/regression.cjs` na raiz do projeto. A suíte testa as dez cópias de Kingdra, grupos de duas a cinco anomalias, as 14 barras dos chefes, as 19 técnicas e o salto nas fendas. Também confere a posição e o tamanho dos avisos nas câmeras de três convidados, testa as duas formas de Rendall, a mira de Von Tek, as portas, as bordas do desmoronamento e 40 mapas, percorre uma rota completa com invulnerabilidade de teste, mede o dano em cenários separados e simula sessões locais de dois e quatro jogadores com BroadcastChannel. A conexão pela internet, o desempenho em celulares e a sincronização de contas externas exigem testes nos dispositivos e serviços correspondentes.
+Execute `node tests/regression.cjs` na raiz do projeto. Os testes da versão 4.3.1 verificam os poderes e o acesso do ADM, os placares, os arquivos de mídia e as mudanças de paredes em 60 mapas. Também simulam a perseguição, a transformação, a toca, o faro, a morte, o salvamento e a saída pelo portal.
+
+A suíte testa as dez cópias de Kingdra, grupos de duas a cinco anomalias, as 14 barras dos chefes, as 19 técnicas e o salto nas fendas. Também confere a posição e o tamanho dos avisos nas câmeras de três convidados, testa as duas formas de Rendall, a mira de Von Tek, as portas, as bordas do desmoronamento e 40 mapas, percorre uma rota completa com invulnerabilidade de teste, mede o dano em cenários separados e simula sessões locais de dois e quatro jogadores com BroadcastChannel. A conexão pela internet, o desempenho em celulares e a sincronização de contas externas exigem testes nos dispositivos e serviços correspondentes.

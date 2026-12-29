@@ -667,7 +667,7 @@ function account400(){
   account._session={mode:"account",username:"visitante",displayName:"Hooster323",keyHex:"fixture"};
   assert(!w.RosterV7.isUnlocked("alien"));
   account._session={mode:"account",username:"hooster323",keyHex:"fixture"};
-  assert.equal(w.RosterV7.getUnlockedIds().length,11);
+  assert.equal(w.RosterV7.getUnlockedIds().length,12);
   g.selectedHeroId="kingdra";g.startNewRun();const h=g.heroes[0];
   assert.equal(g.gold,99999);assert.equal(g.specialCoins,500);assert.equal(g.unlockedElements.length,8);
   assert(h.skills.forms.includes("baronBoss"));assert(h.bag.length>50);
@@ -1110,7 +1110,140 @@ function fissures430(){
 }
 
 
+function guardians431(){
+  const {w,g,key}=gameContext(),account=w.EldoriaAccount;
+  const owner={mode:"account",username:"Hooster323",keyHex:"fixture"};
+  account._session={mode:"guest",displayName:"Hooster323"};
+  w.RosterV7.setUnlockedIds(["adm"]);
+  assert(!w.RosterV7.isUnlocked("adm"));g.selectedHeroId="adm";g.startNewRun();
+  assert.notEqual(g.heroes[0].id,"adm");
+  account._session=owner;g.selectedHeroId="adm";g.selectedPartnerId="kingdra";g.startNewRun();
+  const [h,k]=g.heroes;assert.equal(h.id,"adm");assert(g.practice);
+  g.enemies=[];g.props=[];h.facing=1;h.invuln=0;const life=h.hp,mana=h.energy;
+  h.takeDamage(999999,h.x,g,true,{lethal:true,ignoreInvuln:true,wipeAllLives:true});
+  h._handleDeath(h.x,g,{wipeAllLives:true});assert.equal(h.lives,5);assert.equal(h.hp,life);
+  const cash=g.gold,coins=g.specialCoins;g.gold-=36000;g.specialCoins-=40;
+  assert.equal(g.gold,cash);assert.equal(g.specialCoins,coins);assert(cash>1e10&&g.purse(k).gold<1000);
+  const wave=[43,87,135,200].map(d=>g.spawnEnemy("guard",h.x+d,h.y));
+  assert(h.tryAttack(g));assert(!wave[0].alive&&wave[1].alive);assert.equal(h.robe,0);
+  assert(h.trySecondary(g,true));assert(!wave[1].alive&&!wave[2].alive&&wave[3].alive);assert.equal(h.robe,2);
+  const boss=g.spawnEnemy("iceBoss",h.x+55,h.y);assert(h.trySuper(g));assert(!wave[3].alive&&!boss.alive);
+  assert(h.energy>=mana&&h.energy===h.stats.maxMana);assert.equal(g.score,0);
+  for(let i=0;i<16;i++){
+    k.energy=k.stats.maxMana;k.mimicCd=0;assert(k.trySpecial2(g));assert.notEqual(k.mimicId,"adm");w.V4.finishCopy(k);
+  }
+  const rec=w.EldoriaRecords;rec.resetForTests();g.runElapsedSec=35;g._commitPlayTimeDelta();g._recordFloorConquered(2);
+  assert.equal(rec.recordRun(g,"victory"),null);assert.equal(rec.recordFloorConquest(g,2,2,2),null);
+  assert.equal(rec.getState().totalRuns,0);assert.equal(rec.getState().totalPlayTimeSec,0);
+  assert.equal(rec.getState().globalRuns.length,0);assert.equal(g.floorSplits.length,0);
+  const data=JSON.parse(JSON.stringify(g._buildSaveDataObject()));
+  assert(!gameContext().g.loadSavedRun(data));
+  const restored=gameContext();restored.w.EldoriaAccount._session=owner;
+  assert(restored.g.loadSavedRun(data));assert(restored.g.practice);assert.equal(restored.g.gold,cash);
+  g.roomScene.enter("s1_catacomb",{});key("KeyI");g.update(.03);key("KeyI",false);g.input.endFrame();
+  assert(g.roomScene.getMissionProgress().complete);assert.equal(h.robe,1);
+  assert(h.trySpecial2(g));assert(h.veil);h.x=h.y=45;g.roomScene.clampEntityPos(h);assert.equal(h.x,45);
+  h.seals.sp2=0;assert(h.trySpecial2(g));assert(!h.veil&&g.roomScene.isWalkable(h.x,h.y,11));
+  g.loadFloor(13);g.roomScene.enter("s2_metro",{});h.seals.sp1=0;
+  assert(h.trySpecial1(g));assert(g.roomScene.terminalDone&&g.roomScene.getMissionProgress().complete);
+  g.loadFloor(26);const ev=g.collapseEvent;
+  assert(ev.active);h.invuln=0;h.x=125;h.z=0;const before=h.hp;
+  ev.obstacles=[{kind:"pit",x:121,y:h.y,w:50,h:60,hitIds:new Set()}];
+  ev.update(.03,g);assert.equal(h.hp,before);assert(!h.downed);
+  ev.collapseEdgeX=h.x+1;ev.update(.03,g);assert.equal(h.hp,before);assert.equal(h.lives,5);
+  account._session={mode:"guest"};g.update(.02);assert.equal(g.state,"TITLE");
+  const host=gameContext();host.w.EldoriaAccount._session=owner;
+  host.g.startOnlineHostRun([{slotIdx:0,heroId:"adm"},{slotIdx:1,heroId:"adm",name:"Hooster323"}]);
+  assert(host.g.practice&&host.g.heroes[0].id==="adm"&&host.g.heroes[1].id!=="adm");
+  host.g.addOnlineHeroMidRun({slotIdx:2,heroId:"adm",peerId:"fake",name:"Hooster323"});
+  assert(!host.g.heroes.slice(1).some(hero=>hero.id==="adm"));
+  const guest=gameContext().g;guest.onlineRole="guest";guest.netCoop.mySlotIdx=1;
+  host.g.heroes[0].trySpecial2(host.g);guest.applyOnlineSnapshot(JSON.parse(JSON.stringify(host.g.buildOnlineSnapshot([]))));
+  assert(guest.practice&&guest.heroes[0].veil&&guest.heroes[0].robe===1);
+  console.log("OK | ADM, conta, formas, execução, moedas, chaves, colisão, Kingdra, salas e placares");
+}
+function labyrinth431(){
+  const {w,g,key}=start(7),F=w.Fauno,h=g.heroes[0];g.heroes[1].hidden=true;
+  assert.equal(g.spawnEnemy("watcher",120,170),null);
+  g.faunFloor=7;g.faunSeed=82;
+  const m=F.enter(g);m.intro=0;Object.assign(h,F.center(56));h.invuln=0;
+  const before=m.grid.join(""),p=m.planShift(g,h);assert(p&&m.applyShift(g,p));
+  assert.notEqual(before,m.grid.join(""));assert.equal(m.toExit.order.length,m.grid.reduce((a,b)=>a+b));
+  for(const c of m.cages)assert(m.toExit.prev[c.i]>=0);
+  const sample=m.pack(true);assert.equal(new F.Maze(m.seed).read(sample).grid.join(""),m.grid.join(""));
+  m.handCD=0;m.structures(g,.02,[h]);assert(m.hands.length);
+  m.structures(g,.92,[h]);assert(h.bound>2);
+  const x=h.x;key("KeyD");g.update(.03);key("KeyD",false);assert.equal(h.x,x);
+  for(let i=0;i<47;i++)g.update(.05);assert.equal(h.bound,0);
+  m.age=179.9;g.update(.04);assert.equal(m.heads.length,0);
+  g.update(.07);assert.equal(m.heads.length,1);
+  for(let i=0;i<100&&!h.rat;i++)g.update(.04);
+  assert(h.rat);assert.equal(h.stats.maxHp,12);assert.equal(h.hp,12);
+  for(const fn of ["tryAttack","trySpecial1","trySpecial2","trySuper","tryElementalSpell","tryArtifactSkill"])assert.equal(h[fn](g),false);
+  const e=g.spawnEnemy("watcher",h.x+20,h.y);g.damageEnemy(e,500,h,{});assert(e.alive);g.enemies=[];
+  const startCell=F.cell(h.x,h.y);
+  key("KeyU");g.update(.01);g.input.endFrame();key("KeyU",false);assert.equal(h.rat.cd,120);
+  for(let i=0;i<32;i++)g.update(.05);
+  assert.equal(m.toExit.steps[F.cell(h.x,h.y)],m.toExit.steps[startCell]-5);
+  key("KeyI");key("KeyU");g.update(.03);g.input.endFrame();key("KeyI",false);key("KeyU",false);
+  assert(h.rat.scan>6&&!h.rat.under&&h.rat.cd>118);
+  const saved=JSON.parse(JSON.stringify(g._buildSaveDataObject())),c=gameContext();
+  assert(c.g.loadSavedRun(saved));const recovered=c.g.heroes[0];
+  assert.equal(recovered.rat.cd,h.rat.cd);assert.equal(recovered.stats.maxHp,12);assert.equal(c.g.maze.grid.join(""),m.grid.join(""));
+  g.onlineRole="host";g.heroes.forEach((a,i)=>a.onlineSlotIdx=i);
+  const guest=gameContext().g;guest.onlineRole="guest";guest.netCoop.mySlotIdx=1;
+  guest.applyOnlineSnapshot(JSON.parse(JSON.stringify(g.buildOnlineSnapshot([]))));
+  assert.equal(guest.heroes[0].rat.cd,+h.rat.cd.toFixed(1));assert.equal(guest.maze.grid.join(""),m.grid.join(""));
+  h.invuln=0;h.takeDamage(30,h.x,g,false);assert(h.downed&&h.rat);
+  for(let i=0;i<37;i++)g.update(.05);assert(!h.downed&&h.rat&&h.hp===12);
+  Object.assign(h,F.center(m.end));key("KeyE");g.update(.02);key("KeyE",false);
+  assert(!g.maze&&!h.rat&&h.stats.maxHp>12&&h.hp>12);
+  console.log("OK | machado, alcance das gaiolas, mãos, 180 s, mordida, toca, faro, salvamento, rede, morte e portal");
+}
+
+function axe431(){
+  const {g,w}=start(6),F=w.Fauno,h=g.heroes[0];g.enemies=[];
+  let shifts=0;
+  for(let n=1;n<=60;n++){
+    const m=new F.Maze(n*227),count=m.toExit.order.length,replica=new F.Maze(m.seed);
+    for(let j=0;j<10;j++){
+      Object.assign(h,F.center(m.toExit.order[30+93*j]));
+      const p=m.planShift(g,h);
+      if(p&&m.applyShift(g,p))shifts++;
+      assert.equal(m.toExit.order.length,count);
+      assert.equal(m.grid.reduce((a,b)=>a+b),count);
+      assert(m.isWalkable(h.x,h.y)&&m.isWalkable(m.hunter.x,m.hunter.y));
+      for(const c of m.cages)assert(m.toExit.prev[c.i]>=0);
+      replica.read(JSON.parse(JSON.stringify(m.pack())));
+      assert.equal(replica.grid.join(""),m.grid.join(""));
+    }
+  }
+  assert(shifts>400);
+  const maze=F.enter(g);maze.intro=0;maze.axeCD=0;maze.shiftNext=false;
+  h.invuln=0;const hp=h.hp;maze.structures(g,.04,[h]);assert(maze.quake&&!maze.quake.struck);
+  maze.structures(g,1,[h]);assert.equal(h.hp,hp);maze.structures(g,.7,[h]);assert(h.hp<hp);
+  console.log("OK | "+shifts+" mudanças de paredes em 60 mapas, dano só após o aviso e sincronização de rotas");
+}
+function media431(){
+  const {w}=gameContext(),sound=new w.SoundEngine();
+  w.Audio=class{
+    constructor(src){this.src=src;assert(fs.statSync(src).size>1024);}
+    play(){this.paused=false;return Promise.resolve();}
+    pause(){this.paused=true;}
+  };
+  sound.unlocked=true;sound.ctx={state:"running",currentTime:0};
+  sound.startBGM("maze");sound.sfx("rat");
+  assert(sound.mazeTrack.loop&&!sound.mazeTrack.paused&&!sound.squeak.paused);
+  sound.toggleMute();assert.equal(sound.mazeTrack.volume,0);assert.equal(sound.squeak.volume,0);
+  sound.setVolumes(60,40,false);assert(sound.mazeTrack.volume>0&&sound.squeak.volume>0);
+  sound.stopBGM();assert(sound.mazeTrack.paused&&sound.squeak.paused);
+  for(const k of ["adm","sombras"])assert(fs.statSync(w.ELDORIA_ASSETS[k]).size>1000);
+  console.log("OK | arquivos de arte, trilha em repetição, som de rato, volume e mudo");
+}
+
 async function run(){
+  media431();axe431();
+  guardians431();labyrinth431();
   mimic430();pack430();duels430();fissures430();
   sector420();rendall420();captain420();tavern420();
   update410();route410();await onlineFaun();
