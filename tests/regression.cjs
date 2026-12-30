@@ -527,10 +527,10 @@ async function online(){
   guest.requestVisit("hall");await until(()=>client.outing?.kind==="arrival","entrada do convidado");
   host.stepAnnex(5.3);a.tick(.1);
   await until(()=>client.outing?.kind==="hall","entrada completa");
-  client.skills.fragments=6;
+  host.purse(client).specialCoins=6;
   for(let i=0;i<2;i++)b.sendRpc("soul",{slot:0,level:0,equip:false});
   await sync(()=>client.skills.soulRanks?.[0]===1,"aprendizado individual");
-  assert.equal(client.skills.fragments,4);assert(!captain.skills.soulRanks);
+  assert.equal(host.purse(client).specialCoins,5);assert(!captain.skills.soulRanks);
   await until(()=>guest.heroes[1].skills.soulRanks?.[0]===1,"técnica replicada");
   guest.requestVisit("trial");
   await until(()=>client.outing?.kind==="trial","visita pessoal");
@@ -681,7 +681,7 @@ function account400(){
   account._session={mode:"account",username:"visitante",displayName:"Hooster323",keyHex:"fixture"};
   assert(!w.RosterV7.isUnlocked("alien"));
   account._session={mode:"account",username:"hooster323",keyHex:"fixture"};
-  assert.equal(w.RosterV7.getUnlockedIds().length,11);
+  assert.equal(w.RosterV7.getUnlockedIds().length,12);
   g.selectedHeroId="kingdra";g.startNewRun();const h=g.heroes[0];
   assert.equal(g.gold,99999);assert.equal(g.specialCoins,500);assert.equal(g.unlockedElements.length,8);
   assert(h.skills.forms.includes("baronBoss"));assert(h.bag.length>50);
@@ -1153,29 +1153,43 @@ function soul450(){
   for(const id of A.heroes){
     const {w,g,key}=gameContext();g.selectedHeroId=id;g.soloNoAlly=true;g.startNewRun();
     const h=g.heroes[0],a=w.SoulArts;assert.equal(h.id,id);
-    g.specialCoins=3;assert(!a.learn(g,h,0,0,false));assert(!a.cast(h,g));
+    g.state="PLAYING";
+    g.specialCoins=10;assert(!a.learn(g,h,0,0,false));assert(!a.cast(h,g));
     g._recordFloorConquered(1);g._recordFloorConquered(1);g._recordFloorConquered(5);
-    assert.equal(h.skills.fragments,4);
-    h.skills.fragments=24;
+    assert(!("fragments" in h.skills));assert(!/fragmento|FRAG\. DE ALMA/i.test(g._lastConquestMsg||""));
+    g.specialCoins=15;
     for(const s of [0,1]){
       for(let r=0;r<3;r++){
+        g.state="TAVERN";
         assert(a.learn(g,h,s,r,false));assert(!a.learn(g,h,s,r,false));
         assert.equal(a.rank(h,s),r+1);
+        g.state="PLAYING";
         g.enemies=[];const e=g.spawnEnemy("skeleton",h.x+50,h.y);e.hp=e.maxHp=5000;
         h.state="idle";h.soulCd=0;
         assert(a.cast(h,g),id+" "+s);assert(!a.cast(h,g));
         if(!s)assert(e.hp<5000,id);assert.equal(h.soulCd,10-r);
         assert.equal(g.buildOnlineSnapshot([]).h[0].soulFx.s,s);
       }
+      g.state="TAVERN";
       assert(!a.learn(g,h,s,3,false));
     }
-    assert.equal(g.specialCoins,3);assert.equal(h.skills.fragments,0);
+    assert.equal(g.specialCoins,3);assert(!("fragments" in h.skills));
     assert(a.learn(g,h,0,3,true));assert.equal(h.soulCd,8);
-    const {g:back}=gameContext();back.loadSavedRun(g._buildSaveDataObject());
+    g.modals.skillTab="personal";
+    const skHtml=g.modals._renderSkills();
+    assert(!/Alma \[L\]|Fragmentos de Alma/i.test(skHtml));
+    g.modals.tavernTab="annex";
+    const tvHtml=g.modals._renderTavern();
+    assert(tvHtml.includes("[L]")&&tvHtml.includes("◆"));
+    const {g:back}=gameContext();const saveObj=g._buildSaveDataObject();
+    saveObj.heroes[0].skills.fragments=99;
+    back.loadSavedRun(saveObj);
     assert.equal(back.heroes[0].skills.soulRanks.join(","),"3,3");assert.equal(back.heroes[0].soulCd,8);
+    assert(!("fragments" in back.heroes[0].skills));
+    g.state="PLAYING";
     h.soulFx=null;h.soulCd=0;key("KeyL");g.update(.016);assert(h.soulFx,id+" L");
   }
-  console.log("OK | 30 andares, 18 itens, 22 técnicas de alma nos 3 níveis, custos, recargas e salvamento");
+  console.log("OK | 30 andares, 18 itens, 22 técnicas [L] na Taverna com moedas especiais (1/2/3 ◆), sem fragmentos e salvamento");
 }
 
 function sprites451(){
@@ -1416,11 +1430,64 @@ function cadence460(){
   console.log("OK | sequências completas com ATQ mantido, erro sem mana, P2, portal bloqueado e cópia");
 }
 
+function adm440(){
+  for(const f of ["assets/adm.webp","assets/adm_gold.webp","assets/adm_blue.webp"])assert(fs.existsSync(f),f+" missing");
+  const {g,w,key}=gameContext(),a=w.EldoriaAccount;
+  for(const k of ["adm","adm_gold","adm_blue"])assert(w.ELDORIA_ASSETS[k]&&w.ELDORIA_ASSETS[k].includes("assets/"+k+".webp"),"ELDORIA_ASSETS."+k);
+  a._session={mode:"guest",displayName:"Hooster323"};
+  assert(!w.RosterV7.isUnlocked("adm"));g.selectedHeroId="adm";g.startNewRun();assert.notEqual(g.heroes[0].id,"adm");
+  a._session={mode:"account",username:"visitante",displayName:"Hooster323",keyHex:"fixture"};
+  assert(!w.RosterV7.isUnlocked("adm"));w.RosterV7.setUnlockedIds(["adm"]);assert(!w.RosterV7.isUnlocked("adm"));
+  a._session={mode:"account",username:"hooster323",keyHex:"fixture"};
+  assert(w.RosterV7.isUnlocked("adm"));g.selectSlot=1;g._selectRosterHero("adm");assert.notEqual(g.selectedPartnerId,"adm");
+  g.selectSlot=0;g._selectRosterHero("adm");g.startNewRun();const h=g.heroes[0];assert.equal(h.id,"adm");assert(g.unrankedADM);
+  const cash=g.purse(h).gold;g.purse(h).gold-=900;assert.equal(g.purse(h).gold,cash);
+  h.takeDamage(999999999,h.x,g,true,{lethal:true,wipeAllLives:true,ignoreInvuln:true});assert.equal(h.hp,h.stats.maxHp);assert.equal(h.lives,5);
+  h._handleDeath(h.x,g,{wipeAllLives:true});assert(!h.permDead);assert.equal(h.lives,5);
+  assert(h.spendSkillMana("sp1",99999,g));assert.equal(h.energy,h.stats.maxMana);
+  assert(!w.SoulArts.hasKit(h));assert(!w.SoulArts.cast(h,g));
+  // Safe modal rendering for ADM (skills personal, equip, tavern annex, codex) & DragonInn.draw
+  g.modals.skillTab="personal";g.modals.skillHeroIdx=0;assert(g.modals._renderSkills().includes("ADM"));
+  g.modals.equipHeroIdx=0;g.modals.open("equip");g.modals.close();
+  g.modals.tavernTab="annex";assert(g.modals._renderTavern().includes("ADM"));
+  g.modals.open("codex");assert(g.modals._renderCodex().includes("Trindade"));g.modals.close();
+  g.sprites.inns=[{width:1536,height:1024},{width:1536,height:1024}];
+  const oldGrad=g.ctx.createLinearGradient;g.ctx.createLinearGradient=()=>({addColorStop(){}});
+  g.state="INN_LOADING";g.innClock=2.0;g.renderWorld();g.state="PLAYING";
+  g.ctx.createLinearGradient=oldGrad;
+  let e=g.spawnEnemy("skeleton",h.x+25,h.y);h.facing=1;assert(h.tryAttack(g));assert(!e.alive);assert.equal(h.admForm,0);
+  const e1=g.spawnEnemy("skeleton",h.x+30,h.y),e2=g.spawnEnemy("skeleton",h.x-30,h.y);assert(h.trySecondary(g,true));assert(!e1.alive&&!e2.alive);assert.equal(h.admForm,1);
+  g.loadFloor(5);e=g.spawnEnemy("irkBoss",h.x+20,h.y);assert(h.trySuper(g));assert(!e.alive);assert.equal(e.duel.bar,e.duel.total);
+  // Room objectives, phasing, safe return from an obstacle.
+  g.loadFloor(3);g.roomScene.enter("s1_catacomb",{});assert(h.trySpecial1(g));assert(g.roomScene.getMissionProgress().complete);assert.equal(h.admForm,2);
+  h.state="idle";assert(h.trySpecial2(g));assert(h.admPhase);
+  const obs=g.roomScene.def.obstacles[0];h.x=obs.x+obs.w/2;h.y=obs.y+obs.h/2;const pos=[h.x,h.y];
+  g.roomScene.clampEntityPos(h);assert.deepEqual([h.x,h.y],pos);
+  assert(h.trySpecial2(g));assert(!h.admPhase);assert(g.roomScene.isWalkable(h.x,h.y,10));
+  const records=w.EldoriaRecords.exportState();g._recordFloorConquered(3);w.EldoriaRecords.recordRun(g,"victory");assert.equal(JSON.stringify(records),JSON.stringify(w.EldoriaRecords.exportState()));
+  let snap=g.buildOnlineSnapshot([]);assert(snap.g.unrankedADM);assert(snap.h[0].adm);
+  const saved=JSON.parse(JSON.stringify(g._buildSaveDataObject()));assert(saved.unrankedADM);
+  // The entire save remains unranked even if the ADM's hero no longer appears.
+  saved.heroes[0].id="dravok";g.loadSavedRun(saved);assert(g.unrankedADM);
+  w.EldoriaRecords.recordRun(g,"victory");assert.equal(JSON.stringify(records),JSON.stringify(w.EldoriaRecords.exportState()));
+  g.selectedHeroId="kingdra";g.startNewRun();assert(!g.unrankedADM);const k=g.heroes[0];
+  g.heroes[1]=new w.Hero("adm",100,210,false);
+  for(let i=0;i<15;i++){k.energy=k.stats.maxMana;k.mimicTimer=k.mimicCd=0;k.mimicId=null;k.ultTime=0;k.trySpecial2(g);assert.notEqual(k.mimicId,"adm");}
+  const remote={slotIdx:1,heroId:"adm",name:"Hooster323",peerId:"remote",isHost:false};
+  g.startOnlineHostRun([{slotIdx:0,heroId:"adm",isHost:true},remote]);assert.equal(g.heroes[0].id,"adm");assert.notEqual(g.heroes[1].id,"adm");assert(g.unrankedADM);
+  g.addOnlineHeroMidRun({...remote,slotIdx:2,peerId:"another"});assert(g.heroes.slice(1).every(x=>x.id!=="adm"));
+  assert.match(g.visit(g.heroes[0],"arena",0),/ADM/);
+  const guest=gameContext();guest.g.onlineRole="guest";guest.g.applyOnlineSnapshot(g.buildOnlineSnapshot([]));assert(guest.g.unrankedADM);assert.equal(guest.g.heroes[0].id,"adm");
+  assert(!guest.w.RosterV7.isUnlocked("adm"));
+  console.log("OK | ADM: assets, modais, DragonInn, acesso exclusivo, 3 formas, execução de chefes, objetivos, paredes, recursos, morte, save, ranking, Kingdra e rede");
+}
+
 async function run(){
   cadence460();
   combos460();input460();contact460();
   sprites451();
   soul450();
+  adm440();
   mimic430();pack430();duels430();fissures430();
   sector420();rendall420();captain420();tavern420();
   update410();route410();await onlineFaun();

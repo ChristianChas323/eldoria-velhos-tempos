@@ -1,17 +1,23 @@
-# Eldoria • Velhos Tempos 4.6.0
+# Eldoria • Velhos Tempos 4.7.0
 
-## [▶ Jogar Eldoria 4.6.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.6.0)
+## [▶ Jogar Eldoria 4.7.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.7.0)
 
 Escolha **Jogar**, selecione o herói e clique em **Entrar na Dungeon**. A campanha disponível tem três setores com dez andares cada. Para abrir seu progresso, use **Conta** antes de iniciar a partida.
 
 - **Instalar** fica no topo da página. No PC ou Android, use o Chrome ou o Edge. No iPhone ou iPad, abra no Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para entrar com amigos, todos devem usar a mesma versão. Abra **Online (Salas)** e escolha criar uma sala ou entrar pelo código.
-- Verifique **v4.6.0** no topo e no rodapé do menu. Se ainda aparecer uma versão antiga, abra o link acima no navegador e recarregue com **Ctrl + F5**. Evite apagar os dados do site, que podem incluir seu progresso.
+- Verifique **v4.7.0** no topo e no rodapé do menu. Se ainda aparecer uma versão antiga, abra o link acima no navegador e recarregue com **Ctrl + F5**. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe a versão atual da branch principal](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha a pasta **assets** junto do arquivo para carregar as ilustrações e animações. Os dados locais de um arquivo e os da página instalada ficam em locais diferentes. Use o backup da conta antes de mudar de endereço.
+
+## Técnicas na Taverna e ADM · 4.7.0
+
+**30 de dezembro de 2026** · Os **Fragmentos de Alma** foram removidos. As 22 técnicas especiais **[L]** agora são aprendidas e melhoradas na **Taverna → Sala do Mestre** usando **Moedas Especiais (◆)** — obtidas derrotando chefes (1–2 por chefe, máx. 5 por setor). Custos: **1 / 2 / 3 ◆** por nível. A aba **Alma** foi removida de **K**.
+
+O herói exclusivo **ADM** (Trindade: Sentença, Juízo e Autoridade) voltou a aparecer na seleção de líder da conta autenticada **Hooster323** com as 3 formas visuais (`assets/adm*.webp`) devidamente mapeadas em `loadAssets()`. Partidas com ADM continuam fora dos recordes e da arena competitiva.
 
 ## Combos dos heróis · 4.6.0
 
-**29 de dezembro de 2026** · Cada herói ganhou um efeito próprio no ataque básico. Eles estão disponíveis desde o primeiro andar e não consomem mana nem Fragmentos de Alma. Os sprites e retratos continuam os mesmos. A nova animação combina seis poses de ataque com uma camada independente de efeitos. São **72 novos quadros de impacto**, seis por herói e seis para defesas.
+**29 de dezembro de 2026** · Cada herói ganhou um efeito próprio no ataque básico. Eles estão disponíveis desde o primeiro andar e não consomem mana. Os sprites e retratos continuam os mesmos. A nova animação combina seis poses de ataque com uma camada independente de efeitos. São **72 novos quadros de impacto**, seis por herói e seis para defesas.
 
 [Ver os 11 combos e a defesa em câmera lenta](https://christianchas323.github.io/eldoria-velhos-tempos/docs/combate-4.6.0.webp)
 
@@ -48,15 +54,15 @@ As 11 ilustrações da taverna foram revistas com base nos retratos e sprites do
 
 [Ver a comparação animada dos 11 heróis](https://christianchas323.github.io/eldoria-velhos-tempos/docs/herois-4.5.1.webp) · A prévia mostra os movimentos em meia velocidade e a ilustração da taverna de cada herói.
 
-## Fragmentos de Alma e tavernas de setor · 4.5.0
+## Técnicas especiais e tavernas de setor · 4.5.0 (atualizado na 4.7.0)
 
 **29 de dezembro de 2026** · Cada um dos 11 protagonistas ganhou duas técnicas ativas, seis novas poses e uma cena própria na taverna. A porta abre uma única vez por setor. Faça suas compras antes de descer a escada.
 
 ### Como aprender e usar as técnicas
 
-Cada herói recebe **1 Fragmento de Alma por andar comum** e **3 por andar de chefe** na primeira vitória de cada andar. Abra **K → Alma**, escolha o herói e aprenda uma técnica por **2 fragmentos**. Os níveis 2 e 3 custam **4** e **6** fragmentos adicionais. O saldo e as melhorias ficam no salvamento da partida.
+A partir da **4.7.0**, os Fragmentos de Alma foram removidos: abra a **Taverna → Sala do Mestre** e aprenda ou melhore as técnicas **[L]** usando **Moedas Especiais (◆)** — ganhas ao derrotar chefes (1–2 por chefe, máx. 5 por setor). Custos: **1 / 2 / 3 ◆** por nível. O saldo e as melhorias ficam no salvamento da partida.
 
-Aprender equipa a técnica imediatamente. Você pode alternar entre as duas na aba **Alma**. Use **L** ou toque em **Alma** durante o combate. O segundo jogador local usa **9 do teclado numérico**. As técnicas dispensam mana e compartilham a recarga, que cai de **10 s** para **9 s** e depois **8 s**.
+Aprender equipa a técnica imediatamente. Você pode alternar entre as duas na **Sala do Mestre**. Use **L** ou toque em **TÉC.** durante o combate. O segundo jogador local usa **9 do teclado numérico**. As técnicas dispensam mana e compartilham a recarga, que cai de **10 s** para **9 s** e depois **8 s**.
 
 | Herói | Ataque | Tática |
 | --- | --- | --- |
