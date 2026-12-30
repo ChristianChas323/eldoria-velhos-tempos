@@ -1948,6 +1948,17 @@ async function onlineCat(){
     a.tick(.1);
     await until(()=>guest.heroes[1].clinic.doses===4&&third.heroes[2].hp>30,"cura sincronizada");
     assert.equal(ally.hp,guest.heroes[2].hp);
+    const oldCoins=host.purse(h).gold,oldFav=host.purse(ally).gold;
+    host.killEnemy(host.spawnEnemy("skeleton",352,202),ally);
+    a.tick(.1);
+    await until(()=>guest.privateVials?.d?.length===1&&third.heroes[1].clinic.doses===4,"frasco particular");
+    assert(!third.privateVials&&!captain.vials&&!ally.vials);
+    assert.equal(host.purse(h).gold-oldCoins,host.purse(ally).gold-oldFav);
+    captain.x=352;host._tickHazardsAndLoot(.5);assert.equal(h.clinic.doses,4);
+    h.x=352;host._tickHazardsAndLoot(.02);a.tick(.1);
+    await until(()=>guest.heroes[1].clinic.doses===5&&guest.privateVials?.n===1,"coleta do convidado");
+    assert(!third.privateVials);h.x=155;captain.x=120;
+    console.log("OK | P2 recebe o frasco exclusivamente no próprio pacote, P1 passa sem coletar e P3 não vê");
     key("KeyI");b.tick(.07);guest.input.endFrame();key("KeyI",false);
     await until(()=>a.remoteInputs[1].justPressed("sp1"),"pedido de escudo");
     host.update(.03);a.endHostFrame();a.tick(.1);
@@ -1961,6 +1972,23 @@ async function onlineCat(){
     await until(()=>guest.heroes[0].lives===1&&third.heroes[1].clinic.spent,"ressurreição sincronizada");
     assert.equal(ally.hp,ally.stats.maxHp);assert.equal(captain.hp,captain.stats.maxHp);
     console.log("OK | P2 vincula P3 por toque, cura pela rede e ressuscita P1 enquanto cura P3");
+    host.loadFloor(15);host.tavernUnlockedThisSector=host.stairsOpen=true;
+    Object.assign(h,host.tavernDoor(h));a.tick(.1);
+    await until(()=>guest.floor===15,"porta da taverna");
+    guest.requestVisit("hall");await until(()=>h.outing?.kind==="arrival","chegada da curandeira");
+    host.stepAnnex(5.3);a.tick(.1);
+    await until(()=>guest.heroes[1].outing?.kind==="hall","taverna da Emília");
+    host.purse(h).specialCoins=3;
+    const purse=host.purse(captain).specialCoins;
+    guest.requestVisit("learn","dose");
+    await until(()=>h.skills.master?.dose===1,"cura por RPC");
+    guest.requestVisit("learn","ultimate");
+    await until(()=>h.skills.master?.ultimate===1,"suprema por RPC");
+    a.tick(.1);
+    await until(()=>guest.heroes[1].skills.master?.ultimate===1&&guest.heroes[1].skills.master?.dose===1,"níveis sincronizados");
+    assert.equal(host.purse(h).specialCoins,0);assert.equal(guest.specialCoins,0);
+    assert.equal(host.purse(captain).specialCoins,purse);assert(!captain.skills.master?.dose);
+    console.log("OK | convidada melhora a cura básica e Nove Vidas na taverna com as próprias moedas");
   }finally{c.leaveRoom(true,true);b.leaveRoom(true,true);a.leaveRoom(true,true);}
 }
 
@@ -2048,15 +2076,11 @@ function focusAndStock(){
   h.state="idle";assert(h.tryAttack(g));assert.equal(h.clinic.fx.ix,2);
   assert.equal(h.attackCooldown,2);
   E.tick(g,h,.4);assert.equal(h.clinic.gesture.kind,"ew");
-  const bank=()=>{for(let i=0;i<5;++i)E.restock(g,h);};
   for(let j=0;j<5;j++)g.killEnemy(g.spawnEnemy("skeleton",265,209),a);
-  assert.equal(h.clinic.doses,5);assert.equal(h.clinic.extra,1);
-  bank();assert.equal(h.clinic.extra,1);
+  assert.equal(h.clinic.doses,4);assert.equal(h.vials.length,5);
+  h.x=265;E.collect(g,.4);assert.equal(h.clinic.doses,5);assert.equal(h.vials.length,4);
   b.dressing=0;b.hp=25;h.state="idle";h.attackCooldown=0;
-  assert(h.tryAttack(g));E.tick(g,h,.5);E.restock(g,h,true);
-  assert.equal(h.clinic.doses,5);assert.equal(h.clinic.extra,2);
-  b.dressing=0;b.hp=25;h.state="idle";h.attackCooldown=0;
-  assert(h.tryAttack(g));E.tick(g,h,.5);bank();assert.equal(h.clinic.doses,4);
+  assert(h.tryAttack(g));E.tick(g,h,.65);assert.equal(h.clinic.doses,4);
   g.loadFloor(1);assert.equal(h.clinic.doses,4);
   assert.equal(h.clinic.focus,2);
   h.state="idle";b.x=h.x+300;const mp=h.energy;
@@ -2067,7 +2091,7 @@ function focusAndStock(){
   assert(h.tryElementalSpell(g));assert.equal(h.clinic.focus,1);
   assert(!E.setFocus(g,h,0));assert(!E.setFocus(g,h,20));
   assert.equal(h.clinic.bond,1);
-  console.log("OK | toque e R preservam vínculo, nojinho, triagem reserva e teto de duas doses extras por andar");
+  console.log("OK | toque e R preservam vínculo, nojinho, triagem reserva e reposição ao passar sobre o frasco");
 }
 function healingTempo(){
   for(const dx of [52,173]){
@@ -2107,7 +2131,186 @@ function supportLimits(){
   console.log("OK | paredes bloqueiam suporte, duas curandeiras não empilham bônus, quebra de guarda e golpes letais atravessam o escudo");
 }
 
+function bottleTests(){
+  const {g,w}=boticaria(),[h,a]=g.heroes,E=w.Emilia;
+  g.enemies=[];Object.assign(h,{x:90,y:200});Object.assign(a,{x:275,y:200});
+  h.skills.usedDoses={1:4};E.prepare(g,h);
+  const foe=g.spawnEnemy("skeleton",275,200);
+  g.killEnemy(foe,a);g.killEnemy(foe,a);
+  assert.equal(h.vials.length,1);assert.equal(h.vials[0].amount,1);
+  assert.equal(h.clinic.doses,1);assert(!a.vials);
+  g._tickHazardsAndLoot(.45);assert.equal(h.clinic.doses,1,"outro jogador não coleta");
+  h.x=275;g._tickHazardsAndLoot(.02);assert.equal(h.clinic.doses,2);assert(!h.vials.length);
+  for(const type of ["crate","chest"]){
+    const prop={type,x:327,y:201,hp:10,alive:true,drop:type==="chest"?"itemDrop":"coin"};
+    g.damageProp(prop,5,a);assert.equal(prop.alive,true);
+    g.damageProp(prop,5,a);g.damageProp(prop,20,a);
+    assert.equal(h.vials.at(-1).amount,2);
+  }
+  assert.equal(h.vials.length,2);
+  g._collectAllFloorLoot();
+  assert.equal(h.vials.length,2,"a coleta geral ignora os frascos");
+  h.x=326;E.collect(g,.4);assert.equal(h.clinic.doses,5);
+  assert.equal(h.vials.length,1);assert.equal(h.vials[0].amount,1);
+  const save=JSON.parse(JSON.stringify(g._buildSaveDataObject()));
+  const other=boticaria();assert(other.g.loadSavedRun(save));
+  const hero=other.g.heroes[0];assert.equal(hero.clinic.doses,5);assert.equal(hero.vials[0].amount,1);
+  hero.skills.usedDoses[1]++;other.w.Emilia.prepare(other.g,hero);
+  hero.x=327;hero.y=201;other.w.Emilia.collect(other.g,.1);
+  assert.equal(hero.clinic.doses,5);assert(!hero.vials.length);
+  E.collect(g,18);assert(!h.vials.length);
+  g.damageProp({type:"barrel",hp:1,x:400,y:200,alive:true,explosive:true},5,a);
+  assert(!h.vials.length);
+  g.killEnemy(g.spawnEnemy("irkClone",215,205),a);assert(!h.vials.length);
+  g.killEnemy(g.spawnEnemy("skeleton",205,205),null);assert.equal(h.vials.length,1);
+  g.loadFloor(2);assert.equal(h.clinic.doses,5);assert(!h.vials.length);
+  console.log("OK | frascos pessoais, coleta física, caixas e baús em dobro, sobra na mala cheia, salvamento e expiração");
+}
+function bottlePlaces(){
+  const {g,w}=boticaria(),[h,a]=g.heroes,E=w.Emilia;
+  h.skills.usedDoses={1:5};E.prepare(g,h);Object.assign(h,{x:110,y:192});a.x=360;
+  E.drop(g,h);g.roomScene.enter("s1_catacomb",{});
+  Object.assign(h,{x:110,y:192});
+  E.collect(g,.5);assert.equal(h.clinic.doses,0);
+  E.drop(g,h);let open=false;
+  g.roomScene.clearPath=()=>open;
+  E.collect(g,.5);assert.equal(h.clinic.doses,0);
+  open=true;E.collect(g,.1);assert.equal(h.clinic.doses,1);
+  g.maze={seed:1234,clearPath:()=>true};
+  E.drop(g,h);E.collect(g,.5);assert.equal(h.clinic.doses,2);
+  g.maze=null;g._setState("PLAYING");E.collect(g,.45);assert.equal(h.clinic.doses,3);
+  console.log("OK | frascos isolados por sala, corredor e labirinto, sem coleta através de parede");
+}
+function favoriteCredit(){
+  const {g,w}=boticaria(),E=w.Emilia;
+  g.startOnlineHostRun(["emilia","kirk","dravok","emilia"].map((heroId,slotIdx)=>({heroId,slotIdx})));
+  const [h,a,b,d]=g.heroes;
+  E.bind(g,h,1);E.bind(g,d,2);E.setFocus(g,h,2);
+  g.heroes.forEach((p,i)=>Object.assign(p,{x:[61,352,124,193][i],y:204}));
+  const gold=p=>g.purse(p).gold,coins=p=>g.purse(p).specialCoins;
+  const startH=gold(h),startA=gold(a),startD=gold(d),startB=gold(b);
+  const mob=g.spawnEnemy("skeleton",280,204);
+  g.killEnemy(mob,a);g.killEnemy(mob,a);
+  assert(gold(a)>startA&&gold(a)-startA===gold(h)-startH);assert.equal(gold(d),startD);
+  assert.equal(gold(b),startB);assert.equal(h.vials.length,1);assert.equal(d.vials.length,1);
+  assert.equal(g.enemiesSlain,1);
+  g.killEnemy(g.spawnEnemy("guardBoss",270,201),a);
+  assert.equal(coins(h),coins(a));assert(coins(h)>0);assert.equal(coins(d),0);
+  assert(h.skills.coreEarned&&a.skills.coreEarned&&!d.skills.coreEarned);
+  const cores=p=>[...w.ItemSystem.getEquippedList(p.equip),...p.bag].filter(it=>it?.templateId==="core_emilia");
+  assert.equal(cores(h).length,1);assert.equal(cores(d).length,0);
+  const prior=coins(h);g.purse(a).sectorSpecialCoins[1]=5;
+  const held=coins(a);g.killEnemy(g.spawnEnemy("guardBoss",280,204),a);
+  assert(coins(h)>prior&&coins(a)===held);assert.equal(cores(h).length,1);
+  const before=coins(h),history=h.anomalyHistory?.length||0;
+  g.killEnemy(g.spawnEnemy("anomalyBoss",225,215),b);
+  assert.equal(coins(h),before);assert(coins(d)>0&&coins(b)===coins(d));
+  assert.equal(h.anomalyHistory.length,history+1);
+  g.purse(h).sectorSpecialCoins[1]=5;
+  g.killEnemy(g.spawnEnemy("anomalyBoss",225,215),a);assert.equal(coins(h),before);
+  assert.equal(g.enemiesSlain,5);
+  console.log("OK | o favorito compartilha ouro, núcleo e moedas sem repetir XP, histórico, abates ou ignorar o limite individual");
+}
+function tremble(){
+  const {g,w}=boticaria(),E=w.Emilia;
+  g.startOnlineHostRun(["emilia","kirk","dravok"].map((heroId,slotIdx)=>({heroId,slotIdx})));
+  const [h,a,b]=g.heroes;E.bind(g,h,1);
+  g.enemies=[];h.y=a.y=b.y=190;h.x=110;a.x=301;b.x=329;h.emoteTimer=0;
+  const tick=n=>{for(let i=0;i<n;i++){g.input.endFrame();h.update(.025,g.input,g,h);}};
+  tick(195);assert(E.frame(h,2)[0]<16);tick(9);assert(E.frame(h,4)[0]>=48);
+  tick(93);assert.equal(E.expression(h),3);assert(E.frame(h,6)[0]>=60);
+  b.x=160;tick(1);assert.equal(h.clinic.guard,1);assert.equal(E.expression(h),3);
+  a.x=141;tick(71);assert.equal(E.expression(h),7);assert(E.frame(h,1)[0]<32);
+  a.x=260;tick(3);assert(E.frame(h,1)[0]>=48);
+  h.trySpecial1(g);assert(!h.clinic.idle&&E.frame(h,1)[0]<48);
+  console.log("OK | medo e encolhimento após 5 s, leitura com o favorito, transição sem movimento e interrupção imediata");
+}
+function academy(){
+  const {g,w,modal}=boticaria(),[h,a]=g.heroes,E=w.Emilia;
+  const keys=["dose","mana","ward","haste","ultimate"];
+  g.specialCoins=20;const gold=g.gold;
+  assert(g.requestVisit("learn","dose"));assert(!h.skills.master?.dose);
+  g._setState("TAVERN");g.modals.open("tavern");g.modals.tavernTab="annex";g.modals.render();
+  assert(modal.innerHTML.includes("Treino da mala"));
+  for(const id of keys)assert(modal.innerHTML.includes('data-v="'+id+'"'));
+  g.modals.close();
+  const samples=Object.fromEntries(["near","far","mana","ward","haste","ult"].map(k=>[k,new Set()]));
+  for(let n=0;n<=3;n++){
+    g._setState("TAVERN");
+    if(n)for(const id of keys)g.requestVisit("learn",id);
+    assert.equal(g.specialCoins,20-n*6);
+    g._setState("PLAYING");
+    const reset=()=>{
+      h.state="idle";h.clinic.fx=null;h.clinic.gesture=null;h.energy=h.stats.maxMana;
+      h.attackCooldown=0;h.clinic.cool={mana:0,ward:0,haste:0};a.dressing=0;a.remedy=null;
+      a.stats.maxHp=620;a.hp=25;h.x=80;a.x=125;h.y=a.y=205;a.stats.maxMana=200;a.energy=0;
+    };
+    const frames=()=>{
+      const fx=h.clinic.fx,seq=[];
+      assert.equal(fx.rank,n);
+      for(let i=0;i<32;i++){fx.age=fx.dur*i/32;seq.push(E.frame(h,i/30)[0]);}
+      fx.age=0;samples[fx.kind].add(seq.join(","));
+      assert.equal(seq.some(f=>f>=64&&f<80),!!n,fx.kind);
+    };
+    for(const far of [false,true]){
+      reset();h.skills.usedDoses={};if(far)a.x=240;
+      assert(h.tryAttack(g));frames();E.tick(g,h,.6);assert.equal(a.hp,25+(far?12:18)+n);
+    }
+    reset();assert(h.trySecondary(g,true));frames();assert.equal(a.energy,24+2*n);
+    reset();assert(h.trySpecial1(g));frames();assert.equal(a.remedy.points,22+2*n);
+    reset();assert(h.trySpecial2(g));frames();assert.equal(a.remedy.haste,4+n*.5);
+    reset();g.emiliaSupremes={};h.rage=100;assert(h.trySuper(g));frames();
+    assert.equal(a.hp,620);assert.equal(a.energy,n*20);assert(h.clinic.spent);
+  }
+  for(const set of Object.values(samples))assert.equal(set.size,4);
+  g._setState("TAVERN");for(const id of keys)g.requestVisit("learn",id);
+  g.requestVisit("learn","power");g.requestVisit("learn","__proto__");
+  assert.equal(g.specialCoins,2);assert.equal(g.gold,gold);assert(!h.skills.master.power);
+  g._setState("PLAYING");
+  const data=JSON.parse(JSON.stringify(g._buildSaveDataObject()));
+  const other=boticaria().g;assert(other.loadSavedRun(data));
+  for(const id of keys)assert.equal(other.heroes[0].skills.master[id],3);
+  const normal=start().g;normal._setState("TAVERN");normal.specialCoins=3;normal.requestVisit("learn","dose");
+  assert.equal(normal.specialCoins,3);assert(!normal.heroes[0].skills.master?.dose);
+  console.log("OK | Mestre, 15 melhorias, 24 sequências de quadros, cura e apoio por nível, preços, salvamento e restrições");
+}
+
+function separateVials(){
+  const {g,w}=boticaria(),E=w.Emilia;
+  g.startOnlineHostRun(["kirk","emilia","emilia","dravok"].map((heroId,slotIdx)=>({heroId,slotIdx})));
+  const [a,b,c,d]=g.heroes;
+  g.enemies=[];g.heroes.forEach((h,i)=>Object.assign(h,{x:[140,108,268,377][i],y:187}));
+  for(const h of [b,c]){E.bind(g,h,0);h.skills.usedDoses={1:h===b?2:3};E.prepare(g,h);}
+  g.damageProp({type:"crate",alive:true,hp:1,x:108,y:187},1,a);
+  assert.notEqual(b.vials[0],c.vials[0]);
+  E.collect(g,.61);
+  assert.equal(b.clinic.doses,5);assert.equal(c.clinic.doses,2);
+  const net=g.netCoop,frames=[];
+  net.players=g.heroes.map((p,i)=>({peerId:"p"+i,slotIdx:i,isHost:i===0}));
+  for(const i of [1,2,3])net.peers.set("p"+i,{rt:{readyState:"open",bufferedAmount:0,send:raw=>frames[i]=JSON.parse(raw)}});
+  const snap=g.buildOnlineSnapshot([]);
+  net._broadcastToGuests(snap,false);
+  assert(!snap.pharmacy&&!JSON.stringify(snap).includes('"vials"'));
+  assert.equal(frames[1].pharmacy.n,2);assert.equal(frames[1].pharmacy.d.length,0);
+  assert(!frames[2].pharmacy.n);assert.equal(frames[2].pharmacy.d[0][2],2);
+  assert(!frames[3].pharmacy&&!d.vials);
+  c.x=108;E.collect(g,.03);
+  assert.equal(c.clinic.doses,4);assert.equal(b.clinic.doses,5);
+  console.log("OK | duas Emílias recebem e recolhem os próprios frascos, sem vazamento no envio direto para P4");
+}
+function companionDose(){
+  const {g,w}=boticaria(),E=w.Emilia,[h,a]=g.heroes;
+  g.enemies=[];h.isAI=true;h.state=a.state="idle";h.emoteTimer=0;
+  h.x=175;a.x=200;h.y=a.y=211;a.hp=a.stats.maxHp;a.energy=a.stats.maxMana;
+  h.skills.usedDoses={1:2};E.prepare(g,h);E.refresh(g,h);assert.equal(h.clinic.guard,2);
+  E.drop(g,{x:128,y:211});E.collect(g,.4);E.follow(g,h,a);assert.equal(h.vx,0);
+  E.drop(g,{x:236,y:211});E.collect(g,.4);E.follow(g,h,a);assert(h.vx>0);
+  h.x=224;E.collect(g,.08);assert.equal(h.clinic.doses,4);assert.equal(h.vials.length,1);
+  console.log("OK | a companheira controlada pelo jogo busca uma dose próxima sem abandonar o favorito");
+}
+
 async function run(){
+  bottleTests();bottlePlaces();favoriteCredit();tremble();academy();separateVials();companionDose();
   healingTempo();supportLimits();allySupport();focusAndStock();catRoster();catBond();catHealing();nineLives();catGear();catSupport();sharedHealing();await onlineCat();
   collapse490();
   cadence460();

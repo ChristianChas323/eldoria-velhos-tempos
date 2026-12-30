@@ -1,15 +1,15 @@
-# Eldoria • Velhos Tempos 4.11.0
+# Eldoria • Velhos Tempos 4.12.0
 
-## [▶ Jogar Eldoria 4.11.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.11.0)
+## [▶ Jogar Eldoria 4.12.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.12.0)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem três setores com dez andares cada.
 
 - Para instalar, toque em **Instalar** no topo da página. No iPhone ou iPad, abra o Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v4.11.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v4.12.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
 
-## Emília, a boticária de Fauno · 4.11.0
+## Emília, a boticária de Fauno · 4.12.0
 
 **30 de dezembro de 2026** · A semi-humana gata siamesa substitui o ataque básico por curas individuais. Para desbloqueá-la, solte os seis prisioneiros na mesma visita ao Labirinto de Fauno. O resgate vale para todos os jogadores presentes. Entre com a conta **Kim1003** ou **Hooster323** para ter acesso imediato.
 
@@ -21,7 +21,15 @@ Em dupla, o vínculo é automático. Com mais de um aliado, clique ou toque no r
 | Apenas outro aliado por perto | Fica brava, arrepia o pelo e recebe metade do dano. |
 | Sem aliado vivo por perto | Fica assustada e recebe o dano normal. |
 
-### Como usar a mala
+### Frascos de cura e golpe final
+
+Emília começa o andar com **cinco doses**. Cada criatura abatida deixa **uma dose**, mesmo quando outro aliado a derrota. Cada barra vencida de um chefe também deixa uma dose. Clones e ecos ficam de fora. **Caixas e baús deixam duas doses** além do saque normal.
+
+Passe sobre o frasco em até **18 segundos**. Só quem controla Emília vê os frascos dela. Se houver duas Emílias, cada uma recolhe os seus. Se houver espaço para uma dose de um frasco duplo, a outra fica no chão pelo tempo restante. É possível recarregar a mala várias vezes no mesmo andar. A coleta geral de saque deixa os frascos onde estão.
+
+Quando o **favorito** dá o golpe final, Emília também ganha o ouro do abate. Se a criatura concede moedas especiais, a mesma quantidade sorteada vale para os dois, até o limite individual de cinco por setor. Ao derrotar um chefe elegível, ela também recebe seu próprio núcleo, o **Coração de âmbar**, uma vez por partida. Mudar a prioridade da cura mantém o vínculo original. O abate conta uma vez para os objetivos da equipe.
+
+### Habilidades antes do treino
 
 | Tecla | Ação | Custo | Recarga |
 | --- | --- | --- | --- |
@@ -37,9 +45,25 @@ Quando o marcado não precisa de cura ou está fora de alcance, **J** atende o f
 
 **Proteção passiva** — Quem controla Emília vê bordados turquesa perto do favorito, âmbar perto dos outros aliados e espinhos rosados na área de perigo. Os contornos respeitam paredes. No jogo online, o guia e a marca de prioridade ficam na tela de quem controla Emília. Os companheiros veem os efeitos das habilidades recebidas.
 
-**Limites** — Emília começa o andar com cinco doses. Com espaço na mala, a cada cinco abates da equipe ou uma barra de chefe vencida, entra outra dose. O limite de reposição é de duas por andar. A cura não aumenta com ataque ou crítico. O mesmo alvo aguarda 1,4 s entre aplicações, mesmo com duas Emílias. Escudos e bônus de velocidade não se acumulam. Os efeitos duram menos que a recarga e os ataques letais atravessam o escudo. Retomar a partida conserva as doses usadas.
+### Treino da mala
 
-**Gestos** — Emília manda um beijo para o favorito, faz uma careta ao ajudar outro aliado e pula de alegria quando traz o favorito de volta com Nove Vidas. Após cinco segundos em repouso, puxa uma cadeira e lê. Mover-se ou agir encerra a leitura imediatamente. A atualização preserva os 16 quadros originais e adiciona 32 poses e quatro retratos de reação.
+Na **Taverna**, abra **Mestre · Arena · Eventos** e procure **Treino da mala**. Cada magia tem três níveis. O painel mostra o valor atual e o próximo valor antes da compra. Cada nível acrescenta novas poses à sequência e muda os efeitos e as marcas no painel de combate, de turquesa para violeta e depois dourado.
+
+| Magia | Ganho por nível | No nível 3 | Moedas especiais por nível |
+| --- | --- | --- | --- |
+| **J · Mala curativa** | +1 PV por dose | Até 21 PV de perto ou 15 de longe | 1 |
+| **U · Infusão** | +2 MP | Até 30 MP | 1 |
+| **I · Escudo** | +2 pontos de absorção | Até 28 pontos por 4 s | 1 |
+| **O · Brisa** | +0,5 s | 5,5 s ou 6,3 s com Galope | 1 |
+| **P · Nove Vidas** | +10% da mana máxima de cada aliado | Restaura 30% da mana além da cura e da ressurreição | 2 |
+
+A cura mantém os custos e recargas da tabela inicial. Ataque e crítico não aumentam a cura. O mesmo alvo aguarda 1,4 s entre aplicações, mesmo com duas Emílias. Escudos e bônus de velocidade não se acumulam. Golpes letais atravessam o escudo. Nove Vidas continua limitada a uma ativação por setor para a equipe. Ao retomar a partida, o jogo recupera o saldo de doses e os níveis comprados.
+
+### Gestos e repouso
+
+Emília manda um beijo para o favorito, faz uma careta ao ajudar outro aliado e pula de alegria quando traz o favorito de volta com Nove Vidas. Depois de **cinco segundos parada**, ela puxa uma cadeira e lê perto do favorito. Longe dele, abaixa as orelhas, abraça a mala e se encolhe tremendo. Perto de outro aliado, ainda recebe metade do dano. Se o favorito se aproximar, ela volta a ler. Mover-se ou agir encerra o repouso.
+
+A personagem ganhou 16 quadros de medo e 16 de magia, chegando a **80 quadros**. As ilustrações anteriores foram mantidas.
 
 A **Mala de Fauno** equipa automaticamente as melhores peças de suporte e vende equipamentos inferiores. Consumíveis, cartas, itens amaldiçoados e recompensas únicas ficam protegidos da venda. Procure Morgana nas tavernas dos setores 1, 2 e 3 para encontrar o **Sino de Porcelana**, a **Ampola de Luar** e o **Manto de Nove Caudas**, respectivamente. As trilhas de **Botânica**, **Instinto** e **Enfermaria** ficam na árvore de habilidades **K**.
 

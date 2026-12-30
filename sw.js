@@ -1,7 +1,7 @@
-// Eldoria: Velhos Tempos — PWA Service Worker v4.11.0
+// Eldoria: Velhos Tempos — PWA Service Worker v4.12.0
 // Network-first for same-origin GET so updates apply automatically on reload;
 // cross-origin & WSS MQTT multiplayer traffic always bypasses the cache.
-const CACHE_NAME = "eldoria-pwa-v4.11.0";
+const CACHE_NAME = "eldoria-pwa-v4.12.0";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -9,13 +9,14 @@ const CORE_ASSETS = [
   "./icon-192.png",
   "./icon-512.png",
   "./icon-maskable-512.png",
-  "./assets/impact.webp?v=4.11.0",
-  "./assets/cast1.webp?v=4.11.0", "./assets/cast2.webp?v=4.11.0", "./assets/cast3.webp?v=4.11.0",
-  "./assets/inn1.webp?v=4.11.0", "./assets/inn2.webp?v=4.11.0", "./assets/loot.webp",
+  "./assets/impact.webp?v=4.12.0",
+  "./assets/cast1.webp?v=4.12.0", "./assets/cast2.webp?v=4.12.0", "./assets/cast3.webp?v=4.12.0",
+  "./assets/inn1.webp?v=4.12.0", "./assets/inn2.webp?v=4.12.0", "./assets/loot.webp",
+  "./media/emilia-susto.webp", "./media/emilia-mestre.webp",
   "./media/emilia-gestos.webp", "./media/emilia-leitura.webp", "./media/emilia-expressoes.webp",
   "./media/emilia-itens.webp", "./media/emilia.webp", "./media/emilia-normal.webp", "./media/emilia-mala.webp",
   "./media/emilia-arrepiada.webp", "./media/emilia-medo.webp",
-  "./media/adm.webp?v=4.11.0", "./media/sombras.webp?v=4.11.0",
+  "./media/adm.webp?v=4.12.0", "./media/sombras.webp?v=4.12.0",
   "./media/abismo.mp3", "./media/rato.mp3",
 ];
 
