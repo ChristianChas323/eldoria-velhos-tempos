@@ -1,19 +1,29 @@
-# Eldoria • Velhos Tempos 4.7.0
+# Eldoria • Velhos Tempos 4.8.0
 
-## [▶ Jogar Eldoria 4.7.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.7.0)
+## [▶ Jogar Eldoria 4.8.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.8.0)
 
 Escolha **Jogar**, selecione o herói e clique em **Entrar na Dungeon**. A campanha disponível tem três setores com dez andares cada. Para abrir seu progresso, use **Conta** antes de iniciar a partida.
 
 - **Instalar** fica no topo da página. No PC ou Android, use o Chrome ou o Edge. No iPhone ou iPad, abra no Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para entrar com amigos, todos devem usar a mesma versão. Abra **Online (Salas)** e escolha criar uma sala ou entrar pelo código.
-- Verifique **v4.7.0** no topo e no rodapé do menu. Se ainda aparecer uma versão antiga, abra o link acima no navegador e recarregue com **Ctrl + F5**. Evite apagar os dados do site, que podem incluir seu progresso.
-- Para jogar a partir de um arquivo, [baixe a versão atual da branch principal](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha a pasta **assets** junto do arquivo para carregar as ilustrações e animações. Os dados locais de um arquivo e os da página instalada ficam em locais diferentes. Use o backup da conta antes de mudar de endereço.
+- Verifique **v4.8.0** no topo e no rodapé do menu. Se ainda aparecer uma versão antiga, abra o link acima no navegador e recarregue com **Ctrl + F5**. Evite apagar os dados do site, que podem incluir seu progresso.
+- Para jogar a partir de um arquivo, [baixe a versão atual da branch principal](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto do arquivo para carregar as ilustrações, animações e sons. Os dados locais de um arquivo e os da página instalada ficam em locais diferentes. Use o backup da conta antes de mudar de endereço.
+
+## Labirinto Vivo, Minimapa e Poderes do ADM · 4.8.0
+
+**30 de dezembro de 2026** · Trouxemos integralmente a atualização **4.3.1** (que havia ficado em outra branch) para a linha principal, mantendo todas as novidades das versões **4.5.0–4.7.0** (técnicas **[L]** na Taverna com Moedas Especiais e combos básicos dos 11 heróis):
+
+- **Labirinto de Fauno vivo (`media/sombras.webp`, `media/abismo.mp3`, `media/rato.mp3`).** Novas criaturas **O Retorcido**, **O Esmagador** e **O Vigia** (congela quando você olha diretamente para ele de longe). O **Minotauro branco** agora usa o machado para **mover paredes** (abrindo uma passagem e fechando outra sem isolar corredores) e erguer **espinhos de pedra**. **Mãos** emergem das paredes e prendem por **2,2 s**. Após **3 minutos**, a cabeça da **Devoração** caça cada jogador humano vulnerável e o transforma em **rato de 12 PV** (`[U]` Toca com 120 s de recarga, `[I]` Faro de 7 s). Trilha de terror em repetição e efeitos sonoros de rato.
+- **Minimapa sempre visível no Labirinto.** Exibido no canto superior direito durante toda a exploração com corredores, trilhas visitadas, gaiolas restantes, portal verde, Minotauro, aliados e rota da pista `[F]`. Ao ativar o Faro como rato, o painel alterna para o radar **FARO**.
+- **ADM das três máscaras (`media/adm.webp`).** Folha animada com as três máscaras (Caveira, Cruz e Sorriso) exclusiva da conta autenticada **Hooster323** como P1/anfitrião (fora dos placares e da arena). Novos comandos:
+  - **`[L]` Dízimo:** causa exatamente **25% da vida máxima do alvo** (recarga de 1,2 s; respeita as barras dos chefes sem pular fases).
+  - **`[R]` ou `[M]` Teleporte:** abre o painel **Teleporte ADM** no Mapa para ir direto a qualquer **andar (1 a 30)**, às **7 salas sandbox**, ao **Labirinto de Fauno**, às **Tavernas dos setores 1, 2 e 3** ou à **Cidade Subterrânea**.
 
 ## Técnicas na Taverna e ADM · 4.7.0
 
 **30 de dezembro de 2026** · Os **Fragmentos de Alma** foram removidos. As 22 técnicas especiais **[L]** agora são aprendidas e melhoradas na **Taverna → Sala do Mestre** usando **Moedas Especiais (◆)** — obtidas derrotando chefes (1–2 por chefe, máx. 5 por setor). Custos: **1 / 2 / 3 ◆** por nível. A aba **Alma** foi removida de **K**.
 
-O herói exclusivo **ADM** (Trindade: Sentença, Juízo e Autoridade) voltou a aparecer na seleção de líder da conta autenticada **Hooster323** com as 3 formas visuais (`assets/adm*.webp`) devidamente mapeadas em `loadAssets()`. Partidas com ADM continuam fora dos recordes e da arena competitiva.
+O herói exclusivo **ADM** voltou a aparecer na seleção de líder da conta autenticada **Hooster323**. Partidas com ADM continuam fora dos recordes e da arena competitiva.
 
 ## Combos dos heróis · 4.6.0
 
@@ -119,14 +129,16 @@ Use **Espaço** ao ver **PULE AGORA**. Após cada técnica nova, o chefe recebe 
 - **Andar 26.** Sobreviva por três minutos, pule os buracos e passe por cima e por baixo dos muros seguindo as setas. Os triângulos no cronômetro mostram os dois caminhos já percorridos pelo grupo. Um jogador pode completar ambos.
 - **Codex → Atributos.** A armadura reduz até 55% do dano normal. Cada ponto percentual acima do teto concede 3 PV máximos. Com 65% de armadura bruta, você fica com 55% de redução e mais 30 PV de capacidade. Trocar armaduras não recupera a vida atual.
 
-## Labirinto de Fauno
+## Labirinto de Fauno · 4.8.0
 
-Na primeira passagem pelo setor 1 após a taverna, uma das escadas dos andares **6 a 9** dá acesso ao labirinto. O jogo sorteia o andar e o desenho dos corredores no início da campanha. Continuar um salvamento conserva a rota, os resgates e o perseguidor. Um grupo online compartilha o mesmo labirinto.
+Na primeira passagem pelo setor 1 após a taverna, uma escada entre os andares **6 e 9** leva ao labirinto. O jogo sorteia o andar e os corredores no início da campanha. Os jogadores compartilham o mapa, o **minimapa** no canto superior direito e ouvem a trilha de terror durante a fuga.
 
-- **Fuja do Minotauro branco.** Ele é imortal, persegue pelos corredores e acelera se ficar para trás. Saia do círculo antes da machadada. Desvie das mariposas que drenam mana e dos espinheiros que atacam em área.
-- Use **WASD** ou o direcional para caminhar. As pegadas marcam os trechos visitados. A tecla **F** mostra uma pista por 3,5 segundos e recarrega em 12 segundos.
-- Use **E** junto às gaiolas. Os seis resgates são opcionais. Cada prisioneiro dá uma peça diferente de Fauno ao jogador que abrir sua gaiola.
-- Use **E** no portal verde para avançar com a equipe. Com dois jogadores no mesmo teclado, o segundo pode interagir com **8 do teclado numérico**.
+- **O Minotauro branco** segue a rota mais curta pelos corredores e acelera se ficar para trás. O machado **abre uma passagem e fecha outra**, ou faz surgir **espinhos de pedra**. Saia da área marcada ou pule antes do impacto.
+- **As mãos** saem das paredes. Desvie da faixa vermelha antes que os dedos se fechem (**2,2 s** preso).
+- **O Retorcido** ataca à frente e drena mana. **O Esmagador** golpeia a área ao redor. **O Vigia** para quando você mira nele de longe.
+- **Após 3 minutos**, uma cabeça persegue cada jogador humano vulnerável e o transforma em **rato de 12 PV** sem ataques até sair do labirinto. Como rato, use **`[U]`** para cavar uma toca (5 trechos rumo à saída, recarga de **120 s**) e **`[I]`** para farejar outros jogadores transformados (**7 s** no minimapa/FARO).
+- Use **WASD** ou o direcional para caminhar. **F** indica a próxima curva por 3,5 s (recarga de 12 s).
+- Use **E** junto às gaiolas para resgates opcionais (peças de Fauno) e no portal verde para avançar e recuperar a forma original. No mesmo teclado, o P2 interage com **8 do teclado numérico**.
 
 ## Combate e exploração
 

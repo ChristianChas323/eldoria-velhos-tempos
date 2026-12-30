@@ -1430,56 +1430,239 @@ function cadence460(){
   console.log("OK | sequências completas com ATQ mantido, erro sem mana, P2, portal bloqueado e cópia");
 }
 
-function adm440(){
-  for(const f of ["assets/adm.webp","assets/adm_gold.webp","assets/adm_blue.webp"])assert(fs.existsSync(f),f+" missing");
-  const {g,w,key}=gameContext(),a=w.EldoriaAccount;
-  for(const k of ["adm","adm_gold","adm_blue"])assert(w.ELDORIA_ASSETS[k]&&w.ELDORIA_ASSETS[k].includes("assets/"+k+".webp"),"ELDORIA_ASSETS."+k);
-  a._session={mode:"guest",displayName:"Hooster323"};
-  assert(!w.RosterV7.isUnlocked("adm"));g.selectedHeroId="adm";g.startNewRun();assert.notEqual(g.heroes[0].id,"adm");
-  a._session={mode:"account",username:"visitante",displayName:"Hooster323",keyHex:"fixture"};
-  assert(!w.RosterV7.isUnlocked("adm"));w.RosterV7.setUnlockedIds(["adm"]);assert(!w.RosterV7.isUnlocked("adm"));
-  a._session={mode:"account",username:"hooster323",keyHex:"fixture"};
-  assert(w.RosterV7.isUnlocked("adm"));g.selectSlot=1;g._selectRosterHero("adm");assert.notEqual(g.selectedPartnerId,"adm");
-  g.selectSlot=0;g._selectRosterHero("adm");g.startNewRun();const h=g.heroes[0];assert.equal(h.id,"adm");assert(g.unrankedADM);
-  const cash=g.purse(h).gold;g.purse(h).gold-=900;assert.equal(g.purse(h).gold,cash);
-  h.takeDamage(999999999,h.x,g,true,{lethal:true,wipeAllLives:true,ignoreInvuln:true});assert.equal(h.hp,h.stats.maxHp);assert.equal(h.lives,5);
-  h._handleDeath(h.x,g,{wipeAllLives:true});assert(!h.permDead);assert.equal(h.lives,5);
-  assert(h.spendSkillMana("sp1",99999,g));assert.equal(h.energy,h.stats.maxMana);
+function guardians431(){
+  const {w,g,key}=gameContext(),account=w.EldoriaAccount;
+  const owner={mode:"account",username:"Hooster323",keyHex:"fixture"};
+  account._session={mode:"guest",displayName:"Hooster323"};
+  w.RosterV7.setUnlockedIds(["adm"]);
+  assert(!w.RosterV7.isUnlocked("adm"));g.selectedHeroId="adm";g.startNewRun();
+  assert.notEqual(g.heroes[0].id,"adm");
+  account._session=owner;g.selectedHeroId="adm";g.selectedPartnerId="kingdra";g.startNewRun();
+  const [h,k]=g.heroes;assert.equal(h.id,"adm");assert(g.practice);
+  g.enemies=[];g.props=[];h.facing=1;h.invuln=0;const life=h.hp,mana=h.energy;
+  h.takeDamage(999999,h.x,g,true,{lethal:true,ignoreInvuln:true,wipeAllLives:true});
+  h._handleDeath(h.x,g,{wipeAllLives:true});assert.equal(h.lives,5);assert.equal(h.hp,life);
+  const cash=g.gold,coins=g.specialCoins;g.gold-=36000;g.specialCoins-=40;
+  assert.equal(g.gold,cash);assert.equal(g.specialCoins,coins);assert(cash>1e10&&g.purse(k).gold<1000);
+  const wave=[43,87,135,200].map(d=>g.spawnEnemy("guard",h.x+d,h.y));
+  assert(h.tryAttack(g));assert(!wave[0].alive&&wave[1].alive);assert.equal(h.robe,0);
+  assert(h.trySecondary(g,true));assert(!wave[1].alive&&!wave[2].alive&&wave[3].alive);assert.equal(h.robe,2);
+  const boss=g.spawnEnemy("iceBoss",h.x+55,h.y);assert(h.trySuper(g));assert(!wave[3].alive&&!boss.alive);
+  assert(h.energy>=mana&&h.energy===h.stats.maxMana);assert.equal(g.score,0);
+  for(let i=0;i<16;i++){
+    k.energy=k.stats.maxMana;k.mimicCd=0;assert(k.trySpecial2(g));assert.notEqual(k.mimicId,"adm");w.V4.finishCopy(k);
+  }
+  const rec=w.EldoriaRecords;rec.resetForTests();g.runElapsedSec=35;g._commitPlayTimeDelta();g._recordFloorConquered(2);
+  assert.equal(rec.recordRun(g,"victory"),null);assert.equal(rec.recordFloorConquest(g,2,2,2),null);
+  assert.equal(rec.getState().totalRuns,0);assert.equal(rec.getState().totalPlayTimeSec,0);
+  assert.equal(rec.getState().globalRuns.length,0);assert.equal(g.floorSplits.length,0);
+  const data=JSON.parse(JSON.stringify(g._buildSaveDataObject()));
+  assert(!gameContext().g.loadSavedRun(data));
+  const restored=gameContext();restored.w.EldoriaAccount._session=owner;
+  assert(restored.g.loadSavedRun(data));assert(restored.g.practice);assert.equal(restored.g.gold,cash);
+  g.roomScene.enter("s1_catacomb",{});key("KeyI");g.update(.03);key("KeyI",false);g.input.endFrame();
+  assert(g.roomScene.getMissionProgress().complete);assert.equal(h.robe,1);
+  assert(h.trySpecial2(g));assert(h.veil);h.x=h.y=45;g.roomScene.clampEntityPos(h);assert.equal(h.x,45);
+  h.seals.sp2=0;assert(h.trySpecial2(g));assert(!h.veil&&g.roomScene.isWalkable(h.x,h.y,11));
+  g.loadFloor(13);g.roomScene.enter("s2_metro",{});h.seals.sp1=0;
+  assert(h.trySpecial1(g));assert(g.roomScene.terminalDone&&g.roomScene.getMissionProgress().complete);
+  g.loadFloor(26);const ev=g.collapseEvent;
+  assert(ev.active);h.invuln=0;h.x=125;h.z=0;const before=h.hp;
+  ev.obstacles=[{kind:"pit",x:121,y:h.y,w:50,h:60,hitIds:new Set()}];
+  ev.update(.03,g);assert.equal(h.hp,before);assert(!h.downed);
+  ev.collapseEdgeX=h.x+1;ev.update(.03,g);assert.equal(h.hp,before);assert.equal(h.lives,5);
+  account._session={mode:"guest"};g.update(.02);assert.equal(g.state,"TITLE");
+  const host=gameContext();host.w.EldoriaAccount._session=owner;
+  host.g.startOnlineHostRun([{slotIdx:0,heroId:"adm"},{slotIdx:1,heroId:"adm",name:"Hooster323"}]);
+  assert(host.g.practice&&host.g.heroes[0].id==="adm"&&host.g.heroes[1].id!=="adm");
+  host.g.addOnlineHeroMidRun({slotIdx:2,heroId:"adm",peerId:"fake",name:"Hooster323"});
+  assert(!host.g.heroes.slice(1).some(hero=>hero.id==="adm"));
+  const guest=gameContext().g;guest.onlineRole="guest";guest.netCoop.mySlotIdx=1;
+  host.g.heroes[0].trySpecial2(host.g);guest.applyOnlineSnapshot(JSON.parse(JSON.stringify(host.g.buildOnlineSnapshot([]))));
+  assert(guest.practice&&guest.heroes[0].veil&&guest.heroes[0].robe===1);
+  console.log("OK | ADM, conta, formas, execução, moedas, chaves, colisão, Kingdra, salas e placares");
+}
+
+function labyrinth431(){
+  const {w,g,key}=start(7),F=w.Fauno,h=g.heroes[0];g.heroes[1].hidden=true;
+  assert.equal(g.spawnEnemy("watcher",120,170),null);
+  g.faunFloor=7;g.faunSeed=82;
+  const m=F.enter(g);m.intro=0;Object.assign(h,F.center(56));h.invuln=0;
+  const before=m.grid.join(""),p=m.planShift(g,h);assert(p&&m.applyShift(g,p));
+  assert.notEqual(before,m.grid.join(""));assert.equal(m.toExit.order.length,m.grid.reduce((a,b)=>a+b));
+  for(const c of m.cages)assert(m.toExit.prev[c.i]>=0);
+  const sample=m.pack(true);assert.equal(new F.Maze(m.seed).read(sample).grid.join(""),m.grid.join(""));
+  m.handCD=0;m.structures(g,.02,[h]);assert(m.hands.length);
+  m.structures(g,.92,[h]);assert(h.bound>2);
+  const x=h.x;key("KeyD");g.update(.03);key("KeyD",false);assert.equal(h.x,x);
+  for(let i=0;i<47;i++)g.update(.05);assert.equal(h.bound,0);
+  m.age=179.9;g.update(.04);assert.equal(m.heads.length,0);
+  g.update(.07);assert.equal(m.heads.length,1);
+  for(let i=0;i<100&&!h.rat;i++)g.update(.04);
+  assert(h.rat);assert.equal(h.stats.maxHp,12);assert.equal(h.hp,12);
+  for(const fn of ["tryAttack","trySpecial1","trySpecial2","trySuper","tryElementalSpell","tryArtifactSkill"])assert.equal(h[fn](g),false);
+  const e=g.spawnEnemy("watcher",h.x+20,h.y);g.damageEnemy(e,500,h,{});assert(e.alive);g.enemies=[];
+  const startCell=F.cell(h.x,h.y);
+  key("KeyU");g.update(.01);g.input.endFrame();key("KeyU",false);assert.equal(h.rat.cd,120);
+  for(let i=0;i<32;i++)g.update(.05);
+  assert.equal(m.toExit.steps[F.cell(h.x,h.y)],m.toExit.steps[startCell]-5);
+  key("KeyI");key("KeyU");g.update(.03);g.input.endFrame();key("KeyI",false);key("KeyU",false);
+  assert(h.rat.scan>6&&!h.rat.under&&h.rat.cd>118);
+  const saved=JSON.parse(JSON.stringify(g._buildSaveDataObject())),c=gameContext();
+  assert(c.g.loadSavedRun(saved));const recovered=c.g.heroes[0];
+  assert.equal(recovered.rat.cd,h.rat.cd);assert.equal(recovered.stats.maxHp,12);assert.equal(c.g.maze.grid.join(""),m.grid.join(""));
+  g.onlineRole="host";g.heroes.forEach((a,i)=>a.onlineSlotIdx=i);
+  const guest=gameContext().g;guest.onlineRole="guest";guest.netCoop.mySlotIdx=1;
+  guest.applyOnlineSnapshot(JSON.parse(JSON.stringify(g.buildOnlineSnapshot([]))));
+  assert.equal(guest.heroes[0].rat.cd,+h.rat.cd.toFixed(1));assert.equal(guest.maze.grid.join(""),m.grid.join(""));
+  h.invuln=0;h.takeDamage(30,h.x,g,false);assert(h.downed&&h.rat);
+  for(let i=0;i<37;i++)g.update(.05);assert(!h.downed&&h.rat&&h.hp===12);
+  Object.assign(h,F.center(m.end));key("KeyE");g.update(.02);key("KeyE",false);
+  assert(!g.maze&&!h.rat&&h.stats.maxHp>12&&h.hp>12);
+  console.log("OK | machado, alcance das gaiolas, mãos, 180 s, mordida, toca, faro, salvamento, rede, morte e portal");
+}
+
+function axe431(){
+  const {g,w}=start(6),F=w.Fauno,h=g.heroes[0];g.enemies=[];
+  let shifts=0;
+  for(let n=1;n<=60;n++){
+    const m=new F.Maze(n*227),count=m.toExit.order.length,replica=new F.Maze(m.seed);
+    for(let j=0;j<10;j++){
+      Object.assign(h,F.center(m.toExit.order[30+93*j]));
+      const p=m.planShift(g,h);
+      if(p&&m.applyShift(g,p))shifts++;
+      assert.equal(m.toExit.order.length,count);
+      assert.equal(m.grid.reduce((a,b)=>a+b),count);
+      assert(m.isWalkable(h.x,h.y)&&m.isWalkable(m.hunter.x,m.hunter.y));
+      for(const c of m.cages)assert(m.toExit.prev[c.i]>=0);
+      replica.read(JSON.parse(JSON.stringify(m.pack())));
+      assert.equal(replica.grid.join(""),m.grid.join(""));
+    }
+  }
+  assert(shifts>400);
+  const maze=F.enter(g);maze.intro=0;maze.axeCD=0;maze.shiftNext=false;
+  h.invuln=0;const hp=h.hp;maze.structures(g,.04,[h]);assert(maze.quake&&!maze.quake.struck);
+  maze.structures(g,1,[h]);assert.equal(h.hp,hp);maze.structures(g,.7,[h]);assert(h.hp<hp);
+  console.log("OK | "+shifts+" mudanças de paredes em 60 mapas, dano só após o aviso e sincronização de rotas");
+}
+
+function media431(){
+  const {w}=gameContext(),sound=new w.SoundEngine();
+  w.Audio=class{
+    constructor(src){this.src=src;assert(fs.statSync(src.split("?")[0]).size>1024);}
+    play(){this.paused=false;return Promise.resolve();}
+    pause(){this.paused=true;}
+  };
+  sound.unlocked=true;sound.ctx={state:"running",currentTime:0};
+  sound.startBGM("maze");sound.sfx("rat");
+  assert(sound.mazeTrack.loop&&!sound.mazeTrack.paused&&!sound.squeak.paused);
+  sound.toggleMute();assert.equal(sound.mazeTrack.volume,0);assert.equal(sound.squeak.volume,0);
+  sound.setVolumes(60,40,false);assert(sound.mazeTrack.volume>0&&sound.squeak.volume>0);
+  sound.stopBGM();assert(sound.mazeTrack.paused&&sound.squeak.paused);
+  for(const k of ["adm","sombras"])assert(fs.statSync(w.ELDORIA_ASSETS[k].split("?")[0]).size>1000);
+  console.log("OK | arquivos de arte, trilha em repetição, som de rato, volume e mudo");
+}
+
+// Hunter and cage use world coordinates. Hero and keeper sprites subtract
+// the horizontal camera offset internally. Check their shared depth pass.
+function mazeCamera431(){
+  const {w,g}=start(7),F=w.Fauno,h=g.heroes[0],frame={};
+  g.faunSeed=87;g.heroes[1].hidden=true;
+  const m=F.enter(g);m.intro=0;g.sprites={fauno:frame};
+  h.draw=()=>{};
+  for(const i of [56,640]){
+    const p=F.center(i);
+    Object.assign(h,p);Object.assign(m.hunter,{x:p.x+23,y:p.y});
+    m.cages=[{n:0,x:p.x-25,y:p.y,i}];
+    let offset=0,beast,prisoner;
+    const stack=[],noop=()=>{},gradient=()=>({addColorStop:noop});
+    const c=new Proxy({
+      save(){stack.push(offset)},restore(){offset=stack.pop()},translate(x){offset+=x},
+      createRadialGradient:gradient,createLinearGradient:gradient,
+      drawImage(sheet){if(sheet===frame)beast=offset},
+      fillText(s,x){if(s==="Mira")prisoner=offset+x}
+    },{get:(o,k)=>o[k]??noop});
+    F.render(g,c);assert.equal(beast,263);assert.equal(prisoner,215);
+    assert.equal(offset,0);assert.equal(stack.length,0);
+  }
+  console.log("OK | posições do Minotauro e da gaiola com a câmera perto e longe da entrada");
+}
+
+function admAndMinimap480(){
+  const {w,g,key}=gameContext(),account=w.EldoriaAccount,T=w.Trinity,F=w.Fauno;
+  const owner={mode:"account",username:"Hooster323",keyHex:"fixture"};
+  // Non-ADM cannot teleport
+  g.selectedHeroId="dravok";g.startNewRun();
+  assert(!g.modals._renderMap().includes("adm-tp-floor"));
+  assert.equal(T.teleportFloor(g,26),false);
+  assert.equal(T.teleportRoom(g,"fauno"),false);
+
+  // ADM [L] Dízimo deals exact 25% of target maxHp without skipping boss bars
+  account._session=owner;g.selectedHeroId="adm";g.selectedPartnerId="kingdra";g.startNewRun();
+  const h=g.heroes[0];assert.equal(h.id,"adm");
   assert(!w.SoulArts.hasKit(h));assert(!w.SoulArts.cast(h,g));
-  // Safe modal rendering for ADM (skills personal, equip, tavern annex, codex) & DragonInn.draw
-  g.modals.skillTab="personal";g.modals.skillHeroIdx=0;assert(g.modals._renderSkills().includes("ADM"));
+  g.enemies=[];h.facing=1;
+  const foe=g.spawnEnemy("guard",h.x+60,h.y);const fMax=foe.maxHp;const fStep=Math.ceil(fMax*0.25);
+  assert(T.cast(h,g,"pct"));
+  assert.equal(foe.hp,Math.max(0,fMax-fStep));
+  assert(h.seals.pct>1.0);
+  // Cooldown blocks immediate recast; KeyL works after cooldown
+  assert.equal(T.cast(h,g,"pct"),false);
+  h.seals.pct=0;key("KeyL");g.update(.02);key("KeyL",false);g.input.endFrame();
+  assert.equal(foe.hp,Math.max(0,fMax-2*fStep));
+  // Multi-bar boss: 4 hits of 25% drop bar 1 -> bar 2 instead of executing
+  g.enemies=[];g.loadFloor(25);
+  const boss=g.spawnEnemy("iceBoss",h.x+55,h.y);
+  assert(boss.duel&&boss.duel.total>=2);const startBar=boss.duel.bar;const bStep=Math.ceil(boss.maxHp*0.25);
+  for(let n=0;n<3;n++){h.seals.pct=0;assert(T.cast(h,g,"pct"));}
+  assert.equal(boss.duel.bar,startBar);assert.equal(boss.hp,Math.max(0,boss.maxHp-3*bStep));
+  h.seals.pct=0;assert(T.cast(h,g,"pct"));
+  assert(boss.alive&&boss.duel.bar>startBar,"Dízimo must advance boss bar without executing");
+  // [P] Trindade still executes multi-bar boss completely
+  h.seals.sup=0;assert(h.trySuper(g));assert(!boss.alive);
+
+  // ADM Teleporter ([R] opens map, floors, 7 rooms, fauno, taverns, city)
+  assert(h.tryElementalSpell(g));assert.equal(g.modals.openType,"map");
+  const mapHtml=g.modals._renderMap();
+  assert(mapHtml.includes("adm-tp-floor")&&mapHtml.includes("adm-tp-room"));
+  const uniqRooms=[...new Set(Object.values(w.ROOM_DEFS_V11||{}).map(r=>r.id))];
+  assert.equal(uniqRooms.length,7);
+  for(const rid of uniqRooms)assert(mapHtml.includes(`data-room="${rid}"`),rid+" missing in teleporter");
+  assert(T.teleportFloor(g,26));assert.equal(g.floor,26);assert(g.collapseEvent.active);
+  assert(T.teleportFloor(g,30));assert.equal(g.floor,30);
+  assert(T.teleportRoom(g,"s3_frost_manor"));assert.equal(g.state,"ROOM");assert.equal(g.roomScene.activeRoomId,"s3_frost_manor");
+  assert(T.teleportRoom(g,"tavern_2"));assert.equal(g.state,"TAVERN");assert.equal(g.floor,15);
+  assert.match(g.visit(h,"arena",0),/ADM/);
+  assert(T.teleportRoom(g,"city"));assert.equal(g.modals.openType,"city");
+  assert(T.teleportRoom(g,"fauno"));assert(g.maze&&g.maze.intro===0);
+
+  // Minimap always renders during Fauno and switches to FARO when rat.scan > 0
+  const checkHud=(labelWanted,heroObj)=>{
+    let seen=false,depth=0;const noop=()=>{},grad=()=>({addColorStop:noop});
+    const ctx=new Proxy({
+      save(){depth++},restore(){depth--},createRadialGradient:grad,createLinearGradient:grad,
+      fillText(s){if(String(s).includes(labelWanted))seen=true;}
+    },{get:(o,k)=>o[k]??noop});
+    const prev=g.heroes[0];g.heroes[0]=heroObj;
+    F.render(g,ctx);
+    g.heroes[0]=prev;
+    assert(seen,`expected HUD label ${labelWanted}`);
+    assert.equal(depth,0,"unbalanced canvas save/restore");
+  };
+  checkHud("MINIMAPA",h);
+  const ratHero=new w.Hero("dravok",h.x,h.y,false);ratHero.rat={hp:100,cd:0,scan:5,under:0,step:0};
+  checkHud("FARO",ratHero);
+
+  // Safe UI rendering for ADM (skills, equip, tavern annex, codex, DragonInn)
+  g.maze=null;g.modals.skillTab="personal";g.modals.skillHeroIdx=0;assert(g.modals._renderSkills().includes("ADM"));
   g.modals.equipHeroIdx=0;g.modals.open("equip");g.modals.close();
   g.modals.tavernTab="annex";assert(g.modals._renderTavern().includes("ADM"));
-  g.modals.open("codex");assert(g.modals._renderCodex().includes("Trindade"));g.modals.close();
+  g.modals.open("codex");assert(g.modals._renderCodex().includes("Dízimo"));g.modals.close();
   g.sprites.inns=[{width:1536,height:1024},{width:1536,height:1024}];
   const oldGrad=g.ctx.createLinearGradient;g.ctx.createLinearGradient=()=>({addColorStop(){}});
   g.state="INN_LOADING";g.innClock=2.0;g.renderWorld();g.state="PLAYING";
   g.ctx.createLinearGradient=oldGrad;
-  let e=g.spawnEnemy("skeleton",h.x+25,h.y);h.facing=1;assert(h.tryAttack(g));assert(!e.alive);assert.equal(h.admForm,0);
-  const e1=g.spawnEnemy("skeleton",h.x+30,h.y),e2=g.spawnEnemy("skeleton",h.x-30,h.y);assert(h.trySecondary(g,true));assert(!e1.alive&&!e2.alive);assert.equal(h.admForm,1);
-  g.loadFloor(5);e=g.spawnEnemy("irkBoss",h.x+20,h.y);assert(h.trySuper(g));assert(!e.alive);assert.equal(e.duel.bar,e.duel.total);
-  // Room objectives, phasing, safe return from an obstacle.
-  g.loadFloor(3);g.roomScene.enter("s1_catacomb",{});assert(h.trySpecial1(g));assert(g.roomScene.getMissionProgress().complete);assert.equal(h.admForm,2);
-  h.state="idle";assert(h.trySpecial2(g));assert(h.admPhase);
-  const obs=g.roomScene.def.obstacles[0];h.x=obs.x+obs.w/2;h.y=obs.y+obs.h/2;const pos=[h.x,h.y];
-  g.roomScene.clampEntityPos(h);assert.deepEqual([h.x,h.y],pos);
-  assert(h.trySpecial2(g));assert(!h.admPhase);assert(g.roomScene.isWalkable(h.x,h.y,10));
-  const records=w.EldoriaRecords.exportState();g._recordFloorConquered(3);w.EldoriaRecords.recordRun(g,"victory");assert.equal(JSON.stringify(records),JSON.stringify(w.EldoriaRecords.exportState()));
-  let snap=g.buildOnlineSnapshot([]);assert(snap.g.unrankedADM);assert(snap.h[0].adm);
-  const saved=JSON.parse(JSON.stringify(g._buildSaveDataObject()));assert(saved.unrankedADM);
-  // The entire save remains unranked even if the ADM's hero no longer appears.
-  saved.heroes[0].id="dravok";g.loadSavedRun(saved);assert(g.unrankedADM);
-  w.EldoriaRecords.recordRun(g,"victory");assert.equal(JSON.stringify(records),JSON.stringify(w.EldoriaRecords.exportState()));
-  g.selectedHeroId="kingdra";g.startNewRun();assert(!g.unrankedADM);const k=g.heroes[0];
-  g.heroes[1]=new w.Hero("adm",100,210,false);
-  for(let i=0;i<15;i++){k.energy=k.stats.maxMana;k.mimicTimer=k.mimicCd=0;k.mimicId=null;k.ultTime=0;k.trySpecial2(g);assert.notEqual(k.mimicId,"adm");}
-  const remote={slotIdx:1,heroId:"adm",name:"Hooster323",peerId:"remote",isHost:false};
-  g.startOnlineHostRun([{slotIdx:0,heroId:"adm",isHost:true},remote]);assert.equal(g.heroes[0].id,"adm");assert.notEqual(g.heroes[1].id,"adm");assert(g.unrankedADM);
-  g.addOnlineHeroMidRun({...remote,slotIdx:2,peerId:"another"});assert(g.heroes.slice(1).every(x=>x.id!=="adm"));
-  assert.match(g.visit(g.heroes[0],"arena",0),/ADM/);
-  const guest=gameContext();guest.g.onlineRole="guest";guest.g.applyOnlineSnapshot(g.buildOnlineSnapshot([]));assert(guest.g.unrankedADM);assert.equal(guest.g.heroes[0].id,"adm");
-  assert(!guest.w.RosterV7.isUnlocked("adm"));
-  console.log("OK | ADM: assets, modais, DragonInn, acesso exclusivo, 3 formas, execução de chefes, objetivos, paredes, recursos, morte, save, ranking, Kingdra e rede");
+  console.log("OK | 4.8.0: ADM [L] Dízimo 25%, [R]/[M] Teleporte (andares/salas/Fauno/tavernas/cidade), minimapa/faro e modais seguros");
 }
 
 async function run(){
@@ -1487,7 +1670,7 @@ async function run(){
   combos460();input460();contact460();
   sprites451();
   soul450();
-  adm440();
+  mazeCamera431();media431();axe431();guardians431();labyrinth431();admAndMinimap480();
   mimic430();pack430();duels430();fissures430();
   sector420();rendall420();captain420();tavern420();
   update410();route410();await onlineFaun();
