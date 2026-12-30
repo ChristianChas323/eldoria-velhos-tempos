@@ -1,13 +1,20 @@
-# Eldoria • Velhos Tempos 4.13.0
+# Eldoria • Velhos Tempos 4.14.0
 
-## [▶ Jogar Eldoria 4.13.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.13.0)
+## [▶ Jogar Eldoria 4.14.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.14.0)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem três setores com dez andares cada.
 
 - Para instalar, toque em **Instalar** no topo da página. No iPhone ou iPad, abra o Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v4.13.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v4.14.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## Pista a cada 2 minutos e novos tokens dos prisioneiros · 4.14.0
+
+**30 de dezembro de 2026** · Atualização do **Labirinto de Fauno**:
+
+- **Pista `[F]` a cada 2 minutos:** recarga ajustada para **120 s** (`2:00`), formatada no HUD como `M:SS` / `N s` e persistida ao salvar e recarregar a partida.
+- **Novos tokens dos prisioneiros (`media/prisioneiros.webp`):** seis ilustrações originais em estilo gótico sombrio para **Mira**, **Téo**, **Lira**, **Nilo**, **Íris** e **Bento**, exibidas dentro das gaiolas (com barras finas e animação suave de respiração), na animação de libertação e em um medalhão circular dourado no HUD ao se aproximar ou resgatar cada prisioneiro.
 
 ## Saída no canto oposto, pista mais rápida e evolução do Minotauro · 4.13.0
 
@@ -217,11 +224,11 @@ Use **Espaço** ao ver **PULE AGORA**. Após cada técnica nova, o chefe recebe 
 - **Andar 26.** Sobreviva por três minutos, pule os buracos e passe por cima e por baixo dos muros seguindo as setas. Os triângulos no cronômetro mostram os dois caminhos já percorridos pelo grupo. Um jogador pode completar ambos.
 - **Codex → Atributos.** A armadura reduz até 55% do dano normal. Cada ponto percentual acima do teto concede 3 PV máximos. Com 65% de armadura bruta, você fica com 55% de redução e mais 30 PV de capacidade. Trocar armaduras não recupera a vida atual.
 
-## Labirinto de Fauno · 4.13.0
+## Labirinto de Fauno · 4.14.0
 
-Na primeira passagem pelo setor 1 após a taverna, uma escada entre os andares **6 e 9** leva ao labirinto. O portal verde fica sempre no **canto mais distante** (`(53, 41)`), e resgatar os **6 prisioneiros é opcional** para fugir (mas resgatar todos continua desbloqueando **Emília**). Os jogadores compartilham o mapa, o **minimapa** no canto superior direito e a trilha de terror durante a fuga.
+Na primeira passagem pelo setor 1 após a taverna, uma escada entre os andares **6 e 9** leva ao labirinto. O portal verde fica sempre no **canto mais distante** (`(53, 41)`), e resgatar os **6 prisioneiros é opcional** para fugir (mas resgatar todos continua desbloqueando **Emília**). Cada prisioneiro (**Mira**, **Téo**, **Lira**, **Nilo**, **Íris** e **Bento**) agora possui um **token ilustrado próprio** (`media/prisioneiros.webp`). Os jogadores compartilham o mapa, o **minimapa** no canto superior direito e a trilha de terror durante a fuga.
 
-- **Pista `[F]` até a saída:** dura **6 s** (recarga de **7 s**), traça até **6 trechos** no corredor com seta direcional e ilumina **todo o menor caminho (BFS)** até a saída no minimapa, atualizando automaticamente quando o machado move paredes.
+- **Pista `[F]` até a saída:** dura **6 s** (**1 vez a cada 2 minutos** / recarga de **120 s**, persistida ao salvar), traça até **6 trechos** no corredor com seta direcional e ilumina **todo o menor caminho (BFS)** até a saída no minimapa, atualizando automaticamente quando o machado move paredes.
 - **O Minotauro branco evolui a cada minuto:**
   - **Velocidade acumulada:** acumula velocidade enquanto está fora de vista (`>= 285 px` ou atrás de parede), **insiste em alta velocidade** ao entrar no alcance do protagonista e depois **volta à velocidade padrão**; se perder você de vista novamente, volta a acumular.
   - **1 min:** **Investida Brutal** em linha reta telegrafada (`330 px/s`). **2 min:** **Onda Sísmica** (`145 px`, pulável, causa dano e lentidão). **3 min+:** **espinhos em cruz** (até 5 blocos) e machado mais frequente.

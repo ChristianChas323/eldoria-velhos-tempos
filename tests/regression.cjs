@@ -1567,7 +1567,7 @@ function media431(){
   sound.toggleMute();assert.equal(sound.mazeTrack.volume,0);assert.equal(sound.squeak.volume,0);
   sound.setVolumes(60,40,false);assert(sound.mazeTrack.volume>0&&sound.squeak.volume>0);
   sound.stopBGM();assert(sound.mazeTrack.paused&&sound.squeak.paused);
-  for(const k of ["adm","sombras"])assert(fs.statSync(w.ELDORIA_ASSETS[k].split("?")[0]).size>1000);
+  for(const k of ["adm","sombras","prisioneiros"])assert(fs.statSync(w.ELDORIA_ASSETS[k].split("?")[0]).size>1000);
   console.log("OK | arquivos de arte, trilha em repetição, som de rato, volume e mudo");
 }
 
@@ -1588,7 +1588,7 @@ function mazeCamera431(){
       save(){stack.push(offset)},restore(){offset=stack.pop()},translate(x){offset+=x},
       createRadialGradient:gradient,createLinearGradient:gradient,
       drawImage(sheet){if(sheet===frame)beast=offset},
-      fillText(s,x){if(s==="Mira")prisoner=offset+x}
+      fillText(s,x){if(s==="Mira"&&prisoner===undefined)prisoner=offset+x}
     },{get:(o,k)=>o[k]??noop});
     F.render(g,c);assert.equal(beast,263);assert.equal(prisoner,215);
     assert.equal(offset,0);assert.equal(stack.length,0);
@@ -2421,21 +2421,45 @@ function faunoEscalation4100(){
     assert.equal(steps,m.toExit.steps[56]);
   }
 
-  // 2. Hostages optional + [F] clue duration/cooldown + render clue ribbon & minimap balanced save/restore
+  // 2. Hostages optional + [F] clue 2-min cooldown + save persistence + prisoner tokens + balanced save/restore
   {
+    const webpBuf=fs.readFileSync("media/prisioneiros.webp");
+    assert(webpBuf.length>10000,"media/prisioneiros.webp must be >10KB");
+    assert.equal(webpBuf.subarray(0,4).toString("ascii"),"RIFF");
+    assert.equal(webpBuf.subarray(8,12).toString("ascii"),"WEBP");
     const {g,w,key}=start(6),h=g.heroes[0];g.heroes[1].hidden=true;
     g.faunFloor=6;g.faunSeed=4242;
     const m=w.Fauno.enter(g);m.intro=0;m.open=0;
     key("KeyF");g.update(.02);g.input.endFrame();key("KeyF",false);
-    assert(m.hint>5.9&&m.hint<=6&&m.cooldown>6.9&&m.cooldown<=7,"hint must be 6s/7s cd");
-    let depth=0,seenDist=false;const noop=()=>{},grad=()=>({addColorStop:noop});
+    assert(m.hint>5.9&&m.hint<=6&&m.cooldown>119.9&&m.cooldown<=120,"hint must be 6s/120s cd");
+    // Cooldown persists across save/restore
+    const packed=m.pack(true),reloaded=new F.Maze(m.seed).read(packed);
+    assert(reloaded.cooldown>119.8&&reloaded.cooldown<=120,"cooldown must persist on save/restore");
+    // Advance 60s -> blocked during cooldown
+    w.Fauno.hint(g,60);
+    assert(m.cooldown>59&&m.cooldown<61);
+    key("KeyF");w.Fauno.hint(g,.02);g.input.endFrame();key("KeyF",false);
+    assert.equal(m.hint,0,"clue must stay blocked after 60s");
+    assert(m.cooldown>59,"cooldown must remain >59s after 60s");
+    // Advance remaining 61s -> usable again
+    w.Fauno.hint(g,61);
+    assert.equal(m.cooldown,0);
+    key("KeyF");w.Fauno.hint(g,.02);g.input.endFrame();key("KeyF",false);
+    assert(m.hint>5.9&&m.cooldown>119.9,"clue must re-enable after 2 minutes");
+    // Place hero near cage 0 with mock prisoner sheet and verify cage + medallion drawImage
+    const pSheet={tag:"prisoners"};
+    g.sprites={...g.sprites,prisioneiros:pSheet};
+    Object.assign(h,{x:m.cages[0].x+20,y:m.cages[0].y});
+    let depth=0,seenDist=false,prisonerDraws=0;const noop=()=>{},grad=()=>({addColorStop:noop});
     const ctx=new Proxy({
       save(){depth++},restore(){depth--},createRadialGradient:grad,createLinearGradient:grad,
+      drawImage(img){if(img===pSheet)prisonerDraws++;},
       fillText(s){if(String(s).includes("SAÍDA"))seenDist=true;}
     },{get:(o,k)=>o[k]??noop});
     w.Fauno.render(g,ctx);
-    assert.equal(depth,0,"unbalanced save/restore with clue ribbon");
+    assert.equal(depth,0,"unbalanced save/restore with clue ribbon and prisoner token");
     assert(seenDist,"HUD must display distance to exit while clue is active");
+    assert(prisonerDraws>=2,`expected >=2 prisoner drawImage calls (cage + medallion), got ${prisonerDraws}`);
     // Shortest path stays exact after a wall shift
     const shift=m.planShift(g,h);
     if(shift&&m.applyShift(g,shift)){
@@ -2527,7 +2551,7 @@ function faunoEscalation4100(){
     m.structures(g,.05,[h]);
     assert(m.quake&&m.quake.tiles.length>=4,"tier 3 cross spikes must cover >=4 tiles at intersection");
   }
-  console.log("OK | 4.13.0: saída no canto oposto, reféns opcionais, pista [F] mais rápida, stacking/persistência/reset e evolução do Minotauro");
+  console.log("OK | 4.14.0: saída no canto oposto, reféns opcionais, pista [F] 1×/2min, tokens prisioneiros, stacking/persistência/reset e evolução do Minotauro");
 }
 
 async function run(){
