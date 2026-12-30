@@ -169,8 +169,8 @@ function bosses(){
 }
 
 function heroRoster() {
-  const {g,w,key}=gameContext();
-  for(const id of ["dravok","kirk","nayel","dravok2","irk","kingdra","thalion","tyler","noctoris","alien","rendall"]){
+  const {g,w,key}=gameContext();w.RosterV7.unlock("emilia");
+  for(const id of ["dravok","kirk","nayel","dravok2","irk","kingdra","thalion","tyler","noctoris","alien","rendall","emilia"]){
     g.selectedHeroId=id;g.startNewRun();g.loadFloor(3);g.roomScene.enter("s1_catacomb",{});
     const h=g.heroes[0],sys=w.ItemSystem,seen=new Set();
     assert.equal(h.id,id);
@@ -189,7 +189,7 @@ function heroRoster() {
     }
     g.roomScene.active=false;
   }
-  console.log("OK | onze heróis em sala e 88 relíquias compatíveis");
+  console.log("OK | doze heróis em sala e 96 relíquias compatíveis");
 }
 
 function mapsAndSettings(){
@@ -654,7 +654,7 @@ function heroes400(){
     assert(h.trySuper(g));w.V4.tick(h,g,null,2.1);assert(target.hp<10000);
   }
   console.log("OK | Tyler acerta em cone após o impacto, quatro runas de Noctoris, abdução, soltura, nave e desbloqueio no andar 20");
-  for(const id of gameContext().w.RosterV7.ORDER){
+  for(const id of gameContext().w.RosterV7.ORDER.filter(id=>id!=="emilia")){ // timed damage ultimates
     const {w,g,h}=pick(id);g.tavernUnlockedThisSector=true;g.specialCoins=1;
     g._setState("TAVERN");
     g.requestVisit("learn","ultimate");assert.equal(g.specialCoins,1);assert(!h.skills.master?.ultimate);
@@ -681,7 +681,7 @@ function account400(){
   account._session={mode:"account",username:"visitante",displayName:"Hooster323",keyHex:"fixture"};
   assert(!w.RosterV7.isUnlocked("alien"));
   account._session={mode:"account",username:"hooster323",keyHex:"fixture"};
-  assert.equal(w.RosterV7.getUnlockedIds().length,12);
+  assert.equal(w.RosterV7.getUnlockedIds().length,13);
   g.selectedHeroId="kingdra";g.startNewRun();const h=g.heroes[0];
   assert.equal(g.gold,99999);assert.equal(g.specialCoins,500);assert.equal(g.unlockedElements.length,8);
   assert(h.skills.forms.includes("baronBoss"));assert(h.bag.length>50);
@@ -821,7 +821,7 @@ function update410(){
 }
 
 async function onlineFaun(){
-  const {g:host,w}=start(7),{g:guest,key}=gameContext();
+  const {g:host,w}=start(7),{g:guest,key,w:wg}=gameContext();
   const a=host.netCoop,b=guest.netCoop;
   await a.createRoom({isPublic:false});
   await until(()=>a.status==="playing","sala do bosque");
@@ -838,6 +838,13 @@ async function onlineFaun(){
   await until(()=>guest.maze?.open===2&&guest.getHeroBag(1).some(it=>it.templateId==="fauno_1"),"resgate chega ao dono");
   assert(!host.getHeroBag(0).some(it=>it.templateId==="fauno_1"));
   assert.equal(guest.maze.end,maze.end);
+  for(const prison of maze.cages.filter(c=>c.n!==1)){
+    assert(!w.RosterV7.isUnlocked("emilia"));
+    Object.assign(actor,{x:prison.x,y:prison.y});assert(maze.rescue(host,actor));
+  }
+  assert(w.RosterV7.rescued());a.tick(.1);
+  await until(()=>wg.RosterV7.rescued(),"sexto resgate desbloqueia Emília para o convidado");
+  console.log("OK | sexto resgate libera Emília para quem hospeda e para quem entra na sala");
   Object.assign(actor,w.Fauno.center(maze.end));
   key("KeyE");b.tick(.1);guest.input.endFrame();key("KeyE",false);
   await until(()=>a.remoteInputs[1].justPressed("confirm"),"portal remoto");
@@ -1799,7 +1806,185 @@ function collapse490(){
   console.log("OK | 4.9.0: Andar 26 canto inferior desafiado, saltos justos, Runas de Impulso, Pontes de Basalto, pilar/pedra, rede e setMyHero ADM");
 }
 
+function boticaria(user="Kim1003"){
+  const ctx=gameContext(),{g,w}=ctx;
+  w.EldoriaAccount.scheduleSave=()=>{};
+  w.EldoriaAccount._session={mode:"account",username:user,hasChosen:true,keyHex:"fixture"};
+  Object.assign(g,{selectedHeroId:"emilia",selectedPartnerId:"kirk",aiEnabled:false,coopEnabled:true});
+  g.startNewRun();
+  return ctx;
+}
+function catRoster(){
+  const {g,w}=boticaria("OutraConta"),r=w.RosterV7,account=w.EldoriaAccount;
+  assert.notEqual(g.heroes[0].id,"emilia");
+  for(const user of ["Kim1003","hooster323","KIM1003"]){
+    account._session.username=user;
+    assert(r.isUnlocked("emilia")&&!r.earned().includes("emilia"));
+    g._selectRosterHero("emilia");
+    assert.equal(g.selectedHeroId,"emilia");
+  }
+  account._session={mode:"guest",displayName:"Kim1003"};
+  assert(!r.isUnlocked("emilia"));
+  g.netCoop.myHeroId="kirk";g.netCoop.setMyHero("emilia");
+  assert.equal(g.netCoop.myHeroId,"kirk");
+  r.unlock("emilia");assert(r.earned().includes("emilia"));
+  account._session={mode:"account",username:"OutraConta",keyHex:"fixture"};
+  assert(!r.isUnlocked("emilia"));r.setUnlockedIds(["emilia"]);assert(r.rescued());
+  r._rescues.clear();assert(r.rescued());
+  account._session.username="TerceiraConta";assert(!r.isUnlocked("emilia"));
+  console.log("OK | Emília liberada nas duas contas, com resgates persistentes e sem acesso por apelido ou troca de conta");
+}
+function catBond(){
+  const {g,w}=boticaria(),E=w.Emilia;
+  g.startOnlineHostRun(["emilia","dravok","kirk","nayel"].map((heroId,slotIdx)=>({heroId,slotIdx})));
+  const [h,a,b,c]=g.heroes;
+  g.heroes.forEach((p,i)=>Object.assign(p,{x:100+i*22,y:204,invuln:0}));
+  assert(E.pending(g,h));assert(!h.tryAttack(g));g._handleCanvasClick(5,4);assert(E.pending(g,h));
+  g._handleCanvasClick(135,133);assert.equal(h.clinic.bond,1);assert(h.clinic.chosen);
+  assert(!E.bind(g,h,2));assert(!E.pending(g,h));assert(E.safe(h));
+  assert.notEqual(g.pickTargetHero(100,204),h);
+  const hit=()=>h.takeDamage(30,99,g,0,{ignoreArmor:true,ignoreHide:true,ignoreInvuln:true});
+  const hp=h.hp;hit();assert.equal(h.hp,hp);
+  h.takeDamage(9999,100,g,0,{lethal:true,ignoreInvuln:true});assert.equal(h.hp,hp);
+  a.x=265;E.refresh(g,h);assert.equal(h.mood,2);assert.equal(h.clinic.guard,1);
+  hit();assert.equal(h.hp,hp-15);
+  b.x=c.x=275;E.refresh(g,h);assert.equal(h.mood,3);assert.equal(g.pickTargetHero(h.x,h.y),h);
+  hit();assert.equal(h.hp,hp-45);
+  a.x=114;g.maze={clearPath:()=>false};assert.equal(E.protection(h),0);g.maze=null;
+  a.downed=true;assert(!E.safe(h));a.downed=false;
+  a.hp=20;b.hp=11;c.hp=13;assert.equal(E.triage(g,h),b);
+  h.state="idle";E.cast(h,g,"sec");assert.equal(E.triage(g,h),a);
+  assert.equal(h.clinic.bond,1);
+  console.log("OK | vínculo por retrato, triagem, obstáculos, aliado caído, proteção, foco inimigo e dano 0/50/100%");
+}
+function catHealing(){
+  const {g,w,key}=boticaria(),[h,a]=g.heroes;
+  g.enemies=[];h.x=118;a.x=160;h.y=a.y=212;a.hp=a.stats.maxHp;
+  assert.equal(h.clinic.bond,1);assert(!w.Emilia.pending(g,h));assert.equal(h.clinic.guard,2);
+  const mp=h.energy;
+  assert(!h.tryAttack(g));assert.equal(h.energy,mp);
+  const advance=n=>{for(let j=0;j<n;j++){g.input.endFrame();h.update(.04,g.input,g,h);a.update(.04,g.input2,g,h);}};
+  a.hp=32;
+  key("KeyJ");g.update(.018);key("KeyJ",false);
+  assert.equal(h.clinic.fx.kind,"near");assert.equal(a.hp,32);assert.equal(g.heroProjectiles.length,0);
+  advance(18);assert.equal(a.hp,32+Math.min(18,Math.round(.06*a.stats.maxHp)));
+  assert.equal(h.clinic.doses,4);assert(!h.tryAttack(g));assert(a.dressing>0);
+  advance(80);
+  const near=a.hp;
+  a.x=h.x+149;assert(h.tryAttack(g));assert.equal(h.clinic.fx.kind,"far");
+  advance(11);assert.equal(a.hp,near);advance(8);
+  assert.equal(a.hp,near+Math.min(12,Math.round(.04*a.stats.maxHp)));
+  assert.equal(h.clinic.doses,3);assert.equal(h.clinic.guard,0);
+  const data=JSON.parse(JSON.stringify(g._buildSaveDataObject()));
+  const other=boticaria().g;assert(other.loadSavedRun(data));assert.equal(other.heroes[0].clinic.doses,3);
+  other.loadFloor(1);assert.equal(other.heroes[0].clinic.doses,3);
+  other.loadFloor(2);assert.equal(other.heroes[0].clinic.doses,5);
+  advance(85);a.x=h.x+260;assert(!h.tryAttack(g));assert(w.Emilia.cast(h,g,"sp2"));
+  assert(h.tryAttack(g));a.hp=a.stats.maxHp;advance(22);assert.equal(h.clinic.doses,3);
+  a.x=h.x+24;a.hp=20;a.stats.maxHp=2400;
+  for(let n=0;n<3;n++){
+    h.energy=h.stats.maxMana;assert(h.tryAttack(g));advance(99);
+  }
+  assert.equal(a.hp,74);assert.equal(h.clinic.doses,0);assert(!h.tryAttack(g));
+  console.log("OK | J cura um aliado, duas animações, limites de PV, recarga, reembolso, Faro e cinco doses sem recarga ao retomar");
+}
+function nineLives(){
+  const {g}=boticaria(),[h,a]=g.heroes;
+  h.rage=100;a.hp=a.stats.maxHp;assert(!h.trySuper(g));assert.equal(h.rage,100);
+  Object.assign(a,{hp:0,lives:0,downed:true,permDead:true});const ownHp=h.hp;
+  assert(h.trySuper(g));assert.equal(h.hp,ownHp);assert.equal(h.rage,0);
+  assert.equal(a.hp,a.stats.maxHp);assert.equal(a.lives,1);assert(a.isAlive());
+  const data=JSON.parse(JSON.stringify(g._buildSaveDataObject()));
+  const next=boticaria().g;assert(next.loadSavedRun(data));assert(next.heroes[0].clinic.spent);
+  g.loadFloor(3);a.hp=1;h.rage=100;assert(!h.trySuper(g));assert.equal(a.hp,1);
+  g.loadFloor(11);a.hp=1;h.rage=100;assert(h.trySuper(g));assert.equal(a.hp,a.stats.maxHp);assert.equal(a.lives,1);
+  console.log("OK | Nove vidas cura até o máximo, reanima com uma vida e respeita o limite de uma vez por setor");
+}
+function catGear(){
+  const {g,w}=boticaria(),I=w.ItemSystem,[h,a]=g.heroes;
+  for(let t=1;t<=3;t++){
+    const item=g.shopStock(t).find(it=>it.templateId==="emilia_"+t);
+    assert(item);assert(I.canHeroEquipItem(h.id,item));assert(!I.canHeroEquipItem(a.id,item));
+    g._collectLootDrop({item,ownerHeroIdx:0},a);
+    assert(I.getEquippedList(h.equip).includes(item));
+  }
+  for(const id of ["agua_mineral","fauno_0"])g._collectLootDrop({item:I.createItemInstance(id),ownerHeroIdx:0},a);
+  assert(h.bag.some(it=>it.templateId==="agua_mineral"));
+  assert([...h.bag,...I.getEquippedList(h.equip)].some(it=>it.templateId==="fauno_0"));
+  const gold=g.purse(h).gold,gold2=g.purse(a).gold;
+  const weaker=I.createItemInstance("emilia_3");
+  g._collectLootDrop({item:weaker,ownerHeroIdx:0},a);
+  assert(!h.bag.includes(weaker));assert.equal(g.purse(h).gold,gold+I.getSellPrice(weaker));
+  assert.equal(g.purse(a).gold,gold2);
+  assert(!start().g.shopStock(1).some(it=>it.hero==="emilia"));
+  console.log("OK | equipamentos exclusivos nas três tavernas, revenda, carteira individual, consumíveis e prêmios de Fauno");
+}
+async function onlineCat(){
+  const {g:host}=start(2),p=boticaria(),{g:guest,key}=p,{g:third}=gameContext();
+  const a=host.netCoop,b=guest.netCoop,c=third.netCoop;
+  try{
+    await a.createRoom({isPublic:false});await until(()=>a.status==="playing","sala da boticária");
+    b.setMyHero("emilia");await b.joinRoom(a.roomCode);await until(()=>b.status==="playing","entrada de Emília");
+    c.setMyHero("nayel");await c.joinRoom(a.roomCode);await until(()=>c.status==="playing","entrada da terceira pessoa");
+    a.tick(.1);await until(()=>guest.heroes.length===3&&guest.activeIdx===1,"equipe completa");
+    const [captain,h,ally]=host.heroes;
+    assert.equal(h.id,"emilia");assert(p.w.Emilia.pending(guest,guest.heroes[1]));
+    guest._handleCanvasClick(295,135);
+    await until(()=>h.clinic.chosen&&h.clinic.bond===2,"vínculo por RPC");
+    host.enemies=[];host.heroes.forEach((a,i)=>Object.assign(a,{x:120+35*i,y:204,invuln:0}));
+    ally.hp=30;captain.hp=captain.stats.maxHp;
+    a.tick(.1);await until(()=>guest.heroes[1].clinic.bond===2,"vínculo sincronizado");
+    key("KeyJ");b.tick(.07);guest.input.endFrame();key("KeyJ",false);
+    await until(()=>a.remoteInputs[1].justPressed("atk"),"pedido de cura");
+    host.update(.025);a.endHostFrame();a.tick(.1);
+    await until(()=>third.heroes[1]?.clinic?.fx?.kind==="near","animação em P3");
+    for(let i=0;i<20;i++){host.update(.035);a.endHostFrame();}
+    a.tick(.1);
+    await until(()=>guest.heroes[1].clinic.doses===4&&third.heroes[2].hp>30,"cura sincronizada");
+    assert.equal(ally.hp,guest.heroes[2].hp);
+    Object.assign(captain,{lives:0,downed:true,permDead:true,hp:0});h.rage=100;
+    assert(h.trySuper(host));a.tick(.1);
+    await until(()=>guest.heroes[0].lives===1&&third.heroes[1].clinic.spent,"ressurreição sincronizada");
+    assert.equal(ally.hp,ally.stats.maxHp);assert.equal(captain.hp,captain.stats.maxHp);
+    console.log("OK | P2 vincula P3 por toque, cura pela rede e ressuscita P1 enquanto cura P3");
+  }finally{c.leaveRoom(true,true);b.leaveRoom(true,true);a.leaveRoom(true,true);}
+}
+
+function catSupport(){
+  const {g,w}=boticaria();
+  g.coopEnabled=false;g.soloNoAlly=true;g.aiEnabled=false;g.selectSlot=0;
+  g._selectRosterHero("emilia");assert(g.aiEnabled&&!g.soloNoAlly);
+  g.startNewRun();assert.equal(g.heroes.length,2);assert(g.heroes[1].isAI);
+  g.selectedHeroId="kirk";g.selectedPartnerId="emilia";g.startNewRun();
+  const [p,a]=g.heroes;assert(a.isAI);p.hp=23;
+  for(let frame=0;frame<29;frame++){g.update(.035);g.input.endFrame();}
+  assert(p.hp>23);assert.equal(a.clinic.doses,4);
+  const {g:t}=boticaria();t.loadFloor(5);t._setState("TAVERN");t.gold=900;
+  t.tavern._refreshStock(1);assert(t.tavern.morganaStock.some(i=>i.templateId==="emilia_1"));
+  assert.match(t.applyTrade(1,"buy",{id:"emilia_1"}),/exclusivo/);
+  assert.match(t.applyTrade(0,"buy",{id:"emilia_1"}),/Sino/);
+  assert(!t.shopStock(1).some(it=>it.templateId==="emilia_1"));assert.equal(t.gold,765);
+  assert(t.heroes[0].equip.accessories.some(i=>i?.templateId==="emilia_1"));
+  const {g:o}=boticaria("Hooster323");assert.equal(o.heroes[0].id,"emilia");
+  o.loadFloor(2);assert(o.heroes[0].bag.every(it=>w.ItemSystem.canHeroEquipItem("emilia",it)));
+  console.log("OK | solo com IA, parceira que usa a mala, compra de Morgana, itens e inventário da conta padrão");
+}
+function sharedHealing(){
+  const {g,w}=boticaria();
+  g.startOnlineHostRun(["emilia","emilia","kirk"].map((heroId,slotIdx)=>({heroId,slotIdx})));
+  const [h,b,a]=g.heroes;
+  for(const p of [h,b]){w.Emilia.bind(g,p,2);p.hp=p.stats.maxHp;p.energy=p.stats.maxMana;}
+  a.hp=32;
+  assert(h.tryAttack(g));assert(b.tryAttack(g));
+  for(const p of [h,b])w.Emilia.tick(g,p,.5);
+  assert.equal(a.hp,32+Math.round(.06*a.stats.maxHp));assert.equal(h.clinic.doses+b.clinic.doses,9);
+  for(const p of [h,b]){p.rage=100;p.state="idle";}
+  assert(b.trySuper(g));a.hp=30;assert(!h.trySuper(g));assert.equal(a.hp,30);
+  console.log("OK | duas Emílias não acumulam a mesma dose nem repetem a suprema no mesmo setor");
+}
+
 async function run(){
+  catRoster();catBond();catHealing();nineLives();catGear();catSupport();sharedHealing();await onlineCat();
   collapse490();
   cadence460();
   combos460();input460();contact460();

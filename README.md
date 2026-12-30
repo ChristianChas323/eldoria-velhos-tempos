@@ -1,13 +1,39 @@
-# Eldoria • Velhos Tempos 4.9.0
+# Eldoria • Velhos Tempos 4.10.0
 
-## [▶ Jogar Eldoria 4.9.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.9.0)
+## [▶ Jogar Eldoria 4.10.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.10.0)
 
-Escolha **Jogar**, selecione o herói e clique em **Entrar na Dungeon**. A campanha disponível tem três setores com dez andares cada. Para abrir seu progresso, use **Conta** antes de iniciar a partida.
+Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem três setores com dez andares cada.
 
-- **Instalar** fica no topo da página. No PC ou Android, use o Chrome ou o Edge. No iPhone ou iPad, abra no Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
-- Para entrar com amigos, todos devem usar a mesma versão. Abra **Online (Salas)** e escolha criar uma sala ou entrar pelo código.
-- Verifique **v4.9.0** no topo e no rodapé do menu. Se ainda aparecer uma versão antiga, abra o link acima no navegador e recarregue com **Ctrl + F5**. Evite apagar os dados do site, que podem incluir seu progresso.
-- Para jogar a partir de um arquivo, [baixe a versão atual da branch principal](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto do arquivo para carregar as ilustrações, animações e sons. Os dados locais de um arquivo e os da página instalada ficam em locais diferentes. Use o backup da conta antes de mudar de endereço.
+- Para instalar, toque em **Instalar** no topo da página. No iPhone ou iPad, abra o Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
+- Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
+- Confira se aparece **v4.10.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## Emília, a boticária de Fauno · 4.10.0
+
+**30 de dezembro de 2026** · A semi-humana gata substitui o ataque básico por curas individuais. Para desbloqueá-la, solte os seis prisioneiros na mesma visita ao Labirinto de Fauno. O resgate vale para todos os jogadores presentes. Entre com a conta **Kim1003** ou **Hooster323** para ter acesso imediato.
+
+Em dupla, o vínculo é automático. Com mais de um aliado, clique ou toque no retrato de quem vai protegê-la durante a partida. No solo, a líder Emília entra com um parceiro controlado pelo jogo.
+
+| Situação | Como Emília reage |
+| --- | --- |
+| Até 76 px do aliado escolhido, sem parede entre os dois | Fica tranquila e invulnerável. Os inimigos deixam de mirá-la. |
+| Apenas outro aliado por perto | Fica brava, arrepia o pelo e recebe metade do dano. |
+| Sem aliado vivo por perto | Fica assustada e recebe o dano normal. |
+
+### Como usar a mala
+
+| Controle | Ação |
+| --- | --- |
+| **J** ou **✚** | Cura um único aliado. De perto, abre a mala e restaura 6% dos PV máximos, até 18 PV. De longe, lança uma ampola que restaura 4%, até 12 PV. O alcance inicial é de 215 px. |
+| **U** | Alterna o aliado prioritário ou volta à triagem automática, que escolhe a menor porcentagem de vida entre os feridos ao alcance. O vínculo continua o mesmo. |
+| **I** | Passos de Veludo aumenta a velocidade em 35% por 2 segundos. |
+| **O** | Faro Clínico acrescenta 110 px ao alcance da próxima dose por até 8 segundos. |
+| **P** | Com a barra cheia, Nove Vidas restaura todos os PV dos aliados. Quem perdeu todas as vidas volta com uma. A equipe pode usar essa suprema uma vez por setor. |
+
+Cada Emília dispõe de **cinco doses por andar**. Cada cura custa **14 MP** e tem **3,5 segundos** de recarga. Uma nova dose no mesmo alvo precisa esperar 3 segundos, inclusive se houver duas curandeiras. A cura não aumenta com ataque ou crítico. Recarregar a partida conserva o gasto das doses.
+
+A **Mala de Fauno** equipa automaticamente as melhores peças de suporte e vende equipamentos inferiores. Consumíveis, cartas, itens amaldiçoados e recompensas únicas ficam protegidos da venda. Procure Morgana nas tavernas dos setores 1, 2 e 3 para encontrar o **Sino de Porcelana**, a **Ampola de Luar** e o **Manto de Nove Caudas**, respectivamente. As trilhas de **Botânica**, **Instinto** e **Enfermaria** ficam na árvore de habilidades **K**.
 
 ## Fuga do Andar 26 balanceada · 4.9.0
 
