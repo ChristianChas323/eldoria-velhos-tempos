@@ -1,13 +1,25 @@
-# Eldoria • Velhos Tempos 4.12.1
+# Eldoria • Velhos Tempos 4.13.0
 
-## [▶ Jogar Eldoria 4.12.1](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.12.1)
+## [▶ Jogar Eldoria 4.13.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.13.0)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem três setores com dez andares cada.
 
 - Para instalar, toque em **Instalar** no topo da página. No iPhone ou iPad, abra o Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v4.12.1** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v4.13.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## Saída no canto oposto, pista mais rápida e evolução do Minotauro · 4.13.0
+
+**30 de dezembro de 2026** · Revisão do **Labirinto de Fauno** preservando integralmente **Emília** e os **12 heróis** (`4.12.1`):
+
+- **Saída no canto mais distante e reféns opcionais:** o portal verde fica sempre no extremo oposto à entrada (`END = (H-2)·W+(W-2)`). Não é mais obrigatório resgatar os seis reféns para fugir — basta alcançar o portal e pressionar `[E]`. Resgatar os seis prisioneiros segue opcional e continua desbloqueando **Emília**.
+- **Pista `[F]` mais rápida e clara:** dura **6 s** (recarga de **7 s**), desenha uma trilha luminosa de até **6 trechos** no corredor com seta direcional e ilumina **todo o menor caminho (BFS)** até a saída no minimapa, exibindo a distância restante (`SAÍDA • N trechos`).
+- **Minotauro evolui a cada minuto e acumula velocidade fora de vista:**
+  - **1 min:** mais velocidade base e **Investida Brutal** em linha reta (`330 px/s`).
+  - **2 min:** **Onda Sísmica** expansiva (saltável, aplica lentidão por `2 s`).
+  - **3 min+:** **espinhos de pedra em cruz** (até 5 ladrilhos) e recarga menor do machado.
+  - **Ciclo de visão:** acumula velocidade fora da linha de visão; ao entrar no alcance, **insiste** com a velocidade acumulada por uma janela temporária e depois cai para a **velocidade padrão** até perder o herói de vista novamente, quando volta a acumular.
 
 ## Emília, a boticária de Fauno · 4.12.1
 
@@ -205,15 +217,16 @@ Use **Espaço** ao ver **PULE AGORA**. Após cada técnica nova, o chefe recebe 
 - **Andar 26.** Sobreviva por três minutos, pule os buracos e passe por cima e por baixo dos muros seguindo as setas. Os triângulos no cronômetro mostram os dois caminhos já percorridos pelo grupo. Um jogador pode completar ambos.
 - **Codex → Atributos.** A armadura reduz até 55% do dano normal. Cada ponto percentual acima do teto concede 3 PV máximos. Com 65% de armadura bruta, você fica com 55% de redução e mais 30 PV de capacidade. Trocar armaduras não recupera a vida atual.
 
-## Labirinto de Fauno · 4.8.0
+## Labirinto de Fauno · 4.13.0
 
-Na primeira passagem pelo setor 1 após a taverna, uma escada entre os andares **6 e 9** leva ao labirinto. O jogo sorteia o andar e os corredores no início da campanha. Os jogadores compartilham o mapa, o **minimapa** no canto superior direito e ouvem a trilha de terror durante a fuga.
+Na primeira passagem pelo setor 1 após a taverna, uma escada entre os andares **6 e 9** leva ao labirinto. O portal verde fica sempre no **canto mais distante** (`(53, 41)`), e resgatar os **6 prisioneiros é opcional** para fugir (mas resgatar todos continua desbloqueando **Emília**). Os jogadores compartilham o mapa, o **minimapa** no canto superior direito e a trilha de terror durante a fuga.
 
-- **O Minotauro branco** segue a rota mais curta pelos corredores e acelera se ficar para trás. O machado **abre uma passagem e fecha outra**, ou faz surgir **espinhos de pedra**. Saia da área marcada ou pule antes do impacto.
-- **As mãos** saem das paredes. Desvie da faixa vermelha antes que os dedos se fechem (**2,2 s** preso).
-- **O Retorcido** ataca à frente e drena mana. **O Esmagador** golpeia a área ao redor. **O Vigia** para quando você mira nele de longe.
-- **Após 3 minutos**, uma cabeça persegue cada jogador humano vulnerável e o transforma em **rato de 12 PV** sem ataques até sair do labirinto. Como rato, use **`[U]`** para cavar uma toca (5 trechos rumo à saída, recarga de **120 s**) e **`[I]`** para farejar outros jogadores transformados (**7 s** no minimapa/FARO).
-- Use **WASD** ou o direcional para caminhar. **F** indica a próxima curva por 3,5 s (recarga de 12 s).
+- **Pista `[F]` até a saída:** dura **6 s** (recarga de **7 s**), traça até **6 trechos** no corredor com seta direcional e ilumina **todo o menor caminho (BFS)** até a saída no minimapa, atualizando automaticamente quando o machado move paredes.
+- **O Minotauro branco evolui a cada minuto:**
+  - **Velocidade acumulada:** acumula velocidade enquanto está fora de vista (`>= 285 px` ou atrás de parede), **insiste em alta velocidade** ao entrar no alcance do protagonista e depois **volta à velocidade padrão**; se perder você de vista novamente, volta a acumular.
+  - **1 min:** **Investida Brutal** em linha reta telegrafada (`330 px/s`). **2 min:** **Onda Sísmica** (`145 px`, pulável, causa dano e lentidão). **3 min+:** **espinhos em cruz** (até 5 blocos) e machado mais frequente.
+- **As mãos** saem das paredes (**2,2 s** preso). **O Retorcido** drena mana, **O Esmagador** ataca em área e **O Vigia** para quando você mira nele de longe.
+- **Após 3 minutos**, uma cabeça persegue cada jogador humano vulnerável e o transforma em **rato de 12 PV** sem ataques até sair (`[U]` Toca, recarga **120 s**; `[I]` Faro, **7 s**).
 - Use **E** junto às gaiolas para resgates opcionais (peças de Fauno) e no portal verde para avançar e recuperar a forma original. No mesmo teclado, o P2 interage com **8 do teclado numérico**.
 
 ## Combate e exploração

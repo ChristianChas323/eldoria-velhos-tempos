@@ -860,8 +860,9 @@ function route410(){
   const m=F.enter(g);m.intro=0;h.invuln=99999;
   let index=F.cell(h.x,h.y),close=0;
   for(let i=0;i<30000&&index!==m.end;i++){
-    const q=F.center(m.toExit.prev[index]),dx=q.x-h.x,dy=q.y-h.y;
-    if(Math.abs(dx)<4&&Math.abs(dy)<4){index=F.cell(h.x,h.y);continue;}
+    const cur=F.cell(h.x,h.y);
+    const q=F.center(cur===index?m.toExit.prev[index]:cur),dx=q.x-h.x,dy=q.y-h.y;
+    if(Math.abs(dx)<4&&Math.abs(dy)<4){index=cur;continue;}
     const k=Math.abs(dx)>=Math.abs(dy)?dx>0?"KeyD":"KeyA":dy>0?"KeyS":"KeyW";
     key(k);g.update(.04);g.input.endFrame();key(k,false);
     const p=m.hunter;
@@ -2405,7 +2406,132 @@ function previousClinic(){
   console.log("OK | ajuste opcional do conjunto antigo mantém 149 PV, mana, ouro e todas as peças, sem repetição ao salvar e voltar");
 }
 
+
+function faunoEscalation4100(){
+  const F=start(6).w.Fauno,END=(43-2)*55+(55-2);
+  // 1. Farthest-corner exit across 30 seeds + BFS exact shortest path (even after wall shift)
+  for(let n=1;n<=30;n++){
+    const m=new F.Maze(n*7919);
+    assert.equal(m.end,END,`seed ${n} exit must be farthest corner ${END}`);
+    assert.equal(m.grid[m.end],1);
+    assert(m.length>=92,`seed ${n} shortest path too short: ${m.length}`);
+    let cur=56,steps=0;
+    while(cur!==m.end&&steps<2500){cur=m.toExit.prev[cur];steps++;}
+    assert.equal(cur,m.end);
+    assert.equal(steps,m.toExit.steps[56]);
+  }
+
+  // 2. Hostages optional + [F] clue duration/cooldown + render clue ribbon & minimap balanced save/restore
+  {
+    const {g,w,key}=start(6),h=g.heroes[0];g.heroes[1].hidden=true;
+    g.faunFloor=6;g.faunSeed=4242;
+    const m=w.Fauno.enter(g);m.intro=0;m.open=0;
+    key("KeyF");g.update(.02);g.input.endFrame();key("KeyF",false);
+    assert(m.hint>5.9&&m.hint<=6&&m.cooldown>6.9&&m.cooldown<=7,"hint must be 6s/7s cd");
+    let depth=0,seenDist=false;const noop=()=>{},grad=()=>({addColorStop:noop});
+    const ctx=new Proxy({
+      save(){depth++},restore(){depth--},createRadialGradient:grad,createLinearGradient:grad,
+      fillText(s){if(String(s).includes("SAÍDA"))seenDist=true;}
+    },{get:(o,k)=>o[k]??noop});
+    w.Fauno.render(g,ctx);
+    assert.equal(depth,0,"unbalanced save/restore with clue ribbon");
+    assert(seenDist,"HUD must display distance to exit while clue is active");
+    // Shortest path stays exact after a wall shift
+    const shift=m.planShift(g,h);
+    if(shift&&m.applyShift(g,shift)){
+      let c=w.Fauno.cell(h.x,h.y),cnt=0;
+      while(c!==m.end&&cnt<2500){c=m.toExit.prev[c];cnt++;}
+      assert.equal(c,m.end);
+    }
+    // Exit works with ZERO hostages rescued (open === 0)
+    Object.assign(h,w.Fauno.center(m.end));
+    key("KeyE");g.update(.02);key("KeyE",false);
+    assert(!g.maze&&g.floor===7,"must exit labyrinth without rescuing hostages");
+  }
+
+  // 3. Minotaur sight-based speed stacking -> persistence -> standard speed reset -> restack
+  {
+    const {g,w}=start(6),h=g.heroes[0];g.heroes[1].hidden=true;g.enemies=[];
+    g.faunFloor=6;g.faunSeed=1234;
+    const m=w.Fauno.enter(g);m.intro=0;m.axeCD=999;m.quake=null;
+    const a=m.hunter;a.cool=999;a.chargeCD=999;a.shockCD=999;a.stacks=0;a.persist=0;a.exhausted=0;a.tier=0;
+    // Find a clear straight corridor segment with two walkable cells separated by ~180px
+    let pA=null,pB=null;
+    for(const i of m.toExit.order){
+      if(m.toExit.steps[i]<10)continue;
+      const pa=w.Fauno.center(i),pb={x:pa.x+170,y:pa.y};
+      if(m.isWalkable(pa.x,pa.y,11)&&m.isWalkable(pb.x,pb.y,11)&&m.clearPath(pa.x,pa.y,pb.x,pb.y,11)){
+        pA=pa;pB=pb;break;
+      }
+    }
+    assert(pA&&pB,"expected straight corridor segment");
+    // Out of sight: stacks climb
+    Object.assign(h,w.Fauno.center(m.end));Object.assign(a,pA);
+    for(let i=0;i<20;i++)m.chase(g,.2,[h]);
+    assert(a.stacks>0.3,"expected stacks to build out of sight, got "+a.stacks);
+    assert.equal(a.exhausted,0);assert.equal(a.persist,0);
+    // Enter sight: persist starts, elevated speed while persisting
+    Object.assign(a,pA);Object.assign(h,pB);
+    m.chase(g,.05,[h]);
+    assert(a.persist>5.0,"expected persist timer >=5s on entering sight");
+    const stackedMoved=Math.hypot(a.x-pA.x,a.y-pA.y);
+    // Exhaust persistence window in sight -> resets to standard speed
+    for(let i=0;i<60&&!a.exhausted;i++){Object.assign(a,pA);m.chase(g,.12,[h]);}
+    assert.equal(a.exhausted,1,"expected Minotaur to exhaust persistence");
+    assert.equal(a.stacks,0,"expected stacks to reset when exhausted");
+    Object.assign(a,pA);m.chase(g,.05,[h]);
+    const stdMoved=Math.hypot(a.x-pA.x,a.y-pA.y);
+    assert(stackedMoved>stdMoved,"stacked speed ("+stackedMoved+") must exceed standard speed ("+stdMoved+")");
+    // Lose sight again -> exhausted clears and stacks accumulate again
+    Object.assign(h,w.Fauno.center(m.end));
+    m.chase(g,.5,[h]);
+    assert.equal(a.exhausted,0,"expected exhausted reset on losing sight");
+    assert(a.stacks>0,"expected restacking after losing sight");
+  }
+
+  // 4. Minute-by-minute abilities: Tier 1 Charge, Tier 2 Seismic Wave, Tier 3 Cross Spikes + pack/read round-trip
+  {
+    const {g,w}=start(6),h=g.heroes[0];g.heroes[1].hidden=true;g.enemies=[];
+    g.faunFloor=6;g.faunSeed=1234;
+    const m=w.Fauno.enter(g);m.intro=0;m.axeCD=999;m.quake=null;
+    const a=m.hunter;a.cool=999;a.tier=0;
+    let pA=null,pB=null;
+    for(const i of m.toExit.order){
+      const pa=w.Fauno.center(i),pb={x:pa.x+120,y:pa.y};
+      if(m.isWalkable(pa.x,pa.y,11)&&m.isWalkable(pb.x,pb.y,11)&&m.clearPath(pa.x,pa.y,pb.x,pb.y,11)){
+        pA=pa;pB=pb;break;
+      }
+    }
+    assert(pA&&pB,"expected 120px straight corridor");
+    // Tier 1 (60s): Charge triggers, winds up, dashes, damages grounded hero
+    m.age=61;a.chargeCD=0;a.shockCD=999;Object.assign(a,pA);Object.assign(h,pB);h.z=0;h.invuln=0;h.hp=h.stats.maxHp;
+    m.chase(g,.05,[h]);assert.equal(a.tier,1);assert(m.charge&&m.charge.wind>0,"tier 1 must trigger charge");
+    for(let i=0;i<25&&m.charge;i++)m.chase(g,.05,[h]);
+    assert(h.hp<h.stats.maxHp,"charge must damage grounded hero");
+    // Tier 2 (120s): Seismic Wave triggers, hurts & slows grounded hero, dodged by jumping
+    m.charge=null;m.age=121;a.chargeCD=999;a.shockCD=0;a.cool=999;
+    Object.assign(a,pA);Object.assign(h,pB);h.z=0;h.invuln=0;h.slowTimer=0;h.hp=h.stats.maxHp;
+    m.chase(g,.05,[h]);assert.equal(a.tier,2);assert(m.shock&&m.shock.left>0,"tier 2 must trigger shockwave");
+    const packed=JSON.parse(JSON.stringify(m.pack()));
+    const copy=new w.Fauno.Maze(m.seed).read(packed);
+    assert.equal(copy.hunter.tier,2);assert(copy.shock&&copy.shock.r===145);
+    for(let i=0;i<30&&m.shock;i++)m.chase(g,.05,[h]);
+    assert(h.hp<h.stats.maxHp&&h.slowTimer>0,"shockwave must damage and slow grounded hero");
+    // Jump dodges shockwave
+    m.shock={left:.02,r:145,struck:0};h.z=24;h.invuln=0;h.hp=h.stats.maxHp;
+    m.chase(g,.05,[h]);assert.equal(h.hp,h.stats.maxHp,"jumping must dodge shockwave");
+    // Tier 3 (180s): Cross Spikes at a 4-way or 3-way intersection
+    m.shock=null;m.age=185;m.shiftNext=false;m.axeCD=0;a.wind=0;a.hit=0;
+    const hub=m.toExit.order.find(i=>m.neighbors(i).length>=3);
+    Object.assign(h,w.Fauno.center(hub));
+    m.structures(g,.05,[h]);
+    assert(m.quake&&m.quake.tiles.length>=4,"tier 3 cross spikes must cover >=4 tiles at intersection");
+  }
+  console.log("OK | 4.13.0: saída no canto oposto, reféns opcionais, pista [F] mais rápida, stacking/persistência/reset e evolução do Minotauro");
+}
+
 async function run(){
+  faunoEscalation4100();
   initialClinic();reserveClinic();onlineClinic();previousClinic();
   bottleTests();bottlePlaces();favoriteCredit();tremble();academy();separateVials();companionDose();
   healingTempo();supportLimits();allySupport();focusAndStock();catRoster();catBond();catHealing();nineLives();catGear();catSupport();sharedHealing();await onlineCat();
