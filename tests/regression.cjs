@@ -1232,7 +1232,193 @@ function sprites451(){
   console.log("OK | 11 sprites originais em 198 quadros, nos dois sentidos, cópia, máscara X e garras");
 }
 
+function arena460(id){
+  const ctx=gameContext(),{g}=ctx;
+  g.selectedHeroId=id;g.soloNoAlly=true;g.startNewRun();
+  const h=g.heroes[0];assert.equal(h.id,id);
+  Object.assign(h,{x:155,y:207,facing:1,invuln:0});
+  h.stats.critChance=0;h.stats.dodgePct=0;h.stats.armorPct=0;h.stats.orbPower=0;h.stats.comboDmgPct=0;
+  g.enemies=[];g.props=[];
+  const spawn=dx=>{
+    const e=g.spawnEnemy("skeleton",h.x+dx,h.y);
+    e.hp=e.maxHp=50000;
+    e.update=()=>{};
+    return e;
+  };
+  const step=(n=1,dt=.016)=>{
+    while(n--){g.time+=dt;g.update(dt);g.input.endFrame();g.input2.endFrame();}
+  };
+  return {...ctx,h,spawn,step};
+}
+
+function combos460(){
+  const ids=gameContext().w.SoulArts.heroes;
+  const expected=[3,5,3,6,5,4,3,3,3,3,3];
+  for(const [row,id] of ids.entries()){
+    const {w,g,h,spawn,step}=arena460(id),C=w.BaseCombat;
+    const e=spawn(40),second=spawn(112);
+    const impacts=()=>g.vfx.spriteAnims.filter(a=>a.sheetKey==="impact");
+    const n=expected[row];
+    assert.equal(C.kits[id].n,n);
+    for(let i=1;i<=n;i++){
+      assert.equal(C.info(h).next,i,id+" próximo ataque");
+      h.x=155;h.state="idle";h.attackCooldown=0;h.energy=0;h.facing=1;
+      g.vfx.spriteAnims=[];g.heroProjectiles=[];
+      e.z=0;e.vz=0;e.hurtStreak=0;e.poiseTimer=0;
+      const hp=e.hp;
+      assert(h.tryAttack(g),id+" ataque "+i);
+      const b=h.basicStrike;
+      assert.equal(b.step,i,id+" contador");
+      assert.equal(b.last,i===n);
+      if(i===1){
+        assert(h.lightSwing,id);
+        for(let f=0;f<6;f++){
+          h.lightSwing=1-(f+.5)/6;
+          const p=w.SoulArts.pose(h);
+          assert.equal(p.kind,"light");assert.equal(p.phase,f);
+          assert(p.frame>=0&&p.frame<(id==="rendall"?9:12));
+        }
+        h.lightSwing=1;
+      }
+      if(id==="nayel")assert(g.heroProjectiles.every(p=>p.basic===b));
+      for(let ticks=0;!b.hit&&ticks<36;ticks++)step();
+      assert(b.hit&&hp>e.hp,id+" acerto "+i);
+      const fx=impacts();
+      assert.equal(fx.length,1,id+" um impacto por golpe");
+      assert.equal(fx[0].row,row);assert.equal(fx[0].frameCount,6);assert.equal(fx[0].fps,20);
+      assert.equal(h.basicFlash>0,i===n);
+      if(i===n)assert.equal(C.info(h).next,1);
+    }
+    if(id==="dravok"){
+      assert(h.brace>0);const hp=h.hp;h.takeDamage(20,h.x+5,g,false);
+      assert.equal(hp-h.hp,14);assert(!h.brace);assert.equal(impacts().at(-1).row,11);
+    }
+    if(id==="kirk")assert(h.attackCooldown<=.45&&h.attackCooldown>.35);
+    if(id==="nayel")assert(e.slowTimer>1.9);
+    if(id==="dravok2")assert(second.hp<second.maxHp);
+    if(id==="irk")assert(e.weakenTimer>1.5);
+    if(id==="kingdra")assert(second.slowTimer>1.9);
+    if(id==="thalion")assert(e.burnTimer>2.5);
+    if(id==="tyler"){
+      assert(h.gust>1);assert.equal(second.hp,second.maxHp);
+      h.attackCooldown=0;assert(h.tryAttack(g));assert(!h.gust);assert(second.hp<second.maxHp);
+    }
+    if(id==="noctoris"){
+      assert.equal(h.energy,12);
+      g.damageEnemy(second,1,h,{basic:h.basicStrike});assert.equal(h.energy,12);
+    }
+    if(id==="alien"){
+      assert.equal(h.markUid,e.uid);assert(h.markTime>2.9);const hp=e.hp;
+      h.attackCooldown=0;assert(h.trySpecial2(g)&&h.melee);assert(h.tryAttack(g));assert(!h.markTime);
+      assert.equal(hp-e.hp,Math.round(h.stats.atk*1.5*1.35));
+    }
+    if(id==="rendall"){assert.equal(e.state,"stun");assert.equal(e.stateTimer,.45);assert(e.vz>0);}
+    g.loadFloor(2);assert(!h.basicStrike&&!h.markTime&&!h.gust&&!h.brace);
+  }
+  console.log("OK | acertos reais dos 11 combos, 66 fases de ataque, 12 animações e bônus individuais");
+}
+
+function input460(){
+  const {g,w,h,key,step,spawn}=arena460("kingdra");
+  const foe=spawn(-41);
+  key("KeyA");key("KeyJ");step();key("KeyA",false);
+  assert.equal(h.facing,-1);assert(foe.hp<foe.maxHp);
+  step(64);assert.equal(h.basicStrike.step,2,"J mantido");
+  key("KeyJ",false);step(68);assert.equal(h.basicStrike.step,2,"soltou");
+  h.attackCooldown=.12;g.input.pressVirtual("atk");g.input.releaseVirtual("atk");step(9);
+  assert.equal(h.basicStrike.step,3,"toque antes da recarga");
+  h.attackCooldown=.3;key("KeyJ");key("KeyJ",false);step(23);assert.equal(h.basicStrike.step,3,"toque expirou");
+  step(125);assert.equal(w.BaseCombat.info(h).next,1);
+  Object.assign(h,{state:"jump",z:3,vz:-90,jumpsLeft:0});
+  key("Space");key("Space",false);step(5);assert(h.z>0&&h.vz>0,"pulo ao tocar o solo");
+  Object.assign(h,{z:0,vz:0,state:"idle",attackCooldown:.1});
+  key("KeyJ");step();g.modals.open("skills");g.modals.close();step(14);
+  assert(!h.repeatBasic&&!h.atkBuffer&&!h.attackCooldown);
+  key("KeyJ",false);key("KeyJ");key("KeyJ",false);
+  w.requestAnimationFrame=()=>{};g.render=()=>{};g.hitstop=.03;
+  const time=g._lastTs;g.loop(time+35);assert(g.input.justPressed("atk"));
+  g.loop(time+51);assert(!g.input.justPressed("atk"));assert(h.attackCooldown>0);
+  const b=arena460("dravok");
+  b.key("KeyJ");b.step(28);b.key("KeyU");b.step(50);
+  assert(b.h.guarding&&b.h.state==="guard","segurar ATQ não cancela a guarda");
+  b.key("KeyJ",false);b.key("KeyJ");b.step();assert.equal(b.h.state,"shieldBash");
+  console.log("OK | direção, J mantido e solto, ATQ por toque, expiração, pulo, menu, pausa de impacto e guarda");
+}
+
+function contact460(){
+  const {w,g,h,spawn}=arena460("kingdra"), C=w.BaseCombat;
+  const e=spawn(44),other=spawn(94);
+  g.state="ROOM";g.roomScene.clearPath=(x,y,tx)=>tx!==other.x;
+  h.comboStep=3;h.comboReset=1;assert(h.tryAttack(g));
+  const b=h.basicStrike;
+  assert(!b.hit&&!h.basicFlash);
+  e.duel={change:1};g.damageEnemy(e,10,h,{basic:b});assert(!b.hit);
+  e.duel=null;e.rebirth=.2;g.damageEnemy(e,10,h,{basic:b});assert(!b.hit);
+  e.rebirth=0;g.damageEnemy(e,10,h,{});assert(!b.hit);
+  g.damageEnemy(e,10,h,{basic:b});assert(b.hit&&h.basicFlash>0);
+  assert(!other.slowTimer,"a maré não atravessa a parede");
+  const a=arena460("tyler");a.h.parry=1;a.h.takeDamage(12,0,a.g,false);
+  assert(a.g.vfx.spriteAnims.some(f=>f.sheetKey==="impact"&&f.row===11));
+  const actual=[],atlas={};g.vfx.sheets.impact=atlas;
+  g.ctx.drawImage=(s,x,y)=>{if(s===atlas)actual.push([x,y]);};
+  for(let i=0;i<6;i++){g.vfx.spriteAnims.find(a=>a.sheetKey==="impact").elapsed=(i+.25)/20;g.vfx.drawSpriteAnims(g.ctx,0);}
+  assert.deepEqual(actual,Array.from({length:6},(_,i)=>[i*96,5*96]));
+  const host=arena460("alien"),guest=gameContext().g;
+  guest.onlineRole="guest";guest.netCoop.mySlotIdx=0;
+  host.g.onlineRole=host.g.netCoop.role="host";host.g.netCoop.status="playing";host.h.onlineSlotIdx=0;
+  const target=host.spawn(39);
+  for(let i=0;i<3;i++){host.h.attackCooldown=0;assert(host.h.tryAttack(host.g));}
+  const ev=host.g.netCoop.pendingEvents.filter(a=>a[0]==="spr"&&a[1]==="impact");
+  assert.equal(ev.length,3);
+  guest.applyOnlineSnapshot(JSON.parse(JSON.stringify(host.g.buildOnlineSnapshot(ev))));
+  const copy=guest.heroes[0];
+  assert.equal(copy.markUid,target.uid);assert.equal(copy.basicStrike.step,3);
+  assert.equal(C.info(copy).name,C.info(host.h).name);
+  assert(guest.vfx.spriteAnims.some(a=>a.sheetKey==="impact"&&a.row===9));
+  console.log("OK | paredes, escudos, renascimento, seis recortes de Kingdra e sincronização de mira e impactos");
+}
+
+function cadence460(){
+  for(const id of gameContext().w.SoulArts.heroes){
+    const {w,g,h,spawn,step}=arena460(id);
+    spawn(53);
+    const observed=[];
+    const attack=h.tryAttack.bind(h);
+    h.tryAttack=game=>{
+      const fired=attack(game);
+      if(fired)observed.push(h.basicStrike);
+      return fired;
+    };
+    g.input.pressVirtual("atk");
+    for(let t=0;t<420&&!h.basicFlash;t++)step();
+    g.input.releaseVirtual("atk");
+    step(90);
+    const n=w.BaseCombat.kits[id].n;
+    assert.deepEqual(observed.map(b=>b.step),Array.from({length:n},(_,i)=>i+1),id+" segurando ATQ");
+    assert(observed.at(-1).hit,id+" finalizou");
+  }
+  const b=arena460("noctoris");
+  b.h.energy=0;b.h.comboReset=1;b.w.BaseCombat.begin(b.h,2);
+  assert(b.h.tryAttack(b.g));assert(!b.h.basicStrike.hit&&!b.h.basicFlash&&!b.h.energy,"errar não recupera MP");
+  const p=arena460("kingdra");
+  p.g.coopEnabled=true;
+  const h2=new p.w.Hero("tyler",178,206,false);p.g.heroes.push(h2);
+  p.g.input2.pressVirtual("atk");p.step(32);p.g.input2.releaseVirtual("atk");
+  assert.equal(h2.basicStrike.step,2);assert(!p.h.basicStrike);
+  const a=arena460("thalion");
+  const wall=a.spawn(77);a.g.state="ROOM";a.g.roomScene.clearPath=(x,y,tx)=>tx<200;
+  a.h.roomAim=[1,0];a.h.comboStep=2;a.h.comboReset=1;
+  assert(a.h.tryAttack(a.g));a.w.HeroKits.thalion.update(a.h,.46,a.g);
+  assert.equal(wall.hp,wall.maxHp);assert(!a.h.basicFlash);
+  const m=arena460("kingdra");
+  m.h.mimicTimer=5;m.h.mimicId="kirk";m.h.tryAttack(m.g);
+  assert(!m.h.basicStrike&&!m.w.BaseCombat.info(m.h));
+  console.log("OK | sequências completas com ATQ mantido, erro sem mana, P2, portal bloqueado e cópia");
+}
+
 async function run(){
+  cadence460();
+  combos460();input460();contact460();
   sprites451();
   soul450();
   mimic430();pack430();duels430();fissures430();

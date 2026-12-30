@@ -1,13 +1,42 @@
-# Eldoria • Velhos Tempos 4.5.1
+# Eldoria • Velhos Tempos 4.6.0
 
-## [▶ Jogar Eldoria 4.5.1](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.5.1)
+## [▶ Jogar Eldoria 4.6.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.6.0)
 
 Escolha **Jogar**, selecione o herói e clique em **Entrar na Dungeon**. A campanha disponível tem três setores com dez andares cada. Para abrir seu progresso, use **Conta** antes de iniciar a partida.
 
 - **Instalar** fica no topo da página. No PC ou Android, use o Chrome ou o Edge. No iPhone ou iPad, abra no Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para entrar com amigos, todos devem usar a mesma versão. Abra **Online (Salas)** e escolha criar uma sala ou entrar pelo código.
-- Verifique **v4.5.1** no topo e no rodapé do menu. Se ainda aparecer uma versão antiga, abra o link acima no navegador e recarregue com **Ctrl + F5**. Evite apagar os dados do site, que podem incluir seu progresso.
+- Verifique **v4.6.0** no topo e no rodapé do menu. Se ainda aparecer uma versão antiga, abra o link acima no navegador e recarregue com **Ctrl + F5**. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe a versão atual da branch principal](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha a pasta **assets** junto do arquivo para carregar as ilustrações e animações. Os dados locais de um arquivo e os da página instalada ficam em locais diferentes. Use o backup da conta antes de mudar de endereço.
+
+## Combos dos heróis · 4.6.0
+
+**29 de dezembro de 2026** · Cada herói ganhou um efeito próprio no ataque básico. Eles estão disponíveis desde o primeiro andar e não consomem mana nem Fragmentos de Alma. Os sprites e retratos continuam os mesmos. A nova animação combina seis poses de ataque com uma camada independente de efeitos. São **72 novos quadros de impacto**, seis por herói e seis para defesas.
+
+[Ver os 11 combos e a defesa em câmera lenta](https://christianchas323.github.io/eldoria-velhos-tempos/docs/combate-4.6.0.webp)
+
+### Como jogar
+
+- **Segure J ou ATQ** para repetir o ataque básico no ritmo da arma. Solte para parar. O segundo jogador local pode segurar **/** ou **1 do teclado numérico**.
+- **Leia a faixa abaixo da vida** para saber qual será o próximo ataque. Quando ficar dourada, o próximo golpe fecha a sequência. Só o acerto em um inimigo ativa o efeito. Você pode conferir a descrição na aba do herói em **K**.
+- **Vire e ataque ao mesmo tempo** para acertar o novo lado. O jogo guarda um toque no ataque por até 160 ms e um pulo por até 130 ms. A breve pausa de impacto também preserva esses comandos.
+- **Defenda com Baltazar** enquanto segura o ataque para manter a guarda. Para usar a pancada de escudo, aperte o ataque de novo durante a defesa.
+
+| Herói | Golpe | Efeito do ataque básico |
+| --- | --- | --- |
+| Baltazar | 3º | **Basalto** reduz em 30% o próximo golpe comum recebido em até 2,5 s. |
+| Kirk | 5º | **Revoada** reduz a recarga do próximo ataque em 0,25 s. |
+| Nayel | 3º | **Hera** aplica 2 s de lentidão com as flechas da salva tripla. |
+| Dravok | 6º | **Arco elétrico** salta para outro inimigo próximo e causa 65% do ataque. |
+| Irk | 5º | **Sangria** enfraquece o primeiro alvo por 1,6 s. Ele recebe 20% a mais de dano. |
+| Kingdra | 4º | **Maré de slime** espalha lentidão por 2 s ao redor do alvo. |
+| Thalion | 3º | **Portal ígneo** incendeia os alvos atingidos por 2,6 s. |
+| Tyler | 3º | **Contravento** prepara uma rajada. Acerte outro soco em até 1,2 s para atingir os inimigos atrás da presa. |
+| Noctoris | 3º | **Lua nova** recupera 12 MP uma vez por sequência. |
+| Von Tek | 3º | **Mira dupla** marca o alvo por 3 s. Alterne canhão e garras com **O** e acerte a marca com a outra arma para causar 35% a mais de dano uma vez. |
+| Rendall | 3º | **Abalo** atordoa por 0,45 s os inimigos que podem ser interrompidos. |
+
+O brilho dourado confirma o bloqueio perfeito de Baltazar, a proteção de Basalto, o aparo de Tyler e o reflexo de dano. No cooperativo online, o anfitrião calcula os acertos e envia os efeitos e o progresso da sequência aos demais jogadores. Os bônus temporários terminam na mudança de andar.
 
 ## A aparência original dos 11 heróis · 4.5.1
 
