@@ -1853,7 +1853,7 @@ function catBond(){
   a.x=114;g.maze={clearPath:()=>false};assert.equal(E.protection(h),0);g.maze=null;
   a.downed=true;assert(!E.safe(h));a.downed=false;
   a.hp=20;b.hp=11;c.hp=13;assert.equal(E.triage(g,h),b);
-  h.state="idle";E.cast(h,g,"sec");assert.equal(E.triage(g,h),a);
+  h.state="idle";h.tryElementalSpell(g);assert.equal(E.triage(g,h),a);
   assert.equal(h.clinic.bond,1);
   console.log("OK | vínculo por retrato, triagem, obstáculos, aliado caído, proteção, foco inimigo e dano 0/50/100%");
 }
@@ -1879,14 +1879,14 @@ function catHealing(){
   const other=boticaria().g;assert(other.loadSavedRun(data));assert.equal(other.heroes[0].clinic.doses,3);
   other.loadFloor(1);assert.equal(other.heroes[0].clinic.doses,3);
   other.loadFloor(2);assert.equal(other.heroes[0].clinic.doses,5);
-  advance(85);a.x=h.x+260;assert(!h.tryAttack(g));assert(w.Emilia.cast(h,g,"sp2"));
+  advance(85);a.x=h.x+260;assert(!h.tryAttack(g));assert(!h.trySpecial2(g));a.x=h.x+190;
   assert(h.tryAttack(g));a.hp=a.stats.maxHp;advance(22);assert.equal(h.clinic.doses,3);
   a.x=h.x+24;a.hp=20;a.stats.maxHp=2400;
   for(let n=0;n<3;n++){
     h.energy=h.stats.maxMana;assert(h.tryAttack(g));advance(99);
   }
   assert.equal(a.hp,74);assert.equal(h.clinic.doses,0);assert(!h.tryAttack(g));
-  console.log("OK | J cura um aliado, duas animações, limites de PV, recarga, reembolso, Faro e cinco doses sem recarga ao retomar");
+  console.log("OK | J cura um aliado, duas animações, limites de PV, recarga, reembolso e cinco doses sem recarga ao retomar");
 }
 function nineLives(){
   const {g}=boticaria(),[h,a]=g.heroes;
@@ -1894,6 +1894,7 @@ function nineLives(){
   Object.assign(a,{hp:0,lives:0,downed:true,permDead:true});const ownHp=h.hp;
   assert(h.trySuper(g));assert.equal(h.hp,ownHp);assert.equal(h.rage,0);
   assert.equal(a.hp,a.stats.maxHp);assert.equal(a.lives,1);assert(a.isAlive());
+  assert.equal(h.clinic.gesture.kind,"joy");
   const data=JSON.parse(JSON.stringify(g._buildSaveDataObject()));
   const next=boticaria().g;assert(next.loadSavedRun(data));assert(next.heroes[0].clinic.spent);
   g.loadFloor(3);a.hp=1;h.rage=100;assert(!h.trySuper(g));assert.equal(a.hp,1);
@@ -1934,6 +1935,11 @@ async function onlineCat(){
     host.enemies=[];host.heroes.forEach((a,i)=>Object.assign(a,{x:120+35*i,y:204,invuln:0}));
     ally.hp=30;captain.hp=captain.stats.maxHp;
     a.tick(.1);await until(()=>guest.heroes[1].clinic.bond===2,"vínculo sincronizado");
+    guest._handleCanvasClick(40,71);
+    await until(()=>h.clinic.focus===2,"prioridade por toque");
+    a.tick(.1);await until(()=>guest.heroes[1].clinic.focus===2,"prioridade sincronizada");
+    assert.equal(p.w.Emilia.privateHero(guest),guest.heroes[1]);
+    assert(!p.w.Emilia.privateHero(host)&&!p.w.Emilia.privateHero(third));
     key("KeyJ");b.tick(.07);guest.input.endFrame();key("KeyJ",false);
     await until(()=>a.remoteInputs[1].justPressed("atk"),"pedido de cura");
     host.update(.025);a.endHostFrame();a.tick(.1);
@@ -1942,6 +1948,14 @@ async function onlineCat(){
     a.tick(.1);
     await until(()=>guest.heroes[1].clinic.doses===4&&third.heroes[2].hp>30,"cura sincronizada");
     assert.equal(ally.hp,guest.heroes[2].hp);
+    key("KeyI");b.tick(.07);guest.input.endFrame();key("KeyI",false);
+    await until(()=>a.remoteInputs[1].justPressed("sp1"),"pedido de escudo");
+    host.update(.03);a.endHostFrame();a.tick(.1);
+    await until(()=>guest.heroes[2].remedy?.points>0&&third.heroes[2].remedy?.points>0,"escudo sincronizado");
+    assert.equal(ally.remedy.points,third.heroes[2].remedy.points);
+    for(let i=0;i<12;i++){host.update(.035);a.endHostFrame();}
+    assert.equal(h.clinic.focus,2);
+    console.log("OK | prioridade e área privadas de P2, escudo de P3 confirmado nos três clientes");
     Object.assign(captain,{lives:0,downed:true,permDead:true,hp:0});h.rage=100;
     assert(h.trySuper(host));a.tick(.1);
     await until(()=>guest.heroes[0].lives===1&&third.heroes[1].clinic.spent,"ressurreição sincronizada");
@@ -1983,8 +1997,118 @@ function sharedHealing(){
   console.log("OK | duas Emílias não acumulam a mesma dose nem repetem a suprema no mesmo setor");
 }
 
+function allySupport(){
+  const {w,g}=boticaria(),E=w.Emilia,[h,a]=g.heroes;
+  g.enemies=[];h.x=125;a.x=163;h.y=a.y=196;
+  const tick=n=>{for(let i=0;i<n;++i){g.input.endFrame();h.update(.04,g.input,g,h);E.stepBuff(a,.04);}};
+  assert.equal(E.privateHero(g),h);
+  assert(!h.trySecondary(g,true));
+  a.energy=22;a.coldChill=2;
+  const amount=Math.min(Math.ceil(a.stats.maxMana*.16),24);
+  const mp=h.energy;
+  assert(h.trySecondary(g,true));assert.equal(a.energy,22+amount);assert.equal(a.coldChill,0);
+  assert(!h.remedy&&h.energy===mp-24&&h.clinic.cool.mana===12);
+  assert.equal(h.clinic.gesture.kind,"love");
+  tick(19);assert.equal(E.expression(h),4);assert(E.frame(h,1)[0]>=32);
+  assert(!h.trySecondary(g,true));assert(h.trySpecial1(g));
+  const size=Math.min(22,Math.round(a.stats.maxHp*.08));
+  assert.equal(a.remedy.points,size);assert(!h.remedy);assert.equal(a.remedy.ward,4);
+  assert.equal(h.clinic.cool.ward,12);assert(!h.trySpecial1(g));
+  const dmg=n=>a.takeDamage(n,120,g,0,{ignoreArmor:true,ignoreInvuln:true,ignoreHide:true});
+  const hp=a.hp;dmg(3);assert.equal(a.hp,hp);assert.equal(a.remedy.points,size-3);
+  dmg(size);assert.equal(a.hp,hp-3);assert.equal(a.remedy.ward,0);
+  tick(24);assert(h.trySpecial2(g));assert.equal(a.remedy.haste,4);
+  assert.equal(h.clinic.cool.haste,10);assert(!h.remedy);
+  const step=()=>{
+    a.state="idle";a.stateTimer=0;a.invuln=0;a.x=179;
+    const input={held:k=>k==="right",justPressed:()=>false,justReleased:()=>false};
+    a.update(.04,input,g,h);
+    return a.x-179;
+  };
+  const fast=step();tick(104);assert.equal(a.remedy.haste,0);
+  const normal=step();assert(normal>0&&Math.abs(fast/normal-1.25)<.0001);
+  assert.equal(h.clinic.doses,5);
+  tick(220);assert.equal(E.expression(h),7);assert(E.frame(h,4)[0]>=16&&E.frame(h,4)[0]<32);
+  g.input.pressVirtual("right");h.update(.04,g.input,g,h);assert.equal(h.clinic.idle,0);
+  g.input.releaseVirtual("right");tick(2);
+  assert(h.trySpecial1(g));E.stepBuff(a,4.1);
+  assert(!a.remedy.points&&!a.remedy.ward);
+  console.log("OK | Infusão, escudo parcial, quebra e expiração, +25% de deslocamento, carinho, leitura e interrupção");
+}
+function focusAndStock(){
+  const {w,g}=boticaria(),E=w.Emilia;
+  g.startOnlineHostRun(["emilia","dravok","kirk"].map((heroId,slotIdx)=>({heroId,slotIdx})));
+  const [h,a,b]=g.heroes;
+  g.heroes.forEach((p,i)=>Object.assign(p,{x:110+25*i,y:195,hp:40}));
+  E.bind(g,h,1);
+  g._handleCanvasClick(39,70);
+  assert.equal(h.clinic.focus,2);assert.equal(h.clinic.bond,1);
+  assert(h.trySpecial1(g));assert(!a.remedy&&b.remedy.ward);assert.equal(h.clinic.gesture.kind,"ew");
+  E.tick(g,h,.8);assert.equal(E.expression(h),5);
+  h.state="idle";assert(h.tryAttack(g));assert.equal(h.clinic.fx.ix,2);
+  assert.equal(h.attackCooldown,2);
+  E.tick(g,h,.4);assert.equal(h.clinic.gesture.kind,"ew");
+  const bank=()=>{for(let i=0;i<5;++i)E.restock(g,h);};
+  for(let j=0;j<5;j++)g.killEnemy(g.spawnEnemy("skeleton",265,209),a);
+  assert.equal(h.clinic.doses,5);assert.equal(h.clinic.extra,1);
+  bank();assert.equal(h.clinic.extra,1);
+  b.dressing=0;b.hp=25;h.state="idle";h.attackCooldown=0;
+  assert(h.tryAttack(g));E.tick(g,h,.5);E.restock(g,h,true);
+  assert.equal(h.clinic.doses,5);assert.equal(h.clinic.extra,2);
+  b.dressing=0;b.hp=25;h.state="idle";h.attackCooldown=0;
+  assert(h.tryAttack(g));E.tick(g,h,.5);bank();assert.equal(h.clinic.doses,4);
+  g.loadFloor(1);assert.equal(h.clinic.doses,4);
+  assert.equal(h.clinic.focus,2);
+  h.state="idle";b.x=h.x+300;const mp=h.energy;
+  assert(!h.trySpecial2(g));assert.equal(h.energy,mp);
+  a.x=h.x+30;a.hp=10;assert.equal(E.triage(g,h),a);
+  assert.equal(h.clinic.focus,2);
+  g._handleCanvasClick(39,70);assert.equal(h.clinic.focus,-1);
+  assert(h.tryElementalSpell(g));assert.equal(h.clinic.focus,1);
+  assert(!E.setFocus(g,h,0));assert(!E.setFocus(g,h,20));
+  assert.equal(h.clinic.bond,1);
+  console.log("OK | toque e R preservam vínculo, nojinho, triagem reserva e teto de duas doses extras por andar");
+}
+function healingTempo(){
+  for(const dx of [52,173]){
+    const {g,key}=boticaria(),[h,a]=g.heroes;
+    g.enemies=[];h.x=110;a.x=h.x+dx;h.y=a.y=209;
+    a.hp=11;h.energy=h.stats.maxMana;
+    const casts=[];
+    key("KeyJ");
+    for(let i=0;i<255;i++){
+      h.update(1/60,g.input,g,h);
+      if(h.clinic.fx?.age===0)casts.push(i);
+      g.input.endFrame();
+      a.update(1/60,g.input2,g,h);
+    }
+    key("KeyJ",false);
+    assert.equal(casts.length,3);
+    for(let i=1;i<casts.length;i++)assert(casts[i]-casts[i-1]>=120&&casts[i]-casts[i-1]<=121);
+  }
+  console.log("OK | segurar J mantém a cadência de 2 s de perto e de longe a 60 quadros por segundo");
+}
+function supportLimits(){
+  const {g,w}=boticaria(),E=w.Emilia;
+  g.startOnlineHostRun(["emilia","emilia","kirk"].map((heroId,slotIdx)=>({heroId,slotIdx})));
+  const [h,b,a]=g.heroes;
+  for(const p of [h,b]){E.bind(g,p,2);E.setFocus(g,p,2);p.energy=p.stats.maxMana;}
+  const mana=b.energy;
+  a.stats.maxHp=1400;a.hp=1200;
+  g.maze={clearPath:()=>false};assert(!h.trySpecial1(g));assert(!h.trySpecial2(g));g.maze=null;
+  assert(h.trySpecial1(g));assert.equal(a.remedy.points,22);assert(!b.trySpecial1(g));
+  h.state="idle";assert(h.trySpecial2(g));assert(!b.trySpecial2(g));
+  assert.equal(b.energy,mana);assert(!b.clinic.cool.ward&&!b.clinic.cool.haste);
+  assert(!h.remedy&&!b.remedy);assert.equal(a.remedy.haste,4);
+  a.takeDamage(100,80,g,0,{guardBreak:true,ignoreInvuln:true,ignoreArmor:true,ignoreHide:true});
+  assert.equal(a.hp,1100);
+  a.takeDamage(1100,80,g,0,{lethal:true,ignoreInvuln:true});
+  assert(!a.isAlive()&&!a.remedy);
+  console.log("OK | paredes bloqueiam suporte, duas curandeiras não empilham bônus, quebra de guarda e golpes letais atravessam o escudo");
+}
+
 async function run(){
-  catRoster();catBond();catHealing();nineLives();catGear();catSupport();sharedHealing();await onlineCat();
+  healingTempo();supportLimits();allySupport();focusAndStock();catRoster();catBond();catHealing();nineLives();catGear();catSupport();sharedHealing();await onlineCat();
   collapse490();
   cadence460();
   combos460();input460();contact460();

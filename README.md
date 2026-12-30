@@ -1,17 +1,17 @@
-# Eldoria • Velhos Tempos 4.10.0
+# Eldoria • Velhos Tempos 4.11.0
 
-## [▶ Jogar Eldoria 4.10.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.10.0)
+## [▶ Jogar Eldoria 4.11.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.11.0)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem três setores com dez andares cada.
 
 - Para instalar, toque em **Instalar** no topo da página. No iPhone ou iPad, abra o Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v4.10.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v4.11.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
 
-## Emília, a boticária de Fauno · 4.10.0
+## Emília, a boticária de Fauno · 4.11.0
 
-**30 de dezembro de 2026** · A semi-humana gata substitui o ataque básico por curas individuais. Para desbloqueá-la, solte os seis prisioneiros na mesma visita ao Labirinto de Fauno. O resgate vale para todos os jogadores presentes. Entre com a conta **Kim1003** ou **Hooster323** para ter acesso imediato.
+**30 de dezembro de 2026** · A semi-humana gata siamesa substitui o ataque básico por curas individuais. Para desbloqueá-la, solte os seis prisioneiros na mesma visita ao Labirinto de Fauno. O resgate vale para todos os jogadores presentes. Entre com a conta **Kim1003** ou **Hooster323** para ter acesso imediato.
 
 Em dupla, o vínculo é automático. Com mais de um aliado, clique ou toque no retrato de quem vai protegê-la durante a partida. No solo, a líder Emília entra com um parceiro controlado pelo jogo.
 
@@ -23,15 +23,23 @@ Em dupla, o vínculo é automático. Com mais de um aliado, clique ou toque no r
 
 ### Como usar a mala
 
-| Controle | Ação |
-| --- | --- |
-| **J** ou **✚** | Cura um único aliado. De perto, abre a mala e restaura 6% dos PV máximos, até 18 PV. De longe, lança uma ampola que restaura 4%, até 12 PV. O alcance inicial é de 215 px. |
-| **U** | Alterna o aliado prioritário ou volta à triagem automática, que escolhe a menor porcentagem de vida entre os feridos ao alcance. O vínculo continua o mesmo. |
-| **I** | Passos de Veludo aumenta a velocidade em 35% por 2 segundos. |
-| **O** | Faro Clínico acrescenta 110 px ao alcance da próxima dose por até 8 segundos. |
-| **P** | Com a barra cheia, Nove Vidas restaura todos os PV dos aliados. Quem perdeu todas as vidas volta com uma. A equipe pode usar essa suprema uma vez por setor. |
+| Tecla | Ação | Custo | Recarga |
+| --- | --- | --- | --- |
+| **J** | Uma dose restaura 6% dos PV do aliado até 76 px (máx. 18 PV). De longe, Emília lança uma ampola que restaura 4% (máx. 12 PV). | 14 MP | 2 s |
+| **U** | Infusão devolve 16% da mana máxima ao aliado, até 24 MP, e remove o frio. | 24 MP | 12 s |
+| **I** | Escudo absorve dano equivalente a 8% dos PV máximos do aliado, até 22 pontos, por 4 s. | 18 MP | 12 s |
+| **O** | Brisa aumenta a velocidade de deslocamento do aliado em 25% por 4 s. O talento Galope estende a duração para 4,8 s. | 16 MP | 10 s |
+| **P** | Nove Vidas restaura todos os PV dos aliados. Quem perdeu todas as vidas volta com uma. | Barra cheia | Uma vez por setor para a equipe |
 
-Cada Emília dispõe de **cinco doses por andar**. Cada cura custa **14 MP** e tem **3,5 segundos** de recarga. Uma nova dose no mesmo alvo precisa esperar 3 segundos, inclusive se houver duas curandeiras. A cura não aumenta com ataque ou crítico. Recarregar a partida conserva o gasto das doses.
+**Prioridade de atendimento** — Toque no nome de um aliado na lista da equipe ou pressione **R** para alternar. A insígnia de orelhas de gato acompanha o escolhido. Toque de novo no mesmo nome ou volte a **Auto** para remover a marca. O favorito que protege Emília permanece o mesmo durante a partida.
+
+Quando o marcado não precisa de cura ou está fora de alcance, **J** atende o ferido com menor porcentagem de vida ao alcance. As habilidades **U**, **I** e **O** aguardam o marcado, sem cobrar mana se ele estiver indisponível. No automático, Infusão prioriza a menor reserva proporcional de mana, Escudo a menor proporção de vida e Brisa o favorito. O alcance inicial é de 215 px e as habilidades exigem caminho livre.
+
+**Proteção passiva** — Quem controla Emília vê bordados turquesa perto do favorito, âmbar perto dos outros aliados e espinhos rosados na área de perigo. Os contornos respeitam paredes. No jogo online, o guia e a marca de prioridade ficam na tela de quem controla Emília. Os companheiros veem os efeitos das habilidades recebidas.
+
+**Limites** — Emília começa o andar com cinco doses. Com espaço na mala, a cada cinco abates da equipe ou uma barra de chefe vencida, entra outra dose. O limite de reposição é de duas por andar. A cura não aumenta com ataque ou crítico. O mesmo alvo aguarda 1,4 s entre aplicações, mesmo com duas Emílias. Escudos e bônus de velocidade não se acumulam. Os efeitos duram menos que a recarga e os ataques letais atravessam o escudo. Retomar a partida conserva as doses usadas.
+
+**Gestos** — Emília manda um beijo para o favorito, faz uma careta ao ajudar outro aliado e pula de alegria quando traz o favorito de volta com Nove Vidas. Após cinco segundos em repouso, puxa uma cadeira e lê. Mover-se ou agir encerra a leitura imediatamente. A atualização preserva os 16 quadros originais e adiciona 32 poses e quatro retratos de reação.
 
 A **Mala de Fauno** equipa automaticamente as melhores peças de suporte e vende equipamentos inferiores. Consumíveis, cartas, itens amaldiçoados e recompensas únicas ficam protegidos da venda. Procure Morgana nas tavernas dos setores 1, 2 e 3 para encontrar o **Sino de Porcelana**, a **Ampola de Luar** e o **Manto de Nove Caudas**, respectivamente. As trilhas de **Botânica**, **Instinto** e **Enfermaria** ficam na árvore de habilidades **K**.
 
