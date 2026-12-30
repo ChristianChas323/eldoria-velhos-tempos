@@ -1,13 +1,22 @@
-# Eldoria • Velhos Tempos 5.1.0
+# Eldoria • Velhos Tempos 5.2.0
 
-## [▶ Jogar Eldoria 5.1.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.1.0)
+## [▶ Jogar Eldoria 5.2.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.2.0)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem quatro setores com dez andares cada (40/100 andares).
 
 - Para instalar, toque em **Instalar** no topo da página. No iPhone ou iPad, abra o Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v5.1.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v5.2.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## O Vale da Estranheza • 5.2.0
+
+**30 de dezembro de 2026** · No Setor 4, a primeira sala de cada andar tem uma paisagem marítima própria. As **23 portas** dos andares comuns levam a **23 destinos distintos**, sorteados entre 25 a cada campanha. Há ainda três cenários exclusivos para as mudanças de fase do Leviatã e do Corsário. Ao todo, são **36 combinações de cenário e piso por percurso completo**. A mesma rota é mantida ao retomar a campanha ou repetir um andar.
+
+- **Salas.** O Pomar dos Retratos, a Vila do Observador, o Teatro da Máscara e a Estação do Último Trem são alguns dos novos destinos. As formações de inimigos, os intervalos dos relógios, as correntes, os bombardeios e os cones de visão variam entre salas. As duas últimas mecânicas ficam fora do sorteio da próxima porta.
+- **Corsário no andar 40.** As três portas têm aparência idêntica. Ataque ou aperte **E** perto de uma delas. O acerto expõe o Corsário por 4,5 s e amplia o dano em 50%. Uma porta falsa pode causar 8% da vida máxima em dano antes das defesas.
+- **Barganhas.** Aproxime-se pela esquerda para ganhar 10% de dano em troca de 10% da vida máxima. Pela direita, ganhe 10% de vida máxima em troca de 10% do dano. Aperte **E** para escolher e de novo para confirmar. Afaste-se para cancelar. O altar se esgota após o uso. Cada herói pode firmar até três pactos por campanha. Os percentuais se somam, e o saldo aparece na mochila. Aumentar a vida máxima não recupera a vida atual.
+- **Barris de pólvora.** O primeiro golpe acende o pavio. Uma área marcada, estalos e a contagem **3, 2, 1** avisam da explosão. Golpes seguintes não reiniciam o tempo. O dano atinge inimigos, aliados e quem acendeu o barril se ainda estiverem na área. As defesas e imunidades continuam valendo.
 
 ## Terrenos Marítimos e Chefes Colossais Animados · 5.1.0
 

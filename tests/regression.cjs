@@ -2581,16 +2581,17 @@ function sector4Phase1_500(){
     assert.equal(cfg.zones.length,4,`Floor ${fl} must have 4 zones`);
     for(const z of cfg.zones)for(const sp of z.waves[0])assert(sp.x>=z.lockX+500,`Floor ${fl} enemy must spawn right of lockX`);
   }
-  // 3. Deterministic rolling never repeats consecutively and covers all 6 realities
-  const seen=new Set(["pirate"]);
-  let prev="pirate";
-  for(let step=1;step<=50;step++){
-    const next=S4.rollNext(777,step,prev,32+(step%7));
-    assert.notEqual(next,prev,`Reality repeated consecutively at step ${step}`);
-    assert(S4.REALITIES[next]);
-    seen.add(next);prev=next;
+  // Each route has distinct destinations and never repeats either of the two most recent rules.
+  for(let seed=0;seed<200;seed++){
+    const route=S4.routeFor(seed), rules=route.map(i=>S4.SCENES[i].rule);
+    assert.deepEqual(route,S4.routeFor(seed));
+    assert.equal(new Set(route).size,25);
+    for(let i=0;i<route.length;i++){
+      assert(S4.REALITIES[rules[i]]);
+      assert(!rules.slice(Math.max(i-2,0),i).includes(rules[i]));
+    }
+    assert.equal(new Set(rules.slice(0,5)).size,5);
   }
-  assert.equal(seen.size,6,"All 6 realities must be reachable");
   // 4. Door traversal gives 1.2s invuln, updates gravity / clockwork multipliers, preserves Emilia.safe
   g.enemies=[];g.zones[0].cleared=true;
   const door=S4.unpassedDoor(g);assert(door);
@@ -2663,7 +2664,7 @@ function sector4MaritimeAndColossalBosses_510(){
     ["s4DoorsProps","media/s4_doors_props.webp",20000],
   ]){
     assert(w.ELDORIA_ASSETS[key]&&w.ELDORIA_ASSETS[key].includes(file),key+" missing in ELDORIA_ASSETS");
-    assert(swText.includes(file+"?v=5.1.0"),file+" missing in sw.js");
+    assert(swText.includes(file+"?v="+w.ELDORIA_BUILD.versionName),file+" missing in sw.js");
     const buf=fs.readFileSync(file);
     assert(buf.length>=minBytes,file+" unexpectedly small: "+buf.length);
     assert.equal(buf.subarray(0,4).toString("ascii"),"RIFF");
@@ -2733,7 +2734,7 @@ function sector4MaritimeAndColossalBosses_510(){
   };
   checkColossal(35,"krakenBoss",2,"s4Kraken");
   const {b:cb,h:ch}=checkColossal(40,"corsairBoss",3,"s4Corsair");
-  // 5. Corsair Truth Doors (1 golden True Door exposes +50% dmg!) & Danger42 sync
+  // 5. Corsair Truth Doors (1 unmarked True Door exposes +50% dmg!) & Danger42 sync
   S4.spawnTruthDoors(g,cb);
   assert.equal(g.s4.truthDoors.length,3);
   const trueDoor=g.s4.truthDoors.find(d=>d.isTrue);assert(trueDoor);
@@ -2745,7 +2746,157 @@ function sector4MaritimeAndColossalBosses_510(){
   console.log("OK | 5.1.0: Setor 4 — 15 chãos/4 fundos marítimos, Taverna 35F, Leviatã & Corsário colossais (9 quadros, 3 barras, Porta da Verdade)");
 }
 
+function vale520(){
+  const {g,w}=start(31), S=w.Sector4;
+  const clone=o=>JSON.parse(JSON.stringify(o));
+  const guest=gameContext().g;
+  guest.onlineRole="guest";guest.netCoop.mySlotIdx=1;
+  const sync=()=>guest.applyOnlineSnapshot(clone(g.buildOnlineSnapshot([])));
+  for(const key of ["s4Vale","s4Ground"]){
+    const url=w.ELDORIA_ASSETS[key];
+    assert(fs.readFileSync("sw.js","utf8").includes("./"+url));
+    const b=fs.readFileSync(url.split("?")[0]);
+    assert.equal(b.toString("ascii",8,12),"WEBP");
+    assert.deepEqual([b.readUInt16LE(26)&16383,b.readUInt16LE(28)&16383],key==="s4Vale"?[672,6720]:[512,5400]);
+  }
+  const walls=new Set(),grounds=new Set(),names=new Set(),formations=new Set();
+  const visit=()=>{
+    const t=S.terrainInfo(g);
+    for(const [set,key] of [[walls,t.wallKind+t.wallBand],[grounds,t.floorBand],[names,t.label]]){
+      assert(!set.has(key),"Cenário repetido: "+key);
+      set.add(key);
+    }
+    sync();
+    assert.deepEqual(clone(S.terrainInfo(guest)),clone(t));
+    assert.equal(guest.s4.doors.length,g.s4.doors.length);
+  };
+  g.runId="Vale-fixture";
+  for(let floor=31;floor<=40;floor++){
+    g.loadFloor(floor);
+    visit();
+    g.enemies=[];
+    if(floor===35||floor===40){
+      const boss=g.spawnEnemy(floor===35?"krakenBoss":"corsairBoss",786,210);
+      for(let phase=2;phase<=boss.duel.total;phase++){
+        boss.duel.change=0;w.Fights.next(boss,g);visit();
+      }
+    }
+    for(const d of g.s4.doors){
+      g.zones[d.afterZone].cleared=true;g.currentZoneIdx++;
+      assert(S.traverseDoor(g,d));assert(!S.traverseDoor(g,d));
+      const z=g.zones[d.afterZone+1];
+      formations.add(z.waves[0].map(p=>[p.x-z.lockX,p.y]).join("/"));
+      visit();
+      assert.equal(guest.props.length,g.props.length);
+      assert.deepEqual(clone(guest.props.map(p=>[p.id,p.type,p.x,p.y])),clone(g.props.map(p=>[p.id,p.type,p.x,p.y])));
+    }
+  }
+  assert.equal(walls.size,36);assert.equal(grounds.size,36);assert.equal(formations.size,23);
+  assert.equal(names.size,36);
+  // A change of secret must not change any rendering operation or network field.
+  S.spawnTruthDoors(g,g.enemies[0]);
+  const render=()=>{
+    const ops=[];
+    const ctx=new Proxy({},{
+      get:(_,name)=>(...args)=>{ops.push([name,...args]);return {addColorStop:(...a)=>ops.push(a)}},
+      set:(_,name,v)=>{ops.push([name,v]);return true;}
+    });
+    S.drawWorld(ctx,g);return JSON.stringify(ops);
+  };
+  g.camX=380;
+  const draw=render(),net=JSON.stringify(S.pack(g.s4));
+  assert.equal((draw.match(/PORTA \[E\]/g)||[]).length,3);
+  for(let i=0;i<3;i++){
+    g.s4.truthDoors.forEach((d,j)=>d.isTrue=j===i);
+    assert.equal(render(),draw);assert.equal(JSON.stringify(S.pack(g.s4)),net);
+    assert.equal(g._buildSaveDataObject().s4.td[i][3],1);
+  }
+  sync();assert(!guest.s4.truthDoors.some(d=>d.isTrue));
+  const wrong=g.s4.truthDoors[0],h=g.heroes[0];h.invuln=0;h.stats.dodgePct=0;
+  const hp=h.hp;assert(S.hitTruthDoor(g,wrong.x,wrong.y,10,h));assert(h.hp<hp);
+  assert(!S.hitTruthDoor(g,wrong.x,wrong.y,10,h));
+  console.log("OK | 5.2.0 • 36 fundos e pisos, 23 formações, troca de andar online, segredo das três portas");
+}
+
+function pacts520(){
+  for(const sign of [1,-1]){
+    const {g,w}=start(32), S=w.Sector4, [h,ally]=g.heroes;
+    const max=h.stats.maxHp,gold=g.gold,base=ally.stats.maxHp;
+    const sceneIds=S.SCENES.filter(s=>s.rule==="nightmare").map(s=>s.tile);
+    const offer=(i)=>{
+      g.s4.scene=sceneIds[i];g.s4.realityId="nightmare";
+      g.s4.altar={x:400,y:190,used:false};h.x=400-sign*30;h.y=190;
+    };
+    const confirm=()=>S.tryInteract(g,h,g.input);
+    offer(0);assert(confirm());assert(!g.s4.altar.used);assert.equal(h.stats.maxHp,max);
+    h.x=530;S.tick(g,.01);assert(!h.pactPrompt);
+    offer(0);confirm();confirm();assert(g.s4.altar.used);
+    const after=Math.round(max*(1-sign*.1));
+    assert.equal(h.stats.maxHp,after);assert.equal(h.hp,Math.min(max,after));
+    assert.equal(g.gold,gold);assert.equal(ally.stats.maxHp,base);assert.equal(ally.stats.pactDamage,1);
+    h.recalcStats();h.recalcStats();assert.equal(h.stats.maxHp,after);
+    const e=g.spawnEnemy("drownedSailor",500,190),hp=e.hp;
+    h.stats.critChance=0;h.stats.orbPower=0;g.damageEnemy(e,100,h,{isCrit:false});
+    assert.equal(hp-e.hp,100+sign*10);
+    const saved=JSON.parse(JSON.stringify(g._buildSaveDataObject())), next=gameContext().g;
+    assert(next.loadSavedRun(saved));assert.equal(next.heroes[0].stats.maxHp,after);
+    next.loadFloor(33);assert.equal(next.heroes[0].stats.pactDamage,1+sign*.1);
+    next.startNewRun();assert.equal(next.heroes[0].stats.pactDamage,1);
+    for(let i=1;i<=3;i++){offer(i);confirm();confirm();}
+    assert.equal(Object.keys(h.skills.pacts).length,3);assert(!g.s4.altar.used);
+    assert.equal(h.stats.maxHp,Math.round(max*(1-sign*.3)));
+    const guest=gameContext().g;guest.onlineRole="guest";guest.netCoop.mySlotIdx=1;
+    guest.applyOnlineSnapshot(JSON.parse(JSON.stringify(g.buildOnlineSnapshot([]))));
+    assert.equal(guest.heroes[0].stats.pactDamage,h.stats.pactDamage);
+    assert.equal(guest.heroes[0].stats.maxHp,h.stats.maxHp);
+  }
+  console.log("OK | 5.2.0 • duas barganhas individuais, confirmação, limite, dano, PV, recálculo, campanha e co-op");
+}
+
+function powder520(){
+  const {g,w}=start(31),S=w.Sector4;
+  g.s4.route[0]=S.SCENES.findIndex(s=>s.rule==="gunpowder");
+  g.enemies=[];g.zones[0].cleared=true;g.currentZoneIdx=1;
+  S.traverseDoor(g,g.s4.doors[0]);
+  const p=g.props.find(p=>p.s4Prop&&p.explosive);
+  const [h,ally]=g.heroes;
+  const events=[];g.audio={sfx:n=>events.push(n)};
+  for(const hero of [h,ally]){
+    hero.x=p.x;hero.y=p.y;hero.stats.dodgePct=hero.invuln=0;hero.hidden=false;
+  }
+  const enemy=g.spawnEnemy("drownedSailor",p.x+82,p.y);
+  const escape=g.spawnEnemy("drownedSailor",p.x,p.y);
+  const before=[h.hp,ally.hp,enemy.hp,escape.hp];
+  g.damageProp(p,1,h);assert.equal(p.fuse,3);
+  g._tickHazardsAndLoot(1);assert.equal(p.fuse,2);
+  g.damageProp(p,9999,ally);assert.equal(p.fuse,2);
+  g._tickHazardsAndLoot(.5);
+  const save=JSON.parse(JSON.stringify(g._buildSaveDataObject())), reload=gameContext().g;
+  assert(reload.loadSavedRun(save));
+  const restored=reload.props.find(o=>o.id===p.id);
+  assert.equal(restored.fuse,1.5);reload._tickHazardsAndLoot(1.5);assert(!restored.alive);
+  const guest=gameContext().g;guest.onlineRole="guest";guest.netCoop.mySlotIdx=1;
+  guest.applyOnlineSnapshot(JSON.parse(JSON.stringify(g.buildOnlineSnapshot([]))));
+  const copy=guest.props.find(o=>o.id===p.id);
+  guest._tickHazardsAndLoot(5);assert.equal(copy.fuse,1.5);assert(copy.alive);
+  g._tickHazardsAndLoot(.5);g._tickHazardsAndLoot(.999);
+  assert.deepEqual([h.hp,ally.hp,enemy.hp,escape.hp],before);
+  assert(p.alive);escape.x+=83;
+  g._tickHazardsAndLoot(.001);assert(!p.alive);
+  assert(h.hp<before[0]&&ally.hp<before[1]&&enemy.hp<before[2]);assert.equal(escape.hp,before[3]);
+  g._tickHazardsAndLoot(1);
+  assert.deepEqual(events.filter(n=>/^fuse|powderBlast/.test(n)),["fuse3","fuse2","fuse1","powderBlast"]);
+  guest.applyOnlineSnapshot(JSON.parse(JSON.stringify(g.buildOnlineSnapshot([]))));
+  assert(!guest.props.find(o=>o.id===p.id).alive);
+  const room=start(3).g;room.roomScene.enter("s1_catacomb",{});
+  const b=room.roomScene.props.find(o=>o.explosive);room.damageProp(b,1,room.heroes[0]);
+  room.update(.05);assert(Math.abs(b.fuse-2.95)<.001);
+  assert.equal(room.roomScene.serializeNetState().fuses[0][0],b.id);
+  console.log("OK | 5.2.0 • pavio de 3 s, área, sons, aliados, inimigos, sala, saída no último instante, salvamento e rede");
+}
+
 async function run(){
+  vale520();pacts520();powder520();
   sector4MaritimeAndColossalBosses_510();
   sector4Phase1_500();
   faunoEscalation4100();
