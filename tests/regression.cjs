@@ -2554,7 +2554,102 @@ function faunoEscalation4100(){
   console.log("OK | 4.14.0: saída no canto oposto, reféns opcionais, pista [F] 1×/2min, tokens prisioneiros, stacking/persistência/reset e evolução do Minotauro");
 }
 
+function sector4Phase1_500(){
+  const {w,g}=start(31),I=w.ItemSystem,S4=w.Sector4,SS=w.SectorSystem;
+  // 1. All 5 new WebP assets exist, >10KB, valid RIFF/WEBP headers, registered in ELDORIA_ASSETS
+  for(const [key,file] of [
+    ["s4BgPirate","media/s4_bg_pirate.webp"],
+    ["s4BgDistorted","media/s4_bg_distorted.webp"],
+    ["s4Enemies","media/s4_enemies.webp"],
+    ["s4Kraken","media/s4_kraken.webp"],
+    ["s4DoorsProps","media/s4_doors_props.webp"],
+  ]){
+    assert(w.ELDORIA_ASSETS[key]&&w.ELDORIA_ASSETS[key].includes(file),key+" missing in ELDORIA_ASSETS");
+    const buf=fs.readFileSync(file);
+    assert(buf.length>10000,file+" must be >10KB");
+    assert.equal(buf.subarray(0,4).toString("ascii"),"RIFF");
+    assert.equal(buf.subarray(8,12).toString("ascii"),"WEBP");
+  }
+  // 2. Unlock, door counts & zone geometry (Floor 31: 2 doors, 32-34/36-39: 3 doors)
+  assert(!SS.SECTORS[3].locked,"Sector 4 must be unlocked");
+  assert(g.maxUnlockedSector>=4);
+  assert.equal(g.floorCfg.s4Doors.length,2,"Floor 31 must have 2 random doors");
+  assert.equal(g.zones.length,3,"Floor 31 must have 3 zones");
+  for(const fl of [32,33,34,36,37,38,39]){
+    const cfg=SS.generateFloorConfig(fl);
+    assert.equal(cfg.s4Doors.length,3,`Floor ${fl} must have 3 random doors`);
+    assert.equal(cfg.zones.length,4,`Floor ${fl} must have 4 zones`);
+    for(const z of cfg.zones)for(const sp of z.waves[0])assert(sp.x>=z.lockX+500,`Floor ${fl} enemy must spawn right of lockX`);
+  }
+  // 3. Deterministic rolling never repeats consecutively and covers all 6 realities
+  const seen=new Set(["pirate"]);
+  let prev="pirate";
+  for(let step=1;step<=50;step++){
+    const next=S4.rollNext(777,step,prev,32+(step%7));
+    assert.notEqual(next,prev,`Reality repeated consecutively at step ${step}`);
+    assert(S4.REALITIES[next]);
+    seen.add(next);prev=next;
+  }
+  assert.equal(seen.size,6,"All 6 realities must be reachable");
+  // 4. Door traversal gives 1.2s invuln, updates gravity / clockwork multipliers, preserves Emilia.safe
+  g.enemies=[];g.zones[0].cleared=true;
+  const door=S4.unpassedDoor(g);assert(door);
+  assert(S4.traverseDoor(g,door));
+  assert(door.passed);
+  assert(g.heroes[0].invuln>=1.2,"Door warp must grant >=1.2s invulnerability");
+  g.s4.realityId="spectral_sea";S4.tick(g,.1);assert.equal(g.s4GravityMult,0.65);
+  g.s4.realityId="clockwork";g.s4.clockMode="fast";g.s4.clockT=0;S4.tick(g,.1);
+  assert.equal(g.s4PaceMult,1.25);assert.equal(g.s4ProjMult,1);
+  S4.tick(g,7.1);assert.equal(g.s4.clockMode,"slow");assert.equal(g.s4ProjMult,0.75);
+  // 5. All 6 new enemies spawn, execute behaviors (Mirror Wraith shield/backstab) & draw cleanly
+  for(const type of ["drownedSailor","spectralCannoneer","mistBard","doorMimic","chronoCorsair","mirrorWraith"]){
+    const e=g.spawnEnemy(type,g.camX+520,210);assert(e&&e.alive,type+" spawn failed");
+    e.update(.05,g);
+    let depth=0;const noop=()=>{},grad=()=>({addColorStop:noop});
+    const ctx=new Proxy({save(){depth++},restore(){depth--},createRadialGradient:grad,createLinearGradient:grad},{get:(o,k)=>o[k]??noop});
+    e.draw(ctx,g.camX,g.sprites,1);
+    assert.equal(depth,0,type+" unbalanced save/restore");
+  }
+  const mw=g.enemies.find(e=>e.type==="mirrorWraith");
+  mw.shieldTimer=2;mw.facing=-1;mw.hp=mw.maxHp=1000;
+  const h=g.heroes[0];h.x=mw.x-60;g.damageEnemy(mw,100,h,{isCrit:false});const frontDmg=1000-mw.hp;
+  mw.hp=1000;h.x=mw.x+60;g.damageEnemy(mw,100,h,{isCrit:false});const backDmg=1000-mw.hp;
+  assert(backDmg>frontDmg*2,`Mirror Wraith backstab (${backDmg}) must greatly exceed shielded frontal (${frontDmg})`);
+  // 6. Floor 35 Kraken Boss (2 bars, mutates to spectral_sea, Anchor Tentacle exposes +50% dmg)
+  g.loadFloor(35);g.enemies=[];g._spawnWave(g.zones[0],0);
+  const kb=g.enemies[0];assert.equal(kb.type,"krakenBoss");assert.equal(kb.duel.total,2);
+  w.Fights.next(kb,g);assert.equal(kb.duel.bar,2);assert.equal(g.s4.realityId,"spectral_sea");
+  const at=g.spawnEnemy("anchorTentacle",kb.x-120,210);
+  g.damageEnemy(at,99999,h,{});assert(!at.alive&&kb.krakenExposed>3);
+  // 7. Tavern S4 (Âncora do Limiar), inn_4_* > inn_3_*, emilia_4 exclusive
+  const inn3=g.shopStock(3).filter(it=>it.templateId.startsWith("inn_"));
+  const inn4=g.shopStock(4).filter(it=>it.templateId.startsWith("inn_"));
+  assert.equal(inn4.length,6);
+  for(let i=0;i<6;i++)for(const k of Object.keys(inn4[i].stats))assert(inn4[i].stats[k]>inn3[i].stats[k],`inn_4[${i}].${k} must beat inn_3`);
+  assert(!g.shopStock(4).some(it=>it.templateId==="emilia_4"),"emilia_4 must be filtered out without Emília");
+  const {g:emG}=boticaria();
+  const em4=emG.shopStock(4).find(it=>it.templateId==="emilia_4");
+  assert(em4&&I.canHeroEquipItem("emilia",em4)&&!I.canHeroEquipItem("kirk",em4));
+  // 8. Save/load & Online snapshot preserve Floor 31-40 + g.s4 state
+  g.loadFloor(32);g.zones[0].cleared=true;S4.traverseDoor(g,S4.unpassedDoor(g));
+  const saved=g._buildSaveDataObject(),{g:reloaded}=gameContext();
+  assert(reloaded.loadSavedRun(saved));assert.equal(reloaded.floor,32);assert.equal(reloaded.s4.realityId,g.s4.realityId);
+  assert(reloaded.s4.doors[0].passed);
+  g.onlineRole="host";const {g:guest}=gameContext();guest.onlineRole="guest";guest.netCoop.mySlotIdx=1;
+  guest.applyOnlineSnapshot(JSON.parse(JSON.stringify(g.buildOnlineSnapshot([]))));
+  assert.equal(guest.floor,32);assert.equal(guest.s4.realityId,g.s4.realityId);assert(guest.s4.doors[0].passed);
+  // 9. ADM teleporter reaches Floors 31, 35, 40 & tavern_4
+  const admCtx=gameContext();
+  admCtx.w.EldoriaAccount._session={mode:"account",username:"Hooster323",hasChosen:true,keyHex:"fixture"};
+  admCtx.g.selectedHeroId="adm";admCtx.g.startNewRun();
+  assert(admCtx.w.Trinity.teleportFloor(admCtx.g,31)&&admCtx.g.floor===31);
+  assert(admCtx.w.Trinity.teleportFloor(admCtx.g,40)&&admCtx.g.floor===40);
+  assert(admCtx.w.Trinity.teleportRoom(admCtx.g,"tavern_4")&&admCtx.g.state==="TAVERN"&&admCtx.g.floor===35);
+  console.log("OK | 5.0.0: Setor 4 Vale da Estranheza (Fase 1) — 5 WebP, 2/3 portas, 6 realidades, 6 inimigos, Kraken 35F, Taverna S4, sync e ADM 1–40");
+}
+
 async function run(){
+  sector4Phase1_500();
   faunoEscalation4100();
   initialClinic();reserveClinic();onlineClinic();previousClinic();
   bottleTests();bottlePlaces();favoriteCredit();tremble();academy();separateVials();companionDose();

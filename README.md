@@ -1,13 +1,23 @@
-# Eldoria • Velhos Tempos 4.14.0
+# Eldoria • Velhos Tempos 5.0.0
 
-## [▶ Jogar Eldoria 4.14.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.14.0)
+## [▶ Jogar Eldoria 5.0.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.0.0)
 
-Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem três setores com dez andares cada.
+Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem quatro setores com dez andares cada (40/100 andares).
 
 - Para instalar, toque em **Instalar** no topo da página. No iPhone ou iPad, abra o Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v4.14.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v5.0.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## Setor 4: Vale da Estranheza (Fase 1) · 5.0.0
+
+**30 de dezembro de 2026** · O **Setor 4 (Andares 31–40)** agora está desbloqueado após vencer **Rendall X** no andar 30:
+
+- **Portas Aleatórias e 6 Realidades Distorcidas:** todo andar comum começa no **Convés Pirata**. Ao limpar cada zona, atravesse a **Porta da Estranheza `[E]`** (`2` portas no 31F, `3` portas nos andares 32–34 e 36–39) para mutar a realidade de forma determinística e sincronizada no co-op (`1,2 s` de invulnerabilidade ao atravessar, sem repetir seguida):
+  - **Convés Pirata**, **Mar Espectral** (gravidade lunar e correntes), **Realidade Espelhada** (espelhos quebráveis e ecos), **Ilha dos Relógios** (ciclo Acelerado `+25%` / Câmera Lenta `-25%` projéteis), **Vale do Pesadelo** (visão em cone + **Altar de Barganha** `-15% PV → +35% ATQ`) e **Convés de Pólvora** (barris explosivos com dano em área e bombardeio).
+- **6 novos inimigos (`media/s4_enemies.webp`):** **Marujo Afogado**, **Canhoneiro Espectral**, **Bardo da Névoa**, **Mímico de Porta** (perfura armadura), **Crono-Corsário** (teleporte + corte percentual) e **Espectro Espelhado** (escudo frontal, vulnerável pelas costas).
+- **Chefe 35F — Leviatã das Portas (`media/s4_kraken.webp`):** 2 barras em `Fights` (muta para **Mar Espectral** na Barra 2). Quebre o **Tentáculo-Âncora** para expor o olho (`+50% dano`) e liberar o drop **Olho do Leviatã das Portas**.
+- **Taverna S4 — Âncora do Limiar:** equipamento universal **Tier 4 (`do Limiar`)**, **Bússola de Maré (`emilia_4`)**, **Sextante da Fenda** e **Âncora Astral**, além de **Teleporte ADM** atualizado para os andares `1–40` e `tavern_4`.
 
 ## Pista a cada 2 minutos e novos tokens dos prisioneiros · 4.14.0
 
