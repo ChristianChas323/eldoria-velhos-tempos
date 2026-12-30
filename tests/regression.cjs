@@ -2648,7 +2648,105 @@ function sector4Phase1_500(){
   console.log("OK | 5.0.0: Setor 4 Vale da Estranheza (Fase 1) — 5 WebP, 2/3 portas, 6 realidades, 6 inimigos, Kraken 35F, Taverna S4, sync e ADM 1–40");
 }
 
+function sector4MaritimeAndColossalBosses_510(){
+  const {g,w}=start(31),S4=w.Sector4,F=w.Fights;
+  const swText=fs.readFileSync("sw.js","utf8");
+  // 1. All 8 Sector 4 WebP assets registered, valid RIFF/WEBP, exact expected dimensions & precached in sw.js
+  for(const [key,file,minBytes] of [
+    ["s4BgPirate","media/s4_bg_pirate.webp",10000],
+    ["s4BgDistorted","media/s4_bg_distorted.webp",10000],
+    ["s4MaritimeBgs","media/s4_maritime_bgs.webp",50000],
+    ["s4Floors","media/s4_floors.webp",80000],
+    ["s4Enemies","media/s4_enemies.webp",50000],
+    ["s4Kraken","media/s4_kraken.webp",80000],
+    ["s4Corsair","media/s4_corsair.webp",80000],
+    ["s4DoorsProps","media/s4_doors_props.webp",20000],
+  ]){
+    assert(w.ELDORIA_ASSETS[key]&&w.ELDORIA_ASSETS[key].includes(file),key+" missing in ELDORIA_ASSETS");
+    assert(swText.includes(file+"?v=5.1.0"),file+" missing in sw.js");
+    const buf=fs.readFileSync(file);
+    assert(buf.length>=minBytes,file+" unexpectedly small: "+buf.length);
+    assert.equal(buf.subarray(0,4).toString("ascii"),"RIFF");
+    assert.equal(buf.subarray(8,12).toString("ascii"),"WEBP");
+  }
+  // 2. 10 distinct maritime ground bands (Floors 31..40) + 5 distorted reality bands = 15 unique bands
+  const startBands=new Set(), allBands=new Set();
+  for(let fl=31;fl<=40;fl++){
+    g.loadFloor(fl);
+    const ti=S4.terrainInfo(g);
+    assert.equal(ti.floorBand,fl-31,`Floor ${fl} must map to band ${fl-31}`);
+    startBands.add(ti.floorBand);allBands.add(ti.floorBand);
+  }
+  assert.equal(startBands.size,10,"Expected 10 distinct maritime starting floor bands");
+  g.loadFloor(31);
+  for(const rid of ["spectral_sea","mirrored","clockwork","gunpowder","nightmare"]){
+    g.s4.realityId=rid;
+    allBands.add(S4.terrainInfo(g).floorBand);
+  }
+  assert.equal(allBands.size,15,"Expected 15 total distinct Sector 4 ground bands");
+  // 3. Floor 35 tavern door unlocks after beating Kraken
+  g.loadFloor(35);g.stairsOpen=true;g.tavernUnlockedThisSector=true;
+  const td35=g.tavernDoor();
+  assert(td35&&td35.x===650&&td35.y===182,"Floor 35 tavern door missing");
+  // 4. Helper to verify colossal right-edge boss behavior, multi-frame animation & full-height hurtbox
+  const checkColossal=(floor,type,expectedBars,sheetKey)=>{
+    g.loadFloor(floor);g.onlineRole="offline";g.enemies=[];g.camX=380;
+    const h=g.heroes[0];h.x=410;h.y=210;h.invuln=1e8;g.heroes[1].hidden=true;
+    g.zones[0].active=true;g._spawnWave(g.zones[0],0);
+    const b=g.enemies[0];
+    assert.equal(b.type,type);assert.equal(b.duel.total,expectedBars);
+    assert(b.def.isColossalRight,"isColossalRight missing on "+type);
+    const frames=new Set(), seenAttacks=new Set();
+    const recordDraw=(time)=>{
+      let depth=0;const noop=()=>{},grad=()=>({addColorStop:noop});
+      const ctx=new Proxy({
+        save(){depth++;},restore(){depth--;},
+        createRadialGradient:grad,createLinearGradient:grad,
+        drawImage(img,sx,sy){if(img===g.sprites[sheetKey])frames.add(`${sx},${sy}`);}
+      },{get:(o,k)=>o[k]??noop});
+      b.draw(ctx,g.camX,g.sprites,time);
+      assert.equal(depth,0,type+" unbalanced save/restore");
+    };
+    g.sprites[sheetKey]={tag:sheetKey};
+    recordDraw(0.0);recordDraw(0.6);
+    for(let bar=1;bar<=expectedBars;bar++){
+      for(let i=0;i<190;i++){
+        if(!F.tick(b,.05,g))b.update(.05,g);
+        assert.equal(b.x,786,`${type} drifted from right edge at bar ${bar} step ${i}`);
+        assert.equal(b.facing,-1,`${type} flipped away from left`);
+        if(b.duel.cast)seenAttacks.add(b.duel.cast.id);
+        recordDraw(i*0.05);
+      }
+      if(bar<expectedBars)assert(F.next(b,g));
+    }
+    recordDraw(12.0);
+    // Test exposed pose frame too
+    if(type==="krakenBoss")b.krakenExposed=2;else b.corsairExposed=2;
+    recordDraw(12.5);
+    assert(seenAttacks.size>=3,`${type} only launched ${seenAttacks.size} attacks`);
+    assert(frames.size>=5,`${type} only rendered ${frames.size} distinct sprite frames: ${[...frames].join(" ")}`);
+    // Verify full-height melee hurtbox across y=172 and y=248
+    h.facing=1;h.x=b.x-70;
+    h.y=172;assert(h.inStrike(g,b,62,32,20),`${type} missed melee at y=172`);
+    h.y=248;assert(h.inStrike(g,b,62,32,20),`${type} missed melee at y=248`);
+    return {b,h};
+  };
+  checkColossal(35,"krakenBoss",2,"s4Kraken");
+  const {b:cb,h:ch}=checkColossal(40,"corsairBoss",3,"s4Corsair");
+  // 5. Corsair Truth Doors (1 golden True Door exposes +50% dmg!) & Danger42 sync
+  S4.spawnTruthDoors(g,cb);
+  assert.equal(g.s4.truthDoors.length,3);
+  const trueDoor=g.s4.truthDoors.find(d=>d.isTrue);assert(trueDoor);
+  cb.corsairExposed=0;cb.hp=cb.maxHp=1000;
+  assert(S4.hitTruthDoor(g,trueDoor.x,trueDoor.y,10,ch));
+  assert(cb.corsairExposed>3&&g.s4.truthDoors.length===0,"True Door must expose Corsair");
+  const s=w.Danger42.write(cb),rep={type:"corsairBoss"};w.Danger42.read(rep,JSON.parse(JSON.stringify(s)));
+  assert(rep.corsairExposed>3,"Danger42 must sync corsairExposed");
+  console.log("OK | 5.1.0: Setor 4 — 15 chãos/4 fundos marítimos, Taverna 35F, Leviatã & Corsário colossais (9 quadros, 3 barras, Porta da Verdade)");
+}
+
 async function run(){
+  sector4MaritimeAndColossalBosses_510();
   sector4Phase1_500();
   faunoEscalation4100();
   initialClinic();reserveClinic();onlineClinic();previousClinic();

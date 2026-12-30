@@ -1,13 +1,22 @@
-# Eldoria • Velhos Tempos 5.0.0
+# Eldoria • Velhos Tempos 5.1.0
 
-## [▶ Jogar Eldoria 5.0.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.0.0)
+## [▶ Jogar Eldoria 5.1.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.1.0)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem quatro setores com dez andares cada (40/100 andares).
 
 - Para instalar, toque em **Instalar** no topo da página. No iPhone ou iPad, abra o Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v5.0.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v5.1.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## Terrenos Marítimos e Chefes Colossais Animados · 5.1.0
+
+**30 de dezembro de 2026** · Revisão visual e de combate do **Setor 4: Vale da Estranheza**:
+
+- **15 texturas de chão distintas (`media/s4_floors.webp`) e 4 fundos marítimos (`media/s4_maritime_bgs.webp`):** cada andar `31–40` agora começa em um local marítimo próprio com textura e detalhes animados no chão (sem grades ou braseiros de calabouço medieval): **Convés do Galeão Negro**, **Cais dos Naufrágios**, **Praia da Maré Negra**, **Recife da Gruta Marinha**, **Fossa do Leviatã**, **Baía das Carcaças**, **Docas Submersas**, **Banco de Areia Lunar**, **Tombadilho da Tempestade** e **Popa do Limiar**, além de **5 pisos exclusivos** para as realidades distorcidas (**Mar Espectral**, **Realidade Espelhada**, **Ilha dos Relógios**, **Convés de Pólvora** e **Vale do Pesadelo**).
+- **Chefes Colossais no canto direito (`216×242` / `208×238 px`, 9 quadros `3×3` cada):** ambos ficam ancorados na borda direita da arena (`x = 786`, câmera travada), aceitam golpes/projéteis em toda a altura das faixas e encadeiam animações diferentes para cada ataque:
+  - **Leviatã das Portas (`35F`, `media/s4_kraken.webp`):** 2 barras, tentáculos articulados e espuma do mar, quadros distintos de repouso, recuo com o **Olho Dourado exposto**, chicote horizontal, esmagamento vertical com ondas de tsunami, jorro de tinta abissal e portais na coroa. Após vencê-lo, abre-se a porta dourada da **Taverna Âncora do Limiar** (`35F`).
+  - **O Corsário Distorcido (`40F`, `media/s4_corsair.webp`):** 3 barras (muta para **Convés de Pólvora** e **Mar Espectral**), **5 ataques animados** (`Fenda do Sabre Abissal`, `Bateria Fantasma` com 3 canhões rúnicos, `Âncora do Naufrágio`, `Portas do Limiar` com **3 portas interativas / Porta Dourada da Verdade `+50%` dano** e `Tempestade das Mil Portas`).
 
 ## Setor 4: Vale da Estranheza (Fase 1) · 5.0.0
 
