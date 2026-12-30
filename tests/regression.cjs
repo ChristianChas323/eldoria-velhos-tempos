@@ -2309,7 +2309,104 @@ function companionDose(){
   console.log("OK | a companheira controlada pelo jogo busca uma dose próxima sem abandonar o favorito");
 }
 
+function checkStarterClinic(h){
+  assert.equal(h.id,"emilia");
+  assert.equal(h.hp,177);assert.equal(h.stats.maxHp,h.hp);
+  assert.equal(h.energy,189);assert.equal(h.stats.maxMana,h.energy);
+  assert.equal(h.stats.armorPct,22);assert.equal(h.stats.armorLife,0);
+  assert.equal(h.equip.weapons[0].templateId,"start_emilia");
+  assert(!Object.values(h.equip).flat().some(i=>i?.manualReserve));
+}
+function initialClinic(){
+  for(const user of ["Kim1003","Hooster323","ResgatouFauno"]){
+    const {g,w}=boticaria(user),I=w.ItemSystem;
+    if(user==="ResgatouFauno")w.RosterV7.markRescue();
+    Object.assign(g,{selectedHeroId:"emilia",selectedPartnerId:"kirk",coopEnabled:false,aiEnabled:true});
+    g.lootDrops=[{item:I.createItemInstance("boss_couraca_tita"),ownerHeroIdx:0}];
+    g.startNewRun();
+    checkStarterClinic(g.heroes[0]);
+    assert(g.heroes[1].isAI);assert.equal(g.heroes[1].stats.maxHp,180);
+    assert.equal(g.heroes[0].clinic.doses,5);
+    const save=g._buildSaveDataObject();assert.equal(save.heroes[0].hp,177);
+    g.selectedHeroId="kirk";g.selectedPartnerId="emilia";g.startNewRun();
+    checkStarterClinic(g.heroes[1]);
+    assert.equal(g.heroes[0].hp,180);
+  }
+  console.log("OK | Emília inicia com 177/177 PV, 22% de armadura e mana cheia nas duas contas e após o resgate, sem saque da campanha anterior");
+}
+function reserveClinic(){
+  const {g,w,modal}=boticaria("Hooster323"),I=w.ItemSystem,h=g.heroes[0];
+  checkStarterClinic(h);
+  assert.equal(g.gold,99999);assert.equal(g.specialCoins,500);assert.equal(h.skills.points,500);
+  const extras=h.bag.filter(i=>i.manualReserve);assert(extras.length>50);
+  const chestplate=extras.find(it=>it.templateId==="boss_couraca_tita");assert(chestplate);
+  const savedIds=extras.map(it=>it.uid).sort().join();
+  g.modals.open("equip");assert(modal.innerHTML.includes("Reserva da conta"));g.modals.close();
+  h.hp=149;h.energy=71;
+  g.loadFloor(1);assert.equal(h.hp,149);assert.equal(h.energy,71);
+  const save=JSON.parse(JSON.stringify(g._buildSaveDataObject()));
+  const next=boticaria("Hooster323").g;
+  assert(next.loadSavedRun(save));
+  const copy=next.heroes[0];assert.equal(copy.hp,149);assert.equal(copy.stats.maxHp,177);
+  assert.equal(copy.energy,71);assert.equal(next.gold,99999);
+  assert.equal(copy.bag.filter(i=>i.manualReserve).map(i=>i.uid).sort().join(),savedIds);
+  const actual=I.createItemInstance("boss_couraca_tita");
+  g.lootDrops=[{item:actual,ownerHeroIdx:0}];g.loadFloor(2);
+  assert.equal(h.equip.armor.uid,actual.uid);assert(!actual.manualReserve);
+  assert(h.stats.maxHp>177);assert.equal(h.hp,149);
+  assert.equal(h.bag.filter(i=>i.manualReserve).length,extras.length);
+  const reserveIndex=copy.bag.findIndex(it=>it.uid===chestplate.uid);
+  assert(I.equipBagItem(copy,copy.bag,reserveIndex));
+  assert.equal(copy.equip.armor.uid,chestplate.uid);
+  assert.equal(copy.hp,149);assert.equal(copy.stats.maxHp,h.stats.maxHp);
+  console.log("OK | reserva de Hooster323 preservada, uso manual, cópia conquistada automática e vida real mantida após troca, andar e retomada");
+}
+function onlineClinic(){
+  const {g,w}=boticaria("Hooster323"),net=g.netCoop;
+  g.lootDrops=[{item:w.ItemSystem.createItemInstance("boss_couraca_tita"),ownerHeroIdx:0}];
+  const players=["emilia","kirk","emilia"].map((heroId,slotIdx)=>({slotIdx,heroId,isHost:slotIdx===0,itemFormat:1}));
+  g.startOnlineHostRun(players);checkStarterClinic(g.heroes[0]);checkStarterClinic(g.heroes[2]);
+  g.addOnlineHeroMidRun({slotIdx:3,peerId:"p4",heroId:"emilia",name:"P4"});
+  checkStarterClinic(g.heroes[3]);
+  net.role="host";net.players=players;let payload;
+  net._broadcastToGuests=data=>{payload=JSON.parse(JSON.stringify(data));};net.broadcastFullRpgSync();
+  assert.equal(payload.itemFormat,1);assert(payload.heroes[0].bag.every(Array.isArray));
+  const {g:guest}=gameContext();
+  guest.enterOnlineGuestMode(2,players,1,"PLAYING");
+  guest.applyOnlineRpgSync(payload);guest.applyOnlineSnapshot(g.buildOnlineSnapshot([]));
+  for(const i of [0,2,3])checkStarterClinic(guest.heroes[i]);
+  assert.equal(guest.heroes[0].bag.filter(it=>it.manualReserve).length,g.heroes[0].bag.filter(it=>it.manualReserve).length);
+  console.log("OK | anfitriã, convidada e entrada tardia exibem os mesmos PV, com reserva preservada na sincronização compacta");
+}
+
+function previousClinic(){
+  const {g,w,modal}=boticaria("Hooster323"),h=g.heroes[0],E=w.Emilia;
+  assert(!E.resetKit(g,h));
+  // Reproduce the old catalogue behaviour without embedding a saved account.
+  for(const it of h.bag)delete it.manualReserve;
+  delete h.skills.catalogReserved;
+  E.sort(g,h);h.hp=149;h.energy=188;
+  assert(h.stats.maxHp>1000);
+  const old=JSON.parse(JSON.stringify(g._buildSaveDataObject()));
+  assert(g.loadSavedRun(old));const p=g.heroes[0];
+  const ids=who=>[...Object.values(who.equip).flat(),...who.bag].filter(Boolean).map(it=>it.uid);
+  const initial=ids(p),gold=g.gold;
+  assert.equal(p.hp,149);assert(p.stats.maxHp>1000);
+  g.modals.open("equip");assert(modal.innerHTML.includes("Usar conjunto inicial"));g.modals.close();
+  p.level=2;assert(!E.resetKit(g,p));p.level=1;
+  assert(E.resetKit(g,p));assert.equal(p.hp,149);assert.equal(p.stats.maxHp,177);
+  assert.equal(p.energy,188);assert.equal(p.stats.armorPct,22);assert.equal(g.gold,gold);
+  const after=ids(p);assert(initial.every(uid=>after.includes(uid)));assert.equal(after.length,new Set(after).size);
+  assert(!E.resetKit(g,p));
+  assert(g.loadSavedRun(JSON.parse(JSON.stringify(g._buildSaveDataObject()))));
+  const restored=g.heroes[0];assert.equal(restored.stats.maxHp,177);assert.equal(restored.hp,149);
+  assert.equal(ids(restored).sort().join(),after.sort().join());
+  assert(!E.canResetKit(g,restored));
+  console.log("OK | ajuste opcional do conjunto antigo mantém 149 PV, mana, ouro e todas as peças, sem repetição ao salvar e voltar");
+}
+
 async function run(){
+  initialClinic();reserveClinic();onlineClinic();previousClinic();
   bottleTests();bottlePlaces();favoriteCredit();tremble();academy();separateVials();companionDose();
   healingTempo();supportLimits();allySupport();focusAndStock();catRoster();catBond();catHealing();nineLives();catGear();catSupport();sharedHealing();await onlineCat();
   collapse490();

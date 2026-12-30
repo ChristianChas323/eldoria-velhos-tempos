@@ -1,15 +1,15 @@
-# Eldoria • Velhos Tempos 4.12.0
+# Eldoria • Velhos Tempos 4.12.1
 
-## [▶ Jogar Eldoria 4.12.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.12.0)
+## [▶ Jogar Eldoria 4.12.1](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.12.1)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem três setores com dez andares cada.
 
 - Para instalar, toque em **Instalar** no topo da página. No iPhone ou iPad, abra o Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v4.12.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v4.12.1** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
 
-## Emília, a boticária de Fauno · 4.12.0
+## Emília, a boticária de Fauno · 4.12.1
 
 **30 de dezembro de 2026** · A semi-humana gata siamesa substitui o ataque básico por curas individuais. Para desbloqueá-la, solte os seis prisioneiros na mesma visita ao Labirinto de Fauno. O resgate vale para todos os jogadores presentes. Entre com a conta **Kim1003** ou **Hooster323** para ter acesso imediato.
 
@@ -20,6 +20,12 @@ Em dupla, o vínculo é automático. Com mais de um aliado, clique ou toque no r
 | Até 76 px do aliado escolhido, sem parede entre os dois | Fica tranquila e invulnerável. Os inimigos deixam de mirá-la. |
 | Apenas outro aliado por perto | Fica brava, arrepia o pelo e recebe metade do dano. |
 | Sem aliado vivo por perto | Fica assustada e recebe o dano normal. |
+
+### Vida inicial · 4.12.1
+
+Emília começa o nível 1 com **177/177 PV**, **189/189 MP** e **22% de armadura**, como líder, parceira ou convidada. Ela veste o conjunto de suporte antes do cálculo da vida inicial. As peças extras de Hooster323 ficam em **Equip.** com a marca **Reserva da conta**. Você pode equipá-las manualmente. A mala continua cuidando dos itens conquistados durante o jogo, inclusive de cópias iguais às da reserva.
+
+As novas partidas já usam esse conjunto. Ao continuar, o jogo mantém os PV e os itens salvos. Se uma Emília da Hooster323 começou com o catálogo antigo e ainda está no nível 1 do primeiro andar, abra **Equip. → Usar conjunto inicial**. Essa opção guarda as peças extras na reserva uma única vez. A troca respeita os novos limites de PV e MP e preserva o dano já sofrido.
 
 ### Frascos de cura e golpe final
 
