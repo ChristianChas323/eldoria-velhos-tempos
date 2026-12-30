@@ -1,13 +1,23 @@
-# Eldoria • Velhos Tempos 4.5.0
+# Eldoria • Velhos Tempos 4.5.1
 
-## [▶ Jogar Eldoria 4.5.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.5.0)
+## [▶ Jogar Eldoria 4.5.1](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.5.1)
 
 Escolha **Jogar**, selecione o herói e clique em **Entrar na Dungeon**. A campanha disponível tem três setores com dez andares cada. Para abrir seu progresso, use **Conta** antes de iniciar a partida.
 
 - **Instalar** fica no topo da página. No PC ou Android, use o Chrome ou o Edge. No iPhone ou iPad, abra no Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para entrar com amigos, todos devem usar a mesma versão. Abra **Online (Salas)** e escolha criar uma sala ou entrar pelo código.
-- Verifique **v4.5.0** no topo e no rodapé do menu. Se ainda aparecer uma versão antiga, abra o link acima no navegador e recarregue com **Ctrl + F5**. Evite apagar os dados do site, que podem incluir seu progresso.
+- Verifique **v4.5.1** no topo e no rodapé do menu. Se ainda aparecer uma versão antiga, abra o link acima no navegador e recarregue com **Ctrl + F5**. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe a versão atual da branch principal](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha a pasta **assets** junto do arquivo para carregar as ilustrações e animações. Os dados locais de um arquivo e os da página instalada ficam em locais diferentes. Use o backup da conta antes de mudar de endereço.
+
+## A aparência original dos 11 heróis · 4.5.1
+
+**29 de dezembro de 2026** · O terceiro golpe do combo e as duas técnicas de Alma voltaram a usar os sprites originais de cada herói. Os efeitos visuais agora ficam numa camada separada, atrás do personagem. Cada ação tem uma sequência de seis quadros que combina as poses originais com o movimento e as partículas da técnica.
+
+Kingdra conserva o capuz de slime, o cabelo azul e a túnica escura. Em **Ressaca de vidro**, duas ondas se afastam do corpo. Em **Pele de mercúrio**, as gotas sobem ao redor dele. O mimetismo, a assimilação de chefes e as transformações dos demais heróis continuam disponíveis.
+
+As 11 ilustrações da taverna foram revistas com base nos retratos e sprites do jogo. Os custos, o dano, a progressão e os salvamentos permanecem iguais.
+
+[Ver a comparação animada dos 11 heróis](https://christianchas323.github.io/eldoria-velhos-tempos/docs/herois-4.5.1.webp) · A prévia mostra os movimentos em meia velocidade e a ilustração da taverna de cada herói.
 
 ## Fragmentos de Alma e tavernas de setor · 4.5.0
 
@@ -45,7 +55,7 @@ Bram vende elmos, peitorais e botas. Morgana oferece orbes, anéis e mantos. Sã
 
 ### Arte e animações
 
-As seis folhas de sprites reúnem **108 imagens**. São 66 poses de combate, seis quadros da porta, 24 ícones de equipamentos e coletas e 12 ilustrações da taverna. As poses aparecem no terceiro ataque do combo básico e nas técnicas de Alma. Os efeitos das técnicas têm 24 quadros de animação. Ao entrar na taverna, a vista da fachada dá lugar à cena do herói ativo, com uma barra de progresso na parte inferior. A transição dura pelo menos cinco segundos.
+A versão 4.5.0 apresentou **108 imagens** em seis folhas de sprites. A versão 4.5.1 substituiu as 66 poses redesenhadas por efeitos sobre os sprites originais. Mantivemos os seis quadros da porta, os 24 ícones e as 12 cenas da taverna, com as ilustrações revistas. Os efeitos das técnicas têm 24 quadros de animação. Ao entrar na taverna, a vista da fachada dá lugar à cena do herói ativo, com uma barra de progresso na parte inferior. A transição dura pelo menos cinco segundos.
 
 ## Desafio dos Chefes · 4.3.0
 
@@ -134,4 +144,4 @@ No salão, aproxime-se e use **E**. Bram cuida da forja, Hilda oferece comida e 
 
 ## Verificação
 
-Execute `node tests/regression.cjs` na raiz do projeto. A suíte cobre as portas nos 30 andares, os 18 equipamentos, as 22 técnicas de Alma nos três níveis, as recargas e o salvamento. Também testa as dez cópias de Kingdra, grupos de duas a cinco anomalias, as 14 barras dos chefes, as 19 técnicas e o salto nas fendas. Também confere a posição e o tamanho dos avisos nas câmeras de três convidados, testa as duas formas de Rendall, a mira de Von Tek, as portas, as bordas do desmoronamento e 40 mapas, percorre uma rota completa com invulnerabilidade de teste, mede o dano em cenários separados e simula sessões locais de dois e quatro jogadores com BroadcastChannel. A conexão pela internet, o desempenho em celulares e a sincronização de contas externas exigem testes nos dispositivos e serviços correspondentes.
+Execute `node tests/regression.cjs` na raiz do projeto. A suíte confere o sprite de origem, as dimensões, a ordem das camadas e as seis etapas de cada ação nos dois sentidos para os 11 heróis. Também cobre as portas nos 30 andares, os 18 equipamentos, as 22 técnicas de Alma nos três níveis, as recargas e o salvamento. Também testa as dez cópias de Kingdra, grupos de duas a cinco anomalias, as 14 barras dos chefes, as 19 técnicas e o salto nas fendas. Também confere a posição e o tamanho dos avisos nas câmeras de três convidados, testa as duas formas de Rendall, a mira de Von Tek, as portas, as bordas do desmoronamento e 40 mapas, percorre uma rota completa com invulnerabilidade de teste, mede o dano em cenários separados e simula sessões locais de dois e quatro jogadores com BroadcastChannel. A conexão pela internet, o desempenho em celulares e a sincronização de contas externas exigem testes nos dispositivos e serviços correspondentes.

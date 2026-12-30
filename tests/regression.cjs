@@ -1178,7 +1178,62 @@ function soul450(){
   console.log("OK | 30 andares, 18 itens, 22 técnicas de alma nos 3 níveis, custos, recargas e salvamento");
 }
 
+function sprites451(){
+  const {w,g}=start(1),A=w.SoulArts, c=g.ctx;
+  const sheets=Object.fromEntries(A.heroes.map(id=>[id,{id,width:id==="rendall"?1152:1536}]));
+  const casts=[{}, {}, {}],calls=[];
+  const sprites={...sheets,casts};
+  c.drawImage=(...args)=>calls.push(args);
+  function draw(h){
+    calls.length=0;
+    h.draw(c,0,sprites,.2,false,false);
+    return calls.filter(([s])=>s.id);
+  }
+  for(const [i,id] of A.heroes.entries()){
+    const h=new w.Hero(id,210,190,false);
+    const [base]=draw(h);
+    assert.equal(base[0],sheets[id]);
+    for(const facing of [-1,1]){
+      h.facing=facing;
+      for(const kind of ["combo","attack","tactic"]){
+        const steps=new Set();
+        for(let f=0;f<6;f++){
+          h.comboPose=kind==="combo"?.36-(f+.5)*.06:0;
+          h.soulFx=kind==="combo"?null:{t:(f+.5)*.11,x:h.x,y:h.y,points:[],s:+(kind==="tactic"),r:1};
+          const action=A.pose(h);
+          assert.equal(action.kind,kind);
+          assert.equal(action.phase,f);
+          const body=draw(h);
+          assert.equal(body.length,1,id+" usa só um corpo");
+          const [frame]=body;
+          assert.equal(frame[0],sheets[id],id+" manteve a folha original");
+          assert.deepEqual(frame.slice(2),base.slice(2),id+" manteve o tamanho e a âncora originais");
+          assert(frame[1]>=0&&frame[1]+frame[3]<=frame[0].width);
+          steps.add(frame[1]);
+          const particle=calls.find(call=>call[0]===casts[i>>2]&&call[2]===i%4*192);
+          assert(particle&&particle[1]===f*192&&calls.indexOf(particle)<calls.indexOf(frame),id+" efeito atrás do corpo");
+        }
+        assert(steps.size>=3,id+" "+kind+" alterna as poses");
+      }
+    }
+    h.state="hurt";assert.equal(A.pose(h),null);
+    h.state="idle";h.soulFx.t=.66;assert.equal(A.pose(h),null);
+  }
+  const king=new w.Hero("kingdra",200,190,false);
+  king.mimicTimer=10;king.mimicId="kirk";king.comboPose=.2;
+  assert.equal(draw(king)[0][0],sheets.kirk);
+  assert(!calls.some(([s])=>casts.includes(s)));
+  const dwarf=new w.Hero("rendall",200,190,false);
+  dwarf.ultTime=1;dwarf.comboPose=.16;
+  assert.equal(draw(dwarf)[0][1],8*128);
+  const alien=new w.Hero("alien",200,190,false);
+  alien.melee=true;alien.soulFx={t:.255,s:0,points:[],x:200,y:190};
+  assert.equal(draw(alien)[0][1],8*128);
+  console.log("OK | 11 sprites originais em 198 quadros, nos dois sentidos, cópia, máscara X e garras");
+}
+
 async function run(){
+  sprites451();
   soul450();
   mimic430();pack430();duels430();fissures430();
   sector420();rendall420();captain420();tavern420();

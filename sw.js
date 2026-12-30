@@ -1,7 +1,7 @@
-// Eldoria: Velhos Tempos — PWA Service Worker v4.5.0
+// Eldoria: Velhos Tempos — PWA Service Worker v4.5.1
 // Network-first for same-origin GET so updates apply automatically on reload;
 // cross-origin & WSS MQTT multiplayer traffic always bypasses the cache.
-const CACHE_NAME = "eldoria-pwa-v4.5.0";
+const CACHE_NAME = "eldoria-pwa-v4.5.1";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -9,8 +9,8 @@ const CORE_ASSETS = [
   "./icon-192.png",
   "./icon-512.png",
   "./icon-maskable-512.png",
-  "./assets/cast1.webp", "./assets/cast2.webp", "./assets/cast3.webp",
-  "./assets/inn1.webp", "./assets/inn2.webp", "./assets/loot.webp",
+  "./assets/cast1.webp?v=4.5.1", "./assets/cast2.webp?v=4.5.1", "./assets/cast3.webp?v=4.5.1",
+  "./assets/inn1.webp?v=4.5.1", "./assets/inn2.webp?v=4.5.1", "./assets/loot.webp",
 ];
 
 self.addEventListener("install", (ev) => {
