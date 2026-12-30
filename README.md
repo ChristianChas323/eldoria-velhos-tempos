@@ -1,13 +1,25 @@
-# Eldoria • Velhos Tempos 4.8.0
+# Eldoria • Velhos Tempos 4.9.0
 
-## [▶ Jogar Eldoria 4.8.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.8.0)
+## [▶ Jogar Eldoria 4.9.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=4.9.0)
 
 Escolha **Jogar**, selecione o herói e clique em **Entrar na Dungeon**. A campanha disponível tem três setores com dez andares cada. Para abrir seu progresso, use **Conta** antes de iniciar a partida.
 
 - **Instalar** fica no topo da página. No PC ou Android, use o Chrome ou o Edge. No iPhone ou iPad, abra no Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para entrar com amigos, todos devem usar a mesma versão. Abra **Online (Salas)** e escolha criar uma sala ou entrar pelo código.
-- Verifique **v4.8.0** no topo e no rodapé do menu. Se ainda aparecer uma versão antiga, abra o link acima no navegador e recarregue com **Ctrl + F5**. Evite apagar os dados do site, que podem incluir seu progresso.
+- Verifique **v4.9.0** no topo e no rodapé do menu. Se ainda aparecer uma versão antiga, abra o link acima no navegador e recarregue com **Ctrl + F5**. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe a versão atual da branch principal](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto do arquivo para carregar as ilustrações, animações e sons. Os dados locais de um arquivo e os da página instalada ficam em locais diferentes. Use o backup da conta antes de mudar de endereço.
+
+## Fuga do Andar 26 balanceada · 4.9.0
+
+**30 de dezembro de 2026** · Revisão completa do **Andar 26 (Desmoronamento)** e auditoria de todas as branches/atualizações anteriores:
+
+- **Canto inferior desafiado:** corrigido o gerador de faixas (`laneY`), que antes deixava o rodapé (`y = 229..254`) totalmente livre. Agora espinhos, gêiseres, pedras e pilares alternam entre topo, meio e base — e os muros superiores têm um perigo na passagem de baixo logo à frente. O visual dos muros agora fecha até o topo/base da pista para não sugerir uma fresta falsa.
+- **Fim do dano inevitável e novas mecânicas de travessia:**
+  - **Runas de Impulso (`▲▲`):** surgem antes dos buracos largos (`39 px` e `44 px`) e das ondas de lava, lançando o herói no ar (`vz = 305`) para atravessar com segurança.
+  - **Pontes de Basalto (`PONTE »»`):** cada onda de lava possui um trecho seguro de basalto verde-esmeralda que alterna de faixa — atravesse andando pela ponte ou pule/use a runa.
+  - **Hitboxes precisas nos pés:** buracos (`34/39/44 px`) e ondas de lava (`26 px`) agora são saltáveis por todos os 11 heróis (inclusive Baltazar e Rendall) sem dano fantasma nas bordas.
+  - **Pilares e pedras justos:** pilares têm aviso mais legível, janela curta de impacto e viram entulho inofensivo após desabar; pedras se despedaçam ao bater em muros; sem empurrão para trás no abismo ao levar dano; no cooperativo, a borda acompanha o último jogador vivo.
+- **Auditoria do repositório:** confirmamos que **todas** as entregas das branches `codex/eldoria-3-8`, `codex/eldoria-3-9` e `codex/adm-labirinto` já estão na `main` — faltava apenas a trava `NetCoopManager.setMyHero("adm")` para convidados/não-proprietários, adicionada nesta versão.
 
 ## Labirinto Vivo, Minimapa e Poderes do ADM · 4.8.0
 

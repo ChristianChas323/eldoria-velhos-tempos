@@ -1665,7 +1665,142 @@ function admAndMinimap480(){
   console.log("OK | 4.8.0: ADM [L] Dízimo 25%, [R]/[M] Teleporte (andares/salas/Fauno/tavernas/cidade), minimapa/faro e modais seguros");
 }
 
+function collapse490(){
+  // 1. Bottom corridor actively guarded across 80 spawns + top gates guard bottom exit
+  {
+    const {g}=start(26),ev=g.collapseEvent;
+    ev.obstacles=[];ev.nextObstacleX=400;ev.spawnIdx=0;
+    for(let i=0;i<80;i++)ev._spawnNextObstacle(Math.floor(i/14)%6);
+    const botHazards=ev.obstacles.filter(o=>["iceSpike","steamGeyser","boulder","fallingPillar"].includes(o.kind)&&o.y>=236&&Math.abs(246-o.y)<o.h*0.52);
+    assert(botHazards.length>=15,"expected >=15 bottom-lane hazards, got "+botHazards.length);
+    const topGates=ev.obstacles.filter(o=>o.kind==="gate"&&o.y<210);
+    assert(topGates.length>=6,"expected top gates");
+    for(const gate of topGates){
+      assert(ev.obstacles.some(o=>o.kind!=="gate"&&o.x>gate.x&&o.x<=gate.x+70&&o.y>=236),"missing bottom guard hazard after top gate @"+gate.x);
+    }
+    assert(ev.obstacles.some(o=>o.kind==="boostPad"),"missing boostPads");
+    assert(ev.obstacles.some(o=>o.kind==="lavaWave"&&o.safeY>=166&&o.safeY<=254),"missing lavaWave safeY bridge");
+  }
+
+  // 2. Single-jump clears every pit width (34, 39, 44) with >=18px safe takeoff window for slowest & fastest heroes
+  for(const id of ["dravok","rendall","kirk","dravok2"]){
+    const {g,key}=start(26);
+    g.selectedHeroId=id;g.soloNoAlly=true;g.startNewRun();g.loadFloor(26);
+    const h=g.heroes[0],ev=g.collapseEvent;
+    for(const w of [34,39,44]){
+      let safeCount=0;
+      for(let tx=250;tx<=296;tx++){
+        h.x=tx;h.y=210;h.z=0;h.vz=0;h.vx=h.stats.speed;h.state="walk";h.invuln=0;h.coldChill=0;
+        h.jumpsLeft=h.def.canDoubleJump?2:1;
+        ev.collapseEdgeX=0;
+        ev.obstacles=[{kind:"pit",x:300,y:166,w,h:88,hitIds:new Set()}];
+        let hit=false;h.takeDamage=()=>{hit=true;};
+        key("KeyD",true);key("Space",true);
+        for(let f=0;f<80;f++){
+          g.update(1/60);g.input.endFrame();
+          if(f===0)key("Space",false);
+          if(h.x>300+w+16&&h.z===0)break;
+        }
+        key("KeyD",false);
+        if(!hit)safeCount++;
+      }
+      assert(safeCount>=18,`${id} pit(${w}) window too narrow: ${safeCount}px`);
+    }
+  }
+
+  // 3. boostPad launches heroes over wide pits & lavaWaves with zero damage
+  {
+    const {g,key}=start(26),h=g.heroes[0],ev=g.collapseEvent;
+    g.heroes[1].hidden=true;h.x=240;h.y=210;h.z=0;h.vz=0;h.invuln=0;h.state="walk";
+    ev.collapseEdgeX=0;
+    ev.obstacles=[
+      {kind:"boostPad",x:258,y:170,w:24,h:80,hitIds:new Set()},
+      {kind:"pit",x:300,y:166,w:44,h:88,hitIds:new Set()},
+    ];
+    let hit=false,launched=false;h.takeDamage=()=>{hit=true;};
+    key("KeyD",true);
+    for(let f=0;f<90;f++){
+      g.update(1/60);g.input.endFrame();
+      if(h.z>10&&h.vz>200)launched=true;
+      if(h.x>360&&h.z===0)break;
+    }
+    key("KeyD",false);
+    assert(launched,"boostPad must launch hero");
+    assert(!hit,"boostPad must clear wide pit without damage");
+  }
+
+  // 4. lavaWave Basalt Bridge (safeY) crosses cleanly without jumping; off-bridge at z=0 takes damage
+  {
+    const {g,key}=start(26),h=g.heroes[0],ev=g.collapseEvent;
+    g.heroes[1].hidden=true;ev.collapseEdgeX=0;
+    const wave={kind:"lavaWave",x:300,y:166,w:26,h:88,safeY:244,hitIds:new Set()};
+    ev.obstacles=[wave];
+    h.x=286;h.y=244;h.z=0;h.invuln=0;let hit=false;h.takeDamage=()=>{hit=true;};
+    key("KeyD",true);for(let f=0;f<35;f++){g.update(1/60);g.input.endFrame();}key("KeyD",false);
+    assert(!hit&&h.x>326,"walking on lavaWave safeY bridge must not damage");
+
+    wave.hitIds.clear();h.x=312;h.y=180;h.z=0;h.invuln=0;hit=false;
+    ev.update(0.02,g);
+    assert(hit,"off-bridge lavaWave at z=0 must damage");
+  }
+
+  // 5. fallingPillar damages during crush window, harmless once crumbled
+  {
+    const {g}=start(26),h=g.heroes[0],ev=g.collapseEvent;
+    g.heroes[1].hidden=true;ev.collapseEdgeX=0;
+    const pil={kind:"fallingPillar",x:300,y:210,w:28,h:48,fallZ:0,fell:true,impactTimer:0.35,hitIds:new Set()};
+    ev.obstacles=[pil];h.x=312;h.y=210;h.z=0;h.invuln=0;
+    let hits=0;h.takeDamage=()=>{hits++;};
+    ev.update(0.02,g);assert.equal(hits,1);
+    pil.hitIds.clear();pil.impactTimer=0;h.invuln=0;
+    ev.update(0.02,g);assert.equal(hits,1,"crumbled pillar must not damage");
+  }
+
+  // 6. boulder shatters when hitting a gate
+  {
+    const {g}=start(26),h=g.heroes[0],ev=g.collapseEvent;
+    g.heroes[1].hidden=true;ev.collapseEdgeX=0;h.x=120;h.y=210;
+    ev.obstacles=[
+      {kind:"gate",x:300,y:192,w:28,h:56,hitIds:new Set()},
+      {kind:"boulder",x:334,y:192,w:34,h:28,speed:100,hitIds:new Set()},
+    ];
+    ev.update(0.05,g);
+    assert(!ev.obstacles.some(o=>o.kind==="boulder"),"boulder must shatter against gate");
+  }
+
+  // 7. Online collapse snapshot preserves safeY and boostPad on guest
+  {
+    const {g:host}=start(26),{g:guest}=gameContext();
+    host.heroes[1].hidden=true;host.heroes[0].x=300;
+    host.collapseEvent.obstacles=[
+      {kind:"boostPad",x:258,y:170,w:24,h:80,hitIds:new Set()},
+      {kind:"lavaWave",x:300,y:166,w:26,h:88,safeY:244,hitIds:new Set()},
+    ];
+    guest.onlineRole="guest";
+    guest.applyOnlineSnapshot(JSON.parse(JSON.stringify(host.buildOnlineSnapshot([]))));
+    assert(guest.collapseEvent.obstacles.some(o=>o.kind==="boostPad"),"guest missing boostPad");
+    const lw=guest.collapseEvent.obstacles.find(o=>o.kind==="lavaWave");
+    assert(lw&&lw.safeY===244,"guest missing lavaWave safeY");
+  }
+
+  // 8. NetCoopManager.setMyHero("adm") blocked for guest/non-owner
+  {
+    const {g,w}=gameContext();
+    w.EldoriaAccount._session={mode:"guest",displayName:"Hooster323"};
+    g.netCoop.myHeroId="dravok";g.netCoop.setMyHero("adm");
+    assert.equal(g.netCoop.myHeroId,"dravok");
+    w.EldoriaAccount._session={mode:"account",username:"Hooster323",keyHex:"fixture"};
+    g.netCoop.role="guest";g.netCoop.setMyHero("adm");
+    assert.equal(g.netCoop.myHeroId,"dravok");
+    g.netCoop.role="host";g.netCoop.setMyHero("adm");
+    assert.equal(g.netCoop.myHeroId,"adm");
+  }
+
+  console.log("OK | 4.9.0: Andar 26 canto inferior desafiado, saltos justos, Runas de Impulso, Pontes de Basalto, pilar/pedra, rede e setMyHero ADM");
+}
+
 async function run(){
+  collapse490();
   cadence460();
   combos460();input460();contact460();
   sprites451();
