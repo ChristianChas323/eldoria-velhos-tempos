@@ -1,13 +1,24 @@
-# Eldoria • Velhos Tempos 5.7.0
+# Eldoria • Velhos Tempos 5.8.0
 
-## [▶ Jogar Eldoria 5.7.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.7.0)
+## [▶ Jogar Eldoria 5.8.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.8.0)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem quatro setores com dez andares cada (40/100 andares).
 
 - Para instalar, toque em **Instalar** no topo da página. No iPhone ou iPad, abra o Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v5.7.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v5.8.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## Nayel, o Arqueiro Espiritual · 5.8.0
+
+**31 de dezembro de 2026**
+
+Na seleção da dupla, escolha **Nayel** e toque no retrato **Jovem** ou **Adulto**. No teclado, **G** alterna os visuais. A escolha vale também para o parceiro. Em **Online**, cada jogador escolhe o visual do próprio Nayel. A campanha salva a aparência e as descobertas. Partidas antigas começam com o visual jovem.
+
+- **Caminhada e arco.** Cada idade tem 32 poses, incluindo oito passos e oito gestos de arco. A Estrelinha continua afastando inimigos e o Cofrinho mantém a coleta e os 50% de ouro extra.
+- **Horta.** Após cinco segundos parado em segurança, Nayel planta, rega e colhe repolhos. Mover ou atacar encerra a animação. A horta é decorativa.
+- **Descobertas.** Nas duas primeiras visitas a cada tipo de cenário, Nayel olha ao redor e se encanta. Enquanto ele anda, a expressão aparece junto ao personagem. Salas, paisagens novas e o Labirinto de Fauno têm contagens próprias.
+- **Pressão Gravitacional.** Ao usar a suprema, uma sequência de três cenas acompanha o gesto na parte inferior da tela por 1,55 s. A partida segue durante a conjuração. A cinemática respeita a idade escolhida e deixa livres os atalhos da HUD.
 
 ## Consumíveis Empilháveis, 3 Artefatos Ativos, HUD com Frames Dinâmicos e Gameplay PC/Mobile · 5.7.0
 

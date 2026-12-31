@@ -3460,9 +3460,9 @@ function gameplayHud570(){
   assert.equal(buf.slice(0,4).toString("ascii"),"RIFF","hud_frames.webp RIFF header");
   assert.equal(buf.slice(8,12).toString("ascii"),"WEBP","hud_frames.webp WEBP header");
   const swTxt=fs.readFileSync("sw.js","utf8");
-  assert(swTxt.includes("hud_frames.webp?v=5.7.0"),"sw.js must precache hud_frames.webp?v=5.7.0");
-  assert(swTxt.includes("eldoria-pwa-v5.7.0"),"sw.js cache bumped to v5.7.0");
-  assert(indexHtml.includes('"versionCode": 39, "versionName": "5.7.0"'),"versionCode 39 / 5.7.0");
+  assert(swTxt.includes("hud_frames.webp?v=5.8.0"),"sw.js must precache hud_frames.webp?v=5.8.0");
+  assert(swTxt.includes("eldoria-pwa-v5.8.0"),"sw.js cache bumped to v5.8.0");
+  assert(indexHtml.includes('"versionCode": 40, "versionName": "5.8.0"'),"versionCode 40 / 5.8.0");
 
   // 2. Stackable consumables (witchCard): 3 identical cards equipped + 4th stays in bag; gear stays blocked
   const ctx=start(),{g,w,modal}=ctx,I=w.ItemSystem,ar=w.Arsenal,h=g.heroes[0];
@@ -3615,7 +3615,129 @@ function gameplayHud570(){
   console.log("OK | 5.7.0: skillBuffer, cliques HUD (PLAYING/ROOM), _renderHUD dinâmico, retículo e pad mobile");
 }
 
+async function nayel580(){
+  const {w,g,key}=gameContext(), N=w.Nayel;
+  const sw=fs.readFileSync("sw.js","utf8");
+  for(const [name,width,height] of [["nayelPoses",1536,1536],["nayelFaces",640,320],["nayelGravity",1152,768]]){
+    const url=w.ELDORIA_ASSETS[name],buf=fs.readFileSync(url.split("?")[0]);
+    assert(sw.includes("./"+url));
+    assert.equal(buf.toString("ascii",8,12),"WEBP");
+    const extended=buf.toString("ascii",12,16)==="VP8X";
+    const dims=extended?[buf.readUIntLE(24,3)+1,buf.readUIntLE(27,3)+1]:[buf.readUInt16LE(26),buf.readUInt16LE(28)];
+    assert.deepEqual(dims,[width,height],name);
+  }
+  g._setState("SELECT");g._selectRosterHero("nayel");
+  assert.equal(g.nayelSkin,"young");
+  key("KeyG");g.update(.016);g.input.endFrame();key("KeyG",false);
+  assert.equal(g.nayelSkin,"adult");
+  g._handleCanvasClick(50,160);assert.equal(g.nayelSkin,"young");
+  g._handleCanvasClick(135,164);assert.equal(N.preference(),"adult");
+  g.soloNoAlly=true;g.aiEnabled=false;g.startNewRun();
+  const h=g.heroes[0], tick=(n=1,dt=1/60)=>{
+    for(let i=0;i<n;i++){g.time+=dt;g.update(dt);g.input.endFrame();}
+  };
+  g.enemies=[];g.dhampirSpawnTimer=g.dhampiraSpawnTimer=99;
+  assert.equal(h.nayel.skin,"adult");assert.equal(h.id,"nayel");
+  const seen=new Set(),draw=()=>N.frame(h,g.time,w.SoulArts.pose(h));
+  for(let i=0;i<149;i++){seen.add(draw());tick();}
+  for(const n of [16,17,18,19])assert(seen.has(n),"encantamento "+n);
+  assert.equal(h.nayel.awe,0);assert.equal(N.gardenTime(h),-1);
+  const gold=g.gold, shots=g.heroProjectiles.length;
+  const acting=new Set();
+  for(let i=0;i<570;i++){tick();acting.add(draw());}
+  for(const n of [20,21,22,23,24,25,26])assert(acting.has(n),"jardim "+n);
+  assert.equal(g.gold,gold);assert.equal(g.heroProjectiles.length,shots);
+  const walk=new Set();
+  key("KeyD");
+  for(let i=0;i<40;i++){tick();walk.add(draw());assert.equal(N.gardenTime(h),-1);}
+  key("KeyD",false);tick();
+  assert.deepEqual([...walk].sort(),[0,1,2,3,4,5,6,7]);
+  assert(h.x>155);
+  const save=JSON.parse(JSON.stringify(g._buildSaveDataObject()));
+  const re=gameContext().g;assert(re.loadSavedRun(save));re.update(.016);
+  assert.equal(re.heroes[0].nayel.skin,"adult");
+  assert.equal(re.heroes[0].nayel.awe,0,"retomar não repete a primeira passagem");
+  re.loadFloor(2);assert(re.heroes[0].nayel.awe>0);
+  re.loadFloor(3);assert.equal(re.heroes[0].nayel.awe,0);
+  re.loadFloor(11);assert(re.heroes[0].nayel.awe>0);
+  re.loadFloor(31);const a=re.heroes[0];assert(a.nayel.awe>0);a.nayel.awe=0;
+  re.s4.room=17;re.update(.016);assert(a.nayel.awe>0);
+  delete save.heroes[0].nayel;
+  const legacy=gameContext().g;assert(legacy.loadSavedRun(save));assert.equal(legacy.heroes[0].nayel.skin,"young");
+  const pair=gameContext().g;pair._setState("SELECT");pair.selectSlot=1;pair._selectRosterHero("nayel");
+  pair._handleCanvasClick(119,174);pair.startNewRun();assert.equal(pair.heroes[1].nayel.skin,"adult");
+  console.log("OK | Nayel jovem e adulto, controle por toque e G, parceiro, jardim, caminhada, descoberta, campanha e versão anterior");
+
+  for(const value of ["young","adult"]){
+    const t=gameContext(),game=t.g,hero=t.w.Nayel;
+    game.selectedHeroId="nayel";game.nayelSkin=value;game.startNewRun();
+    const archer=game.heroes[0];game.heroes[1].hidden=true;game.enemies=[];
+    const sprites={nayelPoses:{},companions:{},nayelFaces:{},nayelGravity:{}}, calls=[];
+    const ctx=game.ctx;ctx.drawImage=(...args)=>calls.push(args);
+    archer.invuln=0;
+    const shotFrames=new Set();
+    for(let k=1;k<=3;k++){
+      archer.state="idle";archer.attackCooldown=0;game.heroProjectiles=[];
+      assert(archer.tryAttack(game));assert.equal(game.heroProjectiles.length,k===3?3:1);
+      assert(game.heroProjectiles.every(p=>p.kind==="spiritArrow"&&p.vx===390));
+      for(let i=0;i<24;i++){
+        calls.length=0;archer.draw(ctx,0,sprites,game.time,true,false);
+        const cell=calls.find(c=>c[0]===sprites.nayelPoses);
+        assert(cell);assert.equal(cell[2]>=768,value==="adult");
+        assert.equal(calls.filter(c=>c[0]===sprites.companions).length,2);
+        shotFrames.add(archer.displayFrame);
+        game.update(1/60);game.time+=1/60;
+      }
+    }
+    for(let i=8;i<16;i++)assert(shotFrames.has(i),"gesto do arco "+i);
+    const balance=game.gold;game.addGold(20);assert.equal(game.gold,balance+30);
+    const enemy=game.spawnEnemy("skeleton",archer.x+50,archer.y);
+    enemy.hp=enemy.maxHp=5000;game.update(.02);
+    assert(archer.starRepelledUids.has(enemy.uid));assert(enemy.x>archer.x+90);
+    game.hitstop=0;archer.rage=100;archer.state="idle";
+    assert(archer.trySuper(game));assert.equal(game.hitstop,0);
+    assert.equal(game.vfx.cutIn,null);assert.equal(game.vfx.gravityScene.skin,value);
+    assert.equal(enemy.gravityTimer,5);assert.equal(game.state,"PLAYING");
+    assert(!archer.trySuper(game));
+    game.sprites=sprites;
+    const panels=new Set(),rects=[];ctx.translate=(x,y)=>rects.push([x,y]);
+    const x=archer.x;t.key("KeyD");
+    for(let i=0;i<89;i++){
+      game.update(1/60);game.time+=1/60;
+      calls.length=0;rects.length=0;hero.cinema(ctx,game);
+      const panel=calls.find(c=>c[0]===sprites.nayelGravity);
+      assert(panel);assert.equal(panel[1]<576,value==="adult");panels.add(panel[2]);
+      assert(rects[0][1]>=135&&rects[0][1]+65<239);
+    }
+    assert(archer.x>x,"movimento após a conjuração, com animação ainda visível");
+    assert.equal(panels.size,3);
+    assert(enemy.gravityTimer<4&&enemy.gravityTimer>3);
+    game.vfx.update(.2);assert.equal(game.vfx.gravityScene,null);
+  }
+  console.log("OK | As duas skins mantêm arco triplo, Estrelinha e +50% de ouro. Três cenas da gravidade sem pausa global");
+
+  const host=gameContext(),guest=gameContext(),aNet=host.g.netCoop,bNet=guest.g.netCoop;
+  try{
+    host.g.selectedHeroId="nayel";host.g.startNewRun();
+    await aNet.createRoom({isPublic:false});await until(()=>aNet.status==="playing","sala de Nayel");
+    guest.w.Nayel.choose(guest.g,"adult");bNet.setMyHero("nayel");
+    await bNet.joinRoom(aNet.roomCode);await until(()=>bNet.status==="playing","Nayel adulto em P2");
+    const other=host.g.heroes[1];assert.equal(other.nayel.skin,"adult");
+    assert.equal(host.g.heroes[0].nayel.skin,"young");
+    host.g.enemies=[];host.g.update(.05);
+    other.rage=100;assert(other.trySuper(host.g));aNet.tick(.1);
+    await until(()=>guest.g.vfx.gravityScene?.skin==="adult","cinemática online");
+    assert.equal(guest.g.heroes[0].nayel.skin,"young");
+    assert.equal(guest.g.heroes[1].nayel.skin,"adult");
+    assert(Math.abs(guest.g.heroes[1].piggyX-other.piggyX)<2);
+    assert(Math.abs(guest.g.heroes[1].starX-other.starX)<2);
+    assert(!JSON.stringify(host.g.buildOnlineSnapshot([]).h).includes('"visits"'));
+  }finally{bNet.leaveRoom(true,true);aNet.leaveRoom(true,true);}
+  console.log("OK | Dois Nayels na sala, visuais individuais, companheiros e cinemática para o convidado");
+}
+
 async function run(){
+  await nayel580();
   gameplayHud570();
   armory560();
   armory550();
