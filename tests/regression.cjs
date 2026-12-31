@@ -3062,22 +3062,25 @@ function click54(ctx,act,attrs={}){
 function armory540(){
   const ctx=start(),{g,w,modal}=ctx,I=w.ItemSystem,A=w.Arsenal,SS=w.SkillSystem;
   const make=(id,n)=>I.createItemInstance(id,n);
-  const all=h=>[...Object.values(h.equip).flat(),...h.bag].filter(Boolean).map(o=>o.uid).sort().join(",");
+  const all=(h,game=g)=>[...Object.values(h.equip).flat(),...h.bag,...(game.getOverflowBag?.(0)||[])].filter(Boolean).map(o=>o.uid).sort().join(",");
   for(const id of Object.keys(w.HERO_DEFS)){
     const h=new w.Hero(id,200,200,false);
-    g.heroes=[h];g.activeIdx=0;
-    h.bag=[make("helm_ferro"),make("helm_ferro"),make("helm_ferro",2),make("acc_anel_rubi"),make("art_anel_teleporte")];
-    g.modals.open("equip");
-    assert(modal.innerHTML.includes("Aplicar e equipar")&&modal.innerHTML.includes("×2"),id);
+    g.heroes=[h];g.activeIdx=0;g.generalBag=[];
+    const dup1=make("helm_ferro"),dup2=make("helm_ferro"),helm2=make("helm_ferro",2),ruby=make("acc_anel_rubi"),tele=make("art_anel_teleporte");
+    h.bag=[dup1,dup2,helm2,ruby,tele];
     assert.equal(A.stacks(h.bag.map(it=>({it}))).length,4);
-    assert.equal(new Set(I.getEquippedList(h.equip).map(t=>t.templateId)).size,I.getEquippedList(h.equip).length);
     const before=all(h);
+    g.modals.open("equip");
+    assert(modal.innerHTML.includes("Aplicar e equipar"),id);
+    assert.equal(g.getOverflowBag(0).length,2,id+" excess duplicates routed to overflow");
+    assert.equal(h.bag.length,3,id+" bag keeps 1 best copy per templateId");
+    assert.equal(new Set(I.getEquippedList(h.equip).map(t=>t.templateId)).size,I.getEquippedList(h.equip).length);
     const p=A.preview(h,h.bag);
-    if(id!=="adm")assert.equal(p.equip.helmet,h.bag[2]);
+    if(id!=="adm")assert.equal(p.equip.helmet,helm2);
     assert.equal(before,all(h));assert.equal(new Set(p.moves.map(m=>m.item.templateId)).size,p.moves.length);
     if(id==="emilia"){
       assert(!p.moves.some(m=>m.item.templateId==="acc_anel_rubi"));
-      click54(ctx,"inspect-item",{uid:h.bag[3].uid});
+      click54(ctx,"inspect-item",{uid:ruby.uid});
       assert(modal.innerHTML.includes("não melhoram as curas")&&modal.innerHTML.includes("Sem efeito"));
       assert(!modal.innerHTML.includes('data-mode="offense"'));
     }
@@ -3097,6 +3100,7 @@ function armory540(){
   console.log("OK | Armaria, pilhas, alertas e compra consciente na árvore dos 12 protagonistas e do ADM");
 
   const t=start(),h=t.g.heroes[0],sys=t.w.ItemSystem,ar=t.w.Arsenal;
+  t.g.generalBag=[];
   const hat=make("helm_ferro"),better=make("helm_ferro",3),reserve=make("boss_couraca_tita");
   reserve.manualReserve=true;h.equip.boots.cursed=true;
   const old=h.equip,active=h.equip.artifacts[0]=make("art_anel_teleporte");
@@ -3104,7 +3108,7 @@ function armory540(){
   h.bag=[hat,better,reserve,...["agua_mineral","boss_orbe_sabedoria","acc_anel_rubi","acc_anel_rubi","emilia_4",
     "art_sino_chamas","boot_vulcao","acc_anel_safira","tome_fogo"].map(id=>make(id))];
   assert(h.bag.every(Boolean));
-  const snapshot=all(h),money=t.g.gold,preview=ar.preview(h,h.bag,{mode:"guard"});
+  const snapshot=all(h,t.g),money=t.g.gold,preview=ar.preview(h,h.bag,{mode:"guard"});
   assert(preview.moves.length>1);assert.equal(preview.equip.boots,old.boots);
   assert.equal(preview.equip.armor,old.armor);assert.equal(preview.equip.artifacts[0],active);
   assert.equal(preview.equip.artifacts.filter(o=>o?.activeSkill).length,1);
@@ -3112,10 +3116,10 @@ function armory540(){
   assert(!preview.moves.some(m=>m.item.hero==="emilia"));
   t.g.modals.open("equip");click54(t,"ar-mode",{mode:"guard"});click54(t,"ar-apply");
   assert.equal(h.equip.helmet,better);assert.equal(h.skills.armoryFilter.mode,"guard");
-  assert.equal(t.g.gold,money);assert.equal(all(h),snapshot);assert.equal(h.hp,37);
-  assert.equal(h.bag.length,preview.bag.length);assert(ar.canUndo(h,h.bag));
+  assert.equal(t.g.gold,money);assert.equal(all(h,t.g),snapshot);assert.equal(h.hp,37);
+  assert(ar.canUndo(h,h.bag,t.g.getOverflowBag(0)));
   h.hp-=6;click54(t,"ar-undo");assert.equal(h.hp,31);assert.equal(h.energy,15);assert.equal(h.equip,old);
-  assert.equal(all(h),snapshot);
+  assert.equal(all(h,t.g),snapshot);
   ar.apply(t.g,0,{category:"gear",rarity:"incomum",query:"ruinas",mode:"guard",priority:"maxHp",auto:true});
   assert.equal(h.equip.helmet,better);assert.equal(h.equip.accessories.filter(Boolean).length,old.accessories.filter(Boolean).length);
   const next=make("helm_ferro",4);h.bag.push(next);
@@ -3272,11 +3276,12 @@ function armory550(){
   const gold=c.g.gold;
   const robe=make("emilia_3"),spare=make("helm_couro");
   for(const item of [robe,spare])c.g._collectLootDrop({item,ownerHeroIdx:0},doc);
-  assert(doc.bag.includes(robe)&&doc.bag.includes(spare));assert.equal(c.g.gold,gold);
+  assert(doc.bag.includes(robe)&&!doc.bag.includes(spare)&&c.g.getOverflowBag(0).includes(spare));assert.equal(c.g.gold,gold);
   const clinic=boticaria().g;assert(clinic.loadSavedRun(JSON.parse(JSON.stringify(c.g._buildSaveDataObject()))));
-  assert.equal(clinic.heroes[0].bag.length,2);
+  assert.equal(clinic.heroes[0].bag.length,1);
+  assert(clinic.getOverflowBag(0).some(x=>x.templateId==="helm_couro"));
   assert.notEqual(clinic.heroes[0].equip.vestes.templateId,"emilia_3");
-  console.log("OK | a mala manual de Emília guarda itens úteis e inferiores sem troca nem venda ao recarregar");
+  console.log("OK | a mala manual de Emília guarda itens úteis e envia cópias repetidas ao Geral sem venda ao recarregar");
 
   const other=make("art_anel_teleporte");partner.equip.artifacts[0]=other;
   g.modals.inspectUid=g.modals.pinnedUid=other.uid;g.modals.render();
@@ -3294,8 +3299,159 @@ function armory550(){
   console.log("OK | sem prévia de aliados, itens provisórios, comparações antigas ou pacotes alheios");
 }
 
+function armory560(){
+  // 1. media/armory_ui.webp valid RIFF/WEBP 512x384 & precached in sw.js
+  const swText=fs.readFileSync("sw.js","utf8");
+  assert(swText.includes("./media/armory_ui.webp?v=5.6.0"),"armory_ui.webp missing in sw.js");
+  const uiBuf=fs.readFileSync("media/armory_ui.webp");
+  assert(uiBuf.length>15000,"armory_ui.webp too small");
+  assert.equal(uiBuf.subarray(0,4).toString("ascii"),"RIFF");
+  assert.equal(uiBuf.subarray(8,12).toString("ascii"),"WEBP");
+
+  // 2. Baltazar Grayskin rename + inspector + search by "grayskin"
+  const ctx=start(),{w,g,modal}=ctx,I=w.ItemSystem,A=w.Arsenal;
+  const make=(id,n)=>I.createItemInstance(id,n);
+  assert.equal(w.HERO_DEFS.dravok.name,"BALTAZAR GRAYSKIN");
+  assert.equal(w.HERO_DEFS.dravok.shortName,"BALTAZAR");
+  const h=g.heroes[0];assert.equal(h.id,"dravok");
+  const baltWeapon=make("art_anom_dravok"),voltWeapon=make("volt_lamina_drop");
+  g.generalBag=[];h.bag=[baltWeapon,voltWeapon];
+  g.modals.open("equip");
+  assert(modal.innerHTML.includes("BALTAZAR GRAYSKIN"));
+  click54(ctx,"inspect-item",{uid:baltWeapon.uid});
+  assert(modal.innerHTML.includes("Exclusivo: BALTAZAR GRAYSKIN"));
+  assert(modal.innerHTML.includes("O que faz:")&&modal.innerHTML.includes("O que oferece:"));
+  click54(ctx,"inspect-item",{uid:voltWeapon.uid});
+  assert(modal.innerHTML.includes("Exclusivo: DRAVOK"));
+  g.modals.inspectUid=null;g.modals.bagSearch="grayskin";g.modals.render();
+  assert(modal.innerHTML.includes(baltWeapon.uid)&&!modal.innerHTML.includes(voltWeapon.uid));
+  g.modals.bagSearch="";
+  console.log("OK | 5.6.0: Baltazar Grayskin, selo Exclusivo, busca e atlas armory_ui.webp");
+
+  // 3. Strict anti-duplicate rule across multi-slot groups + upgrade replacement routes old to overflow
+  const r1=make("acc_anel_rubi"),r1dup=make("acc_anel_rubi"),r1up=make("acc_anel_rubi",2);
+  const w1=make("faca_osso"),w1dup=make("faca_osso");
+  const o1=make("orb_fogo"),o1dup=make("orb_fogo");
+  const a1=make("art_grilhao"),a1dup=make("art_grilhao");
+  const c1=make("card_nevoa"),c1dup=make("card_nevoa");
+  h.equip=I.createEmptyEquipment("dravok");
+  h.equip.accessories[0]=r1;h.equip.weapons[0]=w1;h.equip.orbs[0]=o1;h.equip.artifacts[0]=a1;h.equip.witchCards[0]=c1;
+  assert.equal(I.equipPlan(h,r1dup,null),null,"equal ring duplicate must be blocked");
+  assert.equal(I.equipPlan(h,r1dup,1),null,"equal ring in slot 2 must be blocked");
+  assert.equal(I.equipPlan(h,r1up,1),null,"upgraded ring in slot 2 must be blocked");
+  const upPlan=I.equipPlan(h,r1up,0);
+  assert(upPlan&&upPlan.index===0&&upPlan.old===r1,"upgraded ring must replace slot 0");
+  assert.equal(I.equipPlan(h,w1dup,1),null,"duplicate weapon blocked");
+  assert.equal(I.equipPlan(h,o1dup,1),null,"duplicate orb blocked");
+  assert.equal(I.equipPlan(h,a1dup,1),null,"duplicate artifact blocked");
+  assert.equal(I.equipPlan(h,c1dup,1),null,"duplicate card blocked");
+  h.bag=[r1up];
+  g.modals.render();
+  click54(ctx,"equip-bag",{uid:r1up.uid});
+  assert.equal(h.equip.accessories[0],r1up);
+  assert(g.getOverflowBag(0).includes(r1),"replaced lower copy must go to overflow");
+  console.log("OK | 5.6.0: bloqueio estrito de itens repetidos e substituição enviando cópia inferior ao Geral");
+
+  // 4. Loot/buy duplicate routing, salvage -> components -> forge+1 -> sell -> restore -> save/load + online privacy
+  g.generalBag=[];g.scrapComponents=0;
+  const lootDup=make("acc_anel_rubi");
+  g._collectLootDrop({item:lootDup,ownerHeroIdx:0},h);
+  assert(!h.bag.includes(lootDup)&&g.getOverflowBag(0).includes(lootDup));
+  g.gold=5000;g.soldStock={};
+  const bought=g.shopStock(1).find(it=>it.templateId==="orb_fogo");
+  if(bought){
+    g._setState("TAVERN");g.applyTrade(0,"buy",{id:"orb_fogo"});
+    assert(g.getOverflowBag(0).some(x=>x.templateId==="orb_fogo"),"bought duplicate routed to overflow");
+  }
+  const restoreTarget=make("acc_anel_safira");
+  g.generalBag.push(restoreTarget);
+  g.modals.render();
+  click54(ctx,"ar-tab",{tab:"scrap"});
+  assert(modal.innerHTML.includes("Inventário Geral · Lixo &amp; Componentes"));
+  click54(ctx,"ar-scrap-restore",{uid:restoreTarget.uid});
+  assert(h.bag.includes(restoreTarget)&&!g.generalBag.includes(restoreTarget));
+  const salvageCount=g.generalBag.length;assert(salvageCount>=1);
+  click54(ctx,"ar-salvage-all");
+  assert.equal(g.generalBag.length,0);
+  const compAfter=g.getComponents(0);assert(compAfter>0);
+  g.scrapComponents=100;
+  const lvBefore=r1up.upgradeLevel||0;
+  g.modals.render();
+  click54(ctx,"ar-forge-comp",{uid:r1up.uid});
+  assert.equal(r1up.upgradeLevel,lvBefore+1);assert(g.getComponents(0)<100);
+  const sellJunk=make("helm_couro");g.generalBag.push(sellJunk);
+  const goldBefore=g.gold;g.modals.render();
+  click54(ctx,"ar-sell-scrap",{uid:sellJunk.uid});
+  assert.equal(g.gold,goldBefore+I.getSellPrice(sellJunk));
+  const junkKeep=make("boot_viajante");g.generalBag.push(junkKeep);
+  const saved=JSON.parse(JSON.stringify(g._buildSaveDataObject()));
+  const restored=start().g;assert(restored.loadSavedRun(saved));
+  assert.equal(restored.getComponents(0),g.getComponents(0));
+  assert(restored.getOverflowBag(0).some(x=>x.uid===junkKeep.uid));
+  // Online privacy check for scrapBag/scrapComponents
+  const on=start(),[p1,p2]=on.g.heroes,net=on.g.netCoop;
+  p1.onlineSlotIdx=0;p2.onlineSlotIdx=1;
+  on.g.onlineRole="host";net.role="host";
+  const secret1=make("helm_ferro"),secret2=make("helm_cavaleiro");
+  p1.scrapBag=[secret1];p2.scrapBag=[secret2];
+  p1.skills.scrapComponents=17;p2.skills.scrapComponents=42;
+  net.players=[{slotIdx:0,peerId:"p0",isHost:true,itemFormat:1},{slotIdx:1,peerId:"p1",itemFormat:1}];
+  let pkt;net._sendToPeer=(id,msg)=>{if(id==="p1")pkt=JSON.parse(JSON.stringify(msg));};
+  net.broadcastFullRpgSync();
+  assert(!JSON.stringify(pkt).includes(secret1.uid),"P1 scrapBag leaked to P2");
+  assert(pkt.heroes[1].scrapBag.some(x=>(Array.isArray(x)?x[1]:x.uid)===secret2.uid));
+  assert.equal(pkt.heroes[0].skills.scrapComponents,undefined);
+  assert.equal(pkt.heroes[1].skills.scrapComponents,42);
+  console.log("OK | 5.6.0: Lixo & Componentes, desmontagem, forja por componentes, venda, resgate, save e privacidade online");
+
+  // 5. Attribute build switching ignores visual bag filter + shows before→after preview + slot filter + sort by attribute
+  const bCtx=start(),bh=bCtx.g.heroes[0];
+  bCtx.g.generalBag=[];
+  const hAtk=make("helm_cavaleiro"),hHp=make("helm_ferro"),hSpd=make("boot_vulcao"),hBasic=make("helm_couro",2);
+  hAtk.stats={atk:30,armorPct:4};hHp.stats={maxHp:120,armorPct:4};hSpd.stats={speed:28,armorPct:2};
+  bh.equip=I.createEmptyEquipment("dravok");
+  bh.equip.helmet=hBasic;
+  bh.bag=[hAtk,hHp,hSpd];
+  bCtx.g.modals.open("equip");
+  // Set a restrictive visual bag filter (weapons) — must NOT block Guided attribute build preview/apply!
+  bCtx.g.modals.bagCat="weapons";bCtx.g.modals.render();
+  click54(bCtx,"ar-attr-focus",{attr:"atk"});
+  assert(bCtx.modal.innerHTML.includes("ar-diff-grid")&&bCtx.modal.innerHTML.includes("ar-swap-list"),"preview diff grid must be visible before applying");
+  assert(bCtx.modal.innerHTML.includes(hAtk.name));
+  click54(bCtx,"ar-apply");
+  assert.equal(bh.equip.helmet,hAtk,"atk focus must equip hAtk even with visual filter active");
+  click54(bCtx,"ar-attr-focus",{attr:"maxHp"});
+  assert(bCtx.modal.innerHTML.includes("Prévia antes → depois"));
+  click54(bCtx,"ar-apply");
+  assert.equal(bh.equip.helmet,hHp,"maxHp focus must switch to hHp");
+  click54(bCtx,"ar-attr-focus",{attr:"speed"});click54(bCtx,"ar-apply");
+  assert.equal(bh.equip.boots,hSpd,"speed focus must equip hSpd");
+  // Reset visual filter, test slot filtering (empty & occupied) + sort by attribute
+  bCtx.g.modals.bagCat="all";
+  const ringTest=make("acc_anel_rubi");
+  bh.equip.helmet=hBasic;
+  bh.bag=[hAtk,hHp,ringTest];
+  bCtx.g.modals.render();
+  click54(bCtx,"ar-slot",{slot:"helmet", "slot-idx":"0"});
+  assert(bCtx.modal.innerHTML.includes(hAtk.uid)&&bCtx.modal.innerHTML.includes(hHp.uid));
+  assert(!bCtx.modal.innerHTML.includes("Mostrando apenas: <b>Acessórios"));
+  assert(bCtx.modal.innerHTML.includes("Mostrando apenas: <b>Capacete"));
+  assert(!bCtx.modal.innerHTML.includes('data-ui-act="equip-bag" data-uid="'+ringTest.uid+'"'),"non-helmet item must be hidden when helmet slot selected");
+  click54(bCtx,"ar-sort-attr",{attr:"atk"});
+  assert(bCtx.modal.innerHTML.indexOf(hAtk.uid)<bCtx.modal.innerHTML.indexOf(hHp.uid),"sort attr:atk puts higher atk item first");
+  click54(bCtx,"ar-slot-clear");
+  // Empty slot filter (vestes is empty)
+  click54(bCtx,"ar-slot",{slot:"vestes", "slot-idx":"0"});
+  assert(bCtx.modal.innerHTML.includes("Mostrando apenas: <b>Vestes"));
+  // Verify upgraded item keeps functional description + stats
+  assert(I.itemFunctionText(make("art_anel_teleporte",2)).includes("[Q]"));
+  assert(I.itemFunctionText(make("orb_gelo",2)).includes("lentidão"));
+  console.log("OK | 5.6.0: troca entre atributos sem bloqueio por filtro, prévia aberta, filtro por slot, ordenação e prévias +N");
+}
+
 
 async function run(){
+  armory560();
   armory550();
   armory540();martial540();
   bestiary530();chain530();

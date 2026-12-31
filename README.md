@@ -1,13 +1,24 @@
-# Eldoria • Velhos Tempos 5.5.0
+# Eldoria • Velhos Tempos 5.6.0
 
-## [▶ Jogar Eldoria 5.5.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.5.0)
+## [▶ Jogar Eldoria 5.6.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.6.0)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem quatro setores com dez andares cada (40/100 andares).
 
 - Para instalar, toque em **Instalar** no topo da página. No iPhone ou iPad, abra o Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v5.5.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v5.6.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## Armaria 2.0, Inventário Geral (Lixo & Componentes) e Baltazar Grayskin · 5.6.0
+
+**30 de dezembro de 2026** · Revisão profunda da **Armaria** com novos frames ilustrados (`media/armory_ui.webp`), organização avançada e controle rígido de duplicatas:
+
+- **Sem itens repetidos equipados:** nenhum personagem pode equipar duas peças do mesmo modelo simultaneamente (mesmo em armas, acessórios, orbes, artefatos ou cartas). Uma cópia **superior** (`+2` sobre `+0`, por exemplo) substitui a anterior no mesmo espaço; cópias iguais ou inferiores vão automaticamente para **Geral · Lixo & Componentes**.
+- **Inventário Geral (`Lixo & Componentes`):** itens repetidos e excedentes de saques, compras ou substituições saem automaticamente da mochila principal e vão para a aba **Geral · Lixo & Comp.** (compartilhada no modo offline; privada por jogador no cooperativo online). Lá você pode **desmontar** itens em **Componentes de Forja**, **forjar +1 direto na Armaria**, **resgatar** peças ou **vender** o lixo por ouro.
+- **Prévia completa antes de mudar de build:** os filtros visuais da mochila não bloqueiam mais a troca automática de atributos. No modo **Guiado**, há botões rápidos de **Foco por atributo** e uma grade aberta **`Atual → Nova Build (±Δ)`** listando todas as peças que vão trocar antes de clicar em **Aplicar e equipar**.
+- **Prévia de cada item e botão `Equipar` direto:** todos os itens exibem sempre **O que oferece** (atributos escalados, inclusive em itens `+1` a `+5`), **O que faz** (efeito, passiva ou habilidade `[Q]`) e uma mini-comparação contra o espaço atual. O botão **Equipar** (ou **Usar**/**Aprender**) aparece diretamente em cada peça compatível.
+- **Seleção por slot com molduras ornamentadas e organizador por atributo:** todos os espaços equipados e vazios exibem molduras douradas/bronze (`media/armory_ui.webp`). Clique em qualquer slot para listar **exclusivamente** itens daquele tipo na mochila, e use as pílulas ou o menu **Maior atributo** para ordenar do maior para o menor valor (`Ataque`, `Vida`, `Armadura`, `Crítico`, `Velocidade`, `Mana`, `Mana/s`, `Orbe`, `Fogo`, `Costas` ou `Ouro`).
+- **Baltazar Grayskin:** o draconiano de fogo (`dravok`) agora exibe o nome **BALTAZAR GRAYSKIN** na seleção de heróis, na Armaria e nos selos de exclusividade dos itens.
 
 ## Armaria • 5.5.0
 
