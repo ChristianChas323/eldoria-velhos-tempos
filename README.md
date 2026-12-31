@@ -1,13 +1,23 @@
-# Eldoria • Velhos Tempos 5.8.0
+# Eldoria • Velhos Tempos 5.9.0
 
-## [▶ Jogar Eldoria 5.8.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.8.0)
+## [▶ Jogar Eldoria 5.9.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.9.0)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem quatro setores com dez andares cada (40/100 andares).
 
 - Para instalar, toque em **Instalar** no topo da página. No iPhone ou iPad, abra o Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v5.8.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v5.9.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## Dhampira · Rosa do Eclipse · 5.9.0
+
+**31 de dezembro de 2026**
+
+Nos andares 1 a 4, uma rosa vermelha anuncia a chegada da Dhampira. Ela aponta para a vítima, fecha as asas e mergulha. Os espinhos acompanham o alvo e a rosa desabrocha no impacto. O desenho ao redor dos pés indica quem está em perigo e permite continuar se movendo.
+
+- Procure um abrigo **[F]** ou use invisibilidade. A marca desaparece se ela perder o alvo.
+- A Dhampira continua invulnerável. O aviso inicial dura 3,8 segundos e a preparação do ataque dura 0,85 segundo. O golpe continua letal, com o mesmo alcance e as mesmas proteções.
+- As 16 poses e os oito quadros do efeito também aparecem em grupo. O Dampiro mantém o ataque de garras e o combate de antes.
 
 ## Nayel, o Arqueiro Espiritual · 5.8.0
 

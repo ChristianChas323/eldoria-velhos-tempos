@@ -3460,9 +3460,9 @@ function gameplayHud570(){
   assert.equal(buf.slice(0,4).toString("ascii"),"RIFF","hud_frames.webp RIFF header");
   assert.equal(buf.slice(8,12).toString("ascii"),"WEBP","hud_frames.webp WEBP header");
   const swTxt=fs.readFileSync("sw.js","utf8");
-  assert(swTxt.includes("hud_frames.webp?v=5.8.0"),"sw.js must precache hud_frames.webp?v=5.8.0");
-  assert(swTxt.includes("eldoria-pwa-v5.8.0"),"sw.js cache bumped to v5.8.0");
-  assert(indexHtml.includes('"versionCode": 40, "versionName": "5.8.0"'),"versionCode 40 / 5.8.0");
+  assert(swTxt.includes("hud_frames.webp?v=5.9.0"),"sw.js must precache hud_frames.webp?v=5.9.0");
+  assert(swTxt.includes("eldoria-pwa-v5.9.0"),"sw.js cache bumped to v5.9.0");
+  assert(indexHtml.includes('"versionCode": 41, "versionName": "5.9.0"'),"versionCode 41 / 5.9.0");
 
   // 2. Stackable consumables (witchCard): 3 identical cards equipped + 4th stays in bag; gear stays blocked
   const ctx=start(),{g,w,modal}=ctx,I=w.ItemSystem,ar=w.Arsenal,h=g.heroes[0];
@@ -3736,7 +3736,93 @@ async function nayel580(){
   console.log("OK | Dois Nayels na sala, visuais individuais, companheiros e cinemática para o convidado");
 }
 
+function rose590(){
+  const {g,w}=start(1),h=g.heroes[0],a=w.DhampiraArt;
+  const path=w.ELDORIA_ASSETS.dhampira_frames;
+  assert(fs.readFileSync("sw.js","utf8").includes("./"+path));
+  const art=fs.readFileSync(path.split("?")[0]);
+  assert.equal(art.toString("ascii",12,16),"VP8X");
+  assert.deepEqual([art.readUIntLE(24,3)+1,art.readUIntLE(27,3)+1],[768,1152]);
+  const sprites=g.sprites={dhampira:{},dhampir:{},vfxDhampir:{}};
+  const frames=new Set(),ctx=g.ctx;
+  ctx.drawImage=(s,x,y,w,h,...dst)=>{
+    assert.equal(s,sprites.dhampira);
+    assert.equal(w,192);assert.equal(h,192);
+    assert(dst.every(Number.isFinite));frames.add(y/192*4+x/192);
+  };
+  const d=g.dhampira=new w.DhampiraProwler(412,200);
+  const draw=()=>d.draw(ctx,g.camX,sprites,g.time);
+  Object.assign(h,{x:100,y:200,invuln:0});
+  g.heroes[1].hidden=true;
+  a.warning(ctx,sprites.dhampira,0,3.8,true);
+  for(let i=0;i<31;i++){d.update(1/60,g);draw();}
+  assert.equal(d.state,"search");assert(Math.abs(d.x-353.1)<.001);
+  // The original sight range is exclusive at 225. Only an exposed hero is targeted.
+  d.x=325;d.y=h.y;d.update(.001,g);assert.equal(d.state,"search");
+  d.x=324;d.y=h.y;d.update(.001,g);
+  assert.equal(d.state,"telegraph");assert.equal(d.telegraphTimer,.85);assert.equal(d.targetHero,h);
+  const lives=h.lives;
+  for(let i=0;i<84;i++){draw();d.update(.01,g);}
+  assert.equal(d.state,"telegraph");assert.equal(d.x,324);
+  d.update(.011,g);assert.equal(d.state,"lunge");assert.equal(d.diveGap,186);
+  for(let i=0;i<38;i++){draw();d.update(.01,g);}
+  assert(Math.abs(d.x-137.8)<.001);assert.equal(h.lives,lives);
+  d.update(.01,g);assert.equal(h.lives,lives-1);assert(h.downed);
+  assert(!d.active);assert.equal(g.vfx.rose.mode,"hit");
+  assert(!g.vfx.spriteAnims.some(e=>e.sheetKey==="vfxDhampir"));
+  assert.equal(g.vfx.bats.length,0);
+  for(let i=0;i<90;i++){a.aftermath(ctx,g);g.vfx.update(.01);d.update(.01,g);}
+  assert.equal(h.lives,lives-1);assert.equal(g.vfx.rose,null);
+  for(let i=0;i<24;i++)assert(frames.has(i),"quadro "+i);
+  console.log("OK | Dhampira, 16 poses e 8 efeitos, alcance, preparação de 0,85 s, avanço e um só acerto letal");
+
+  for(const late of [false,true])for(const protection of ["hidingInAlcove","invisibleTimer"]){
+    const c=start(1),game=c.g,hero=game.heroes[0],enemy=new c.w.DhampiraProwler(hero.x+140,hero.y);
+    game.heroes[1].hidden=true;
+    hero.invuln=0;const hp=hero.hp,balance=game.gold,xp=hero.xp;
+    enemy.update(.01,game);enemy.update(late?.86:.84,game);
+    assert.equal(enemy.state,late?"lunge":"telegraph");
+    hero[protection]=protection==="invisibleTimer"?5:true;
+    enemy.update(.02,game);
+    assert.equal(enemy.active,!late);assert.equal(game.vfx.rose.mode,late?"retreat":"escape");
+    assert.equal(hero.hp,hp);
+    if(!late){
+      assert.equal(enemy.state,"search");assert.equal(enemy.targetHero,null);
+      for(let i=0;i<200;i++)enemy.update(.02,game);
+      assert(!enemy.active);assert.equal(game.gold,balance+18);assert.equal(hero.xp,xp+30);
+    }else assert.equal(game.gold,balance);
+    game.vfx.reset();assert.equal(game.vfx.rose,null);
+  }
+  const male=start(1),man=new male.w.DhampirProwler(140,200);
+  man.update(.02,male.g);
+  assert(male.g.enemies.some(e=>e.type==="dhampirHunter"));assert(!male.g.vfx.rose);
+  console.log("OK | Abrigo, invisibilidade, cancelamento no mergulho, recompensa única e combate do Dampiro");
+
+  const host=gameContext(),guest=gameContext(),server=host.g,remote=guest.g;
+  const players=["dravok","kirk"].map((heroId,slotIdx)=>({heroId,slotIdx}));
+  server.onlineRole="host";server.startOnlineHostRun(players);
+  remote.onlineRole="guest";remote.netCoop.mySlotIdx=1;
+  const events=[];
+  server.netCoop.recordEvent=ev=>events.push(ev);
+  server.heroes[0].invisibleTimer=5;
+  const victim=server.heroes[1];
+  victim.invuln=0;
+  const hunt=server.dhampira=new host.w.DhampiraProwler(victim.x+180,victim.y);
+  const sync=()=>remote.applyOnlineSnapshot(JSON.parse(JSON.stringify(server.buildOnlineSnapshot(events.splice(0)))));
+  hunt.update(.01,server);sync();
+  assert.equal(remote.dhampira.targetHero,remote.heroes[1]);
+  hunt.update(.86,server);hunt.update(.1,server);sync();
+  assert.equal(remote.dhampira.diveGap,142);assert.equal(remote.dhampira.state,"lunge");
+  for(let i=0;i<22;i++)hunt.update(.01,server);
+  sync();assert.equal(remote.dhampira,null);
+  assert.equal(remote.vfx.rose.mode,"hit");assert.equal(remote.vfx.rose.x,Math.round(victim.x));
+  assert.equal(remote.heroes[1].lives,victim.lives);
+  assert.equal(remote.heroes[0].lives,server.heroes[0].lives);
+  console.log("OK | Rosa do Eclipse em P2, alvo, mergulho e impacto sincronizados com o convidado");
+}
+
 async function run(){
+  rose590();
   await nayel580();
   gameplayHud570();
   armory560();
