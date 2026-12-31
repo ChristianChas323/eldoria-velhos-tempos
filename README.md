@@ -1,13 +1,23 @@
-# Eldoria • Velhos Tempos 5.9.0
+# Eldoria • Velhos Tempos 5.10.0
 
-## [▶ Jogar Eldoria 5.9.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.9.0)
+## [▶ Jogar Eldoria 5.10.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.10.0)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem quatro setores com dez andares cada (40/100 andares).
 
 - Para instalar, toque em **Instalar** no topo da página. No iPhone ou iPad, abra o Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v5.9.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v5.10.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## Hub Minigames & Eldoria Impostor (Offline Praga + Online Clássico) · 5.10.0
+
+**31 de dezembro de 2026** · Novo espaço separado **🎲 Minigames** (no menu inicial e no topo, totalmente fora da campanha principal — não altera ouro, progresso ou itens da masmorra), estreando **Eldoria Impostor**:
+
+- **Sem barra de vida, 13 habilidades exclusivas (`[Q]`):** todos os 12 heróis e o ADM possuem habilidades de investigação, fuga, proteção ou tranca adaptadas ao minigame (*Sopro Luminoso*, *Olhar das Sombras*, *Sensor Espiritual*, *Impulso das Fadas*, *Manto Espectral*, *Eco de Forma*, *Fenda de Retorno*, *Empurrão de Guarda*, *Runa de Verdade*, *Radar Orbital*, *Selo do Martelo*, *Soro Diagnóstico* e *Olho da Trindade*).
+- **Mapa exclusivo da Cidadela (8 salas):** *Salão do Conselho* (mesa de emergência), *Forja Arcana*, *Sala de Vigia* (**Espelhos de Vigia 2×2 ao vivo**), *Biblioteca Sombria*, *Casa dos Lampiões*, *Cripta dos Selos*, *Boticário* e *Prisão Rúnica* (com 3 Celas visuais), 4 dutos conectados, portas trancáveis e mini-tarefas interativas.
+- **Modo Offline — Praga Silenciosa:** 8 personagens em campo com 1 **Paciente Zero** secreto. A praga se contagia gradualmente (`limpo → incubando com esporos → infectado`). Complete tarefas para desbloquear as **3 Celas Rúnicas** e aprisione suspeitos (`[R]` ou Conselho `[E]`). **Consequências ao prender inocentes:** acelera a praga em `+25%`, exige `+1` tarefa extra para a próxima cela, dispara apagão de pânico (`15s`) e **3 erros causam o colapso da cidadela**.
+- **Modo Online — Impostor Clássico (2–8 jogadores):** salas públicas e privadas isoladas da masmorra (`mode: "impostor"`), privacidade estrita dos papéis nos pacotes de rede, abater (`[J]`), dutos e sabotagens (`[F]`: *Apagão* ou *Forja Crítica*), reportar corpos (`[R]`), debate com chat rápido/livre, votação com apuração e **cinemáticas exclusivas**.
+- **Arte, HUD e cinemáticas exclusivas:** `media/impostor_ui.webp` (molduras góticas, botões octogonais, sino, corneta, duto, cadeado, praga, pergaminho e espelho) e `media/impostor_cinematics.webp` (abertura, eliminação, **cela fria para inocente aprisionado** e **jaula rúnica dourada para impostor/infectado contido**), além de suporte completo ao **Pad mobile** com joystick analógico 360°.
 
 ## Dhampira · Rosa do Eclipse · 5.9.0
 

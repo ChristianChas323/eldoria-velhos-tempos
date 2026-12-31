@@ -3460,9 +3460,9 @@ function gameplayHud570(){
   assert.equal(buf.slice(0,4).toString("ascii"),"RIFF","hud_frames.webp RIFF header");
   assert.equal(buf.slice(8,12).toString("ascii"),"WEBP","hud_frames.webp WEBP header");
   const swTxt=fs.readFileSync("sw.js","utf8");
-  assert(swTxt.includes("hud_frames.webp?v=5.9.0"),"sw.js must precache hud_frames.webp?v=5.9.0");
-  assert(swTxt.includes("eldoria-pwa-v5.9.0"),"sw.js cache bumped to v5.9.0");
-  assert(indexHtml.includes('"versionCode": 41, "versionName": "5.9.0"'),"versionCode 41 / 5.9.0");
+  assert(/hud_frames\.webp\?v=\d+\.\d+\.\d+/.test(swTxt),"sw.js must precache hud_frames.webp");
+  assert(/eldoria-pwa-v\d+\.\d+\.\d+/.test(swTxt),"sw.js cache version tag present");
+  assert(/"versionCode":\s*\d+,\s*"versionName":\s*"\d+\.\d+\.\d+"/.test(indexHtml),"versionCode / versionName present");
 
   // 2. Stackable consumables (witchCard): 3 identical cards equipped + 4th stays in bag; gear stays blocked
   const ctx=start(),{g,w,modal}=ctx,I=w.ItemSystem,ar=w.Arsenal,h=g.heroes[0];
@@ -3821,7 +3821,235 @@ function rose590(){
   console.log("OK | Rosa do Eclipse em P2, alvo, mergulho e impacto sincronizados com o convidado");
 }
 
+async function impostorMinigame5100(){
+  // 1. Exclusive WebP assets, SW precache & version bump (v5.10.0 / versionCode 42)
+  const indexHtml=fs.readFileSync("index.html","utf8");
+  const swTxt=fs.readFileSync("sw.js","utf8");
+  const manifestTxt=fs.readFileSync("manifest.webmanifest","utf8");
+  for(const wp of ["media/impostor_ui.webp","media/impostor_cinematics.webp"]){
+    assert(fs.existsSync(wp),`${wp} must exist`);
+    const buf=fs.readFileSync(wp);
+    assert.equal(buf.slice(0,4).toString("ascii"),"RIFF",`${wp} RIFF header`);
+    assert.equal(buf.slice(8,12).toString("ascii"),"WEBP",`${wp} WEBP header`);
+  }
+  assert(swTxt.includes("impostor_ui.webp?v=5.10.0"),"sw.js precaches impostor_ui.webp?v=5.10.0");
+  assert(swTxt.includes("impostor_cinematics.webp?v=5.10.0"),"sw.js precaches impostor_cinematics.webp?v=5.10.0");
+  assert(swTxt.includes("eldoria-pwa-v5.10.0"),"sw.js cache version 5.10.0");
+  assert(indexHtml.includes('"versionCode": 42, "versionName": "5.10.0"'),"versionCode 42 / 5.10.0");
+  assert(manifestTxt.includes('"version": "5.10.0"'),"manifest version 5.10.0");
+  assert(indexHtml.includes('id="btn-minigames"'),"header btn-minigames present");
+
+  // 2. TITLE pill opens Minigames hub & campaign isolation on start/exit (+ owner ADM option)
+  const ctx=start(),{g,w,modal}=ctx;
+  g.gold=777;g.floor=3;
+  const snapHeroes=JSON.stringify(g.heroes.map(h=>({id:h.id,hp:h.hp,lv:h.level||1})));
+  const snapGold=g.gold,snapFloor=g.floor;
+  g._setState("TITLE");
+  g._handleCanvasClick(280,14);
+  assert.equal(g.modals.openType,"minigames","TITLE top-bar click opens minigames modal");
+  assert(modal.innerHTML.includes("Eldoria Impostor"),"minigames modal lists Eldoria Impostor");
+  assert(modal.innerHTML.includes("Offline")&&modal.innerHTML.includes("Online"),"minigames modal shows Offline and Online options");
+  assert(!modal.innerHTML.includes('data-id="adm"'),"non-owner does not see ADM in minigames modal");
+  const origOwner=w.V4.owner;
+  w.V4.owner=()=>true;
+  g.modals.render();
+  assert(modal.innerHTML.includes('data-id="adm"'),"owner sees ADM in minigames modal");
+  w.V4.owner=origOwner;
+  g.modals.close();
+  g.startImpostorOffline("dravok",{difficulty:"normal"});
+  assert.equal(g.state,"MINIGAME_IMPOSTOR","entered MINIGAME_IMPOSTOR");
+  assert(g.impostor,"impostor engine instance created");
+  // Complete task inside minigame, then exit and verify zero campaign mutation
+  g.impostor.completeTask(g.impostor.tasks[0].id,0);
+  g.exitImpostorMinigame();
+  assert.equal(g.state,"TITLE","exited cleanly to TITLE");
+  assert.equal(g.impostor,null,"impostor instance cleared");
+  assert.equal(g.gold,snapGold,"campaign gold untouched");
+  assert.equal(g.floor,snapFloor,"campaign floor untouched");
+  assert.equal(JSON.stringify(g.heroes.map(h=>({id:h.id,hp:h.hp,lv:h.level||1}))),snapHeroes,"campaign heroes untouched");
+
+  // 3. All 13 heroes (ROSTER_ORDER + adm) have unique skills & zero HP bars
+  const all13=[...w.RosterV7.ORDER,"adm"];
+  assert.equal(all13.length,13,"13 playable heroes expected");
+  const Imp=w.EldoriaImpostor;
+  for(const hid of all13){
+    assert(Imp.SKILLS[hid],`missing impostor skill for ${hid}`);
+    g.startImpostorOffline(hid,{difficulty:"normal"});
+    const imp=g.impostor;
+    imp.phase="PLAY";
+    const me=imp.me();
+    me.skillCd=0;
+    assert.equal(me.hp,undefined,`no HP bar field on ${hid}`);
+    assert.equal(me.maxHp,undefined,`no maxHp bar field on ${hid}`);
+    imp.trySkill(me.slotIdx);
+    g.exitImpostorMinigame();
+  }
+
+  // 4. Offline Silent Plague Mode mechanics
+  g.startImpostorOffline("dravok",{difficulty:"normal"});
+  const pl=g.impostor;
+  pl.phase="PLAY";
+  assert.equal(pl.players.length,8,"offline plague has 8 characters");
+  assert.equal(pl.players.filter(p=>p.plagueState==="infected").length,1,"starts with 1 secret Patient Zero");
+  assert.equal(pl.players.filter(p=>p.plagueState==="clean").length,7,"starts with 7 clean characters");
+  assert.equal(pl.unlockedCells,0,"0 unlocked cells at start");
+  // Contagion progresses: clean -> incubating -> infected
+  const pz=pl.players.find(p=>p.plagueState==="infected");
+  const nearClean=pl.players.find(p=>p!==pz&&!p.isHost&&p.plagueState==="clean");
+  nearClean.x=pz.x+16;nearClean.y=pz.y;
+  pz.spreadCd=0.05;
+  pl._tickPlague(0.2);
+  assert.equal(nearClean.plagueState,"incubating","nearby clean NPC becomes incubating");
+  nearClean.incubateTimer=0.05;
+  pl._tickPlague(0.2);
+  assert.equal(nearClean.plagueState,"infected","incubating NPC transitions to infected");
+  // Completing 2 tasks unlocks 1 Rune Cell
+  pl.completeTask(pl.tasks[0].id,0);
+  assert.equal(pl.unlockedCells,0,"1 task does not unlock cell yet");
+  pl.completeTask(pl.tasks[1].id,0);
+  assert.equal(pl.unlockedCells,1,"2 tasks unlock 1 Rune Cell");
+  // Imprisoning an innocent triggers consequences & cold innocent cutscene
+  const inn1=pl.players.find(p=>!p.isHost&&p.plagueState==="clean");
+  const rateBefore=pl.plagueRateMult,tpcBefore=pl.tasksPerCell;
+  pl._imprisonPlayer(inn1.slotIdx,"field");
+  assert.equal(pl.phase,"JAIL_CUTSCENE","enters JAIL_CUTSCENE on imprison");
+  assert.equal(pl.cutscene.wasInnocent,true,"innocent cutscene flagged");
+  assert(pl.plagueRateMult>rateBefore,"plague accelerates after innocent jailed");
+  assert(pl.tasksPerCell>tpcBefore,"tasksPerCell rises after innocent jailed");
+  assert(pl.panicDarkTimer>0,"panic blackout triggered after innocent jailed");
+  assert.equal(pl.innocentsJailed,1,"innocent mistake counter = 1");
+  // 3 mistakes = defeat (COLAPSO DA CIDADELA)
+  const cleanRem=pl.players.filter(p=>!p.isHost&&!p.jailed&&p.plagueState==="clean");
+  pl._imprisonPlayer(cleanRem[0].slotIdx,"field");
+  pl._imprisonPlayer(cleanRem[1].slotIdx,"field");
+  pl._checkWin();
+  assert.equal(pl.phase,"END","3 innocents jailed ends match");
+  assert.equal(pl.winner.title,"COLAPSO DA CIDADELA","defeat title on 3 innocent mistakes");
+  g.exitImpostorMinigame();
+
+  // Fresh Offline Plague win: imprisoning Patient Zero triggers non-innocent cutscene & victory
+  g.startImpostorOffline("emilia",{difficulty:"normal"});
+  const pl2=g.impostor;
+  pl2.phase="PLAY";
+  const pz2=pl2.players.find(p=>p.plagueState==="infected");
+  pl2._imprisonPlayer(pz2.slotIdx,"vote");
+  assert.equal(pl2.phase,"JAIL_CUTSCENE","imprisoning infected enters JAIL_CUTSCENE");
+  assert.equal(pl2.cutscene.wasInnocent,false,"infected cutscene flagged non-innocent");
+  pl2._checkWin();
+  assert.equal(pl2.phase,"END","0 active infected ends match");
+  assert.equal(pl2.winner.title,"PRAGA CONTIDA!","victory title when all infected contained");
+  g.exitImpostorMinigame();
+
+  // 5. Meeting & Voting: modal stays live over MINIGAME_IMPOSTOR, chat, tie skip, majority jail
+  g.startImpostorOffline("noctoris",{difficulty:"normal"});
+  const mv=g.impostor;
+  mv.phase="PLAY";
+  mv.unlockedCells=1;
+  mv.startMeeting(mv.me(),"emergency");
+  assert.equal(mv.phase,"MEETING","meeting phase active");
+  assert.equal(g.state,"MINIGAME_IMPOSTOR","game stays MINIGAME_IMPOSTOR during vote modal");
+  assert.equal(g.modals.openType,"impostor_vote","impostor_vote modal open");
+  mv.sendChat(0,"Suspeito na Forja!");
+  assert(mv.meeting.chat.some(c=>c.text.includes("Forja")),"chat message recorded");
+  // Tie test (1 vs 1 vote -> no jail)
+  const candA=mv.players[1],candB=mv.players[2];
+  mv.meeting.votes={[0]:candA.slotIdx,[1]:candB.slotIdx};
+  mv._resolveVotes();
+  assert.equal(mv.meeting.jailedSlot,"skip","tie results in skip / no jail");
+  // Majority vote test -> JAIL_CUTSCENE
+  mv.meeting.phase="vote";
+  mv.meeting.votes={[0]:candA.slotIdx,[1]:candA.slotIdx,[2]:candA.slotIdx};
+  mv._resolveVotes();
+  assert.equal(mv.meeting.jailedSlot,candA.slotIdx,"majority selects target");
+  mv.meeting.timer=0;
+  mv._tickMeeting(0.1);
+  assert.equal(mv.phase,"JAIL_CUTSCENE","majority vote transitions to JAIL_CUTSCENE");
+  g.exitImpostorMinigame();
+
+  // 6. Online Classic Mode via BroadcastChannel (room isolation, role secrecy, kill, report, vote RPC)
+  const {g:host}=start(26),{g:guest}=gameContext();
+  const ncH=host.netCoop,ncG=guest.netCoop;
+  ncH.createRoom({roomMode:"impostor",isPublic:true,maxPlayers:8,roomName:"Sala Impostor Teste"});
+  await until(()=>ncH.status==="lobby","impostor host lobby");
+  ncG.startDiscovery();
+  await until(()=>ncG.getPublicRooms("impostor").some(r=>r.roomCode===ncH.roomCode),"impostor room visible in impostor filter");
+  assert(!ncG.getPublicRooms("dungeon").some(r=>r.roomCode===ncH.roomCode),"impostor room hidden from dungeon filter");
+  ncG.joinRoom(ncH.roomCode);
+  await until(()=>ncG.status==="lobby"&&ncH.players.length===2,"guest joined impostor lobby");
+  ncH.startImpostorGame({impostorCount:1,fillBots:true,killCd:18});
+  await until(()=>host.state==="MINIGAME_IMPOSTOR"&&guest.state==="MINIGAME_IMPOSTOR","both entered MINIGAME_IMPOSTOR");
+  const hImp=host.impostor,gImp=guest.impostor;
+  // Deterministic role assignment: Host (slot 0) = impostor, Guest (slot 1) = innocent crew
+  hImp.players.forEach(p=>{p.role=p.slotIdx===0?"impostor":"crew";});
+  hImp.phase="PLAY";
+  ncH.sendImpostorSnapshots(true);
+  await until(()=>gImp.phase==="PLAY","guest synced PLAY phase");
+  // Strict role privacy: innocent guest snapshot MUST NEVER expose slot 0 as impostor
+  const secretSnap=hImp.buildNetSnapshotFor(1,999);
+  assert.equal(secretSnap.pl.find(x=>x.s===0).r,"crew","snapshot hides impostor role from innocent guest");
+  assert.equal(gImp.players.find(x=>x.slotIdx===0).role,"crew","guest does not know who impostor is");
+  // Impostor kill creates body & KILL_CUTSCENE
+  const victimBot=hImp.players.find(p=>p.isBot&&p.alive);
+  hImp.players[0].killCd=0;
+  hImp.players[0].x=victimBot.x+10;hImp.players[0].y=victimBot.y;
+  victimBot.cloakTimer=0;victimBot.wardTimer=0;
+  hImp.tryKill(0);
+  assert.equal(hImp.phase,"KILL_CUTSCENE","kill triggers KILL_CUTSCENE");
+  assert.equal(hImp.bodies.length,1,"body spawned after kill");
+  // Guest reports body & sends chat + vote via RPC
+  hImp.phase="PLAY";
+  hImp.players[1].x=victimBot.x+12;hImp.players[1].y=victimBot.y;
+  ncH.sendImpostorSnapshots(true);
+  await until(()=>gImp.bodies.length===1&&gImp.phase==="PLAY","guest sees body");
+  gImp.tryReportOrJail(1);
+  await until(()=>hImp.phase==="MEETING"&&gImp.phase==="MEETING","meeting synced on host and guest");
+  hImp.meeting.phase="vote";hImp.meeting.timer=30;
+  ncH.sendImpostorSnapshots(true);
+  await until(()=>gImp.meeting&&gImp.meeting.phase==="vote","guest sees vote phase");
+  gImp.sendChat(1,"Vi na cena do crime!");
+  await until(()=>hImp.meeting.chat.some(c=>c.text.includes("crime")),"guest chat RPC received by host");
+  // Guest votes Host (slot 0) via RPC; alive bots vote Host and host skips so all alive players voted
+  hImp.players.filter(p=>p.isBot&&p.alive).forEach(b=>{hImp.meeting.votes[b.slotIdx]=0;});
+  hImp.castVote(0,"skip");
+  gImp.castVote(1,0);
+  await until(()=>hImp.meeting&&hImp.meeting.phase==="tally","vote RPC resolved to tally");
+  hImp.meeting.timer=0;
+  hImp._tickMeeting(0.1);
+  await until(()=>hImp.phase==="JAIL_CUTSCENE"&&gImp.phase==="JAIL_CUTSCENE","JAIL_CUTSCENE synced to guest");
+  assert.equal(hImp.cutscene.wasInnocent,false,"voting impostor triggers impostor cutscene");
+  ncG.stopDiscovery();ncH.stopDiscovery();
+  ncG.leaveRoom(true);ncH.leaveRoom(true);
+  host.exitImpostorMinigame();guest.exitImpostorMinigame();
+
+  // 7. Canvas render smoke test across all phases & cam feed
+  const mockCtx=new Proxy({fillStyle:"",strokeStyle:"",font:"",textAlign:"",textBaseline:"",lineWidth:1,globalAlpha:1},{
+    get(target,prop){
+      if(prop in target)return target[prop];
+      if(prop==="measureText")return (s)=>({width:String(s).length*4.5});
+      return ()=>{};
+    },
+    set(target,prop,val){target[prop]=val;return true;}
+  });
+  g.startImpostorOffline("adm",{difficulty:"normal"});
+  const rImp=g.impostor;
+  for(const ph of ["INTRO","PLAY","KILL_CUTSCENE","JAIL_CUTSCENE","END"]){
+    rImp.phase=ph;
+    if(ph==="KILL_CUTSCENE")rImp.cutscene={kind:"kill",killerName:"A",victimName:"B",title:"ABATIDO!",sub:"Teste"};
+    if(ph==="JAIL_CUTSCENE"){
+      rImp.cutscene={kind:"jail",wasInnocent:true,name:"B",heroId:"kirk",sub:"INOCENTE!",detail:"Penalidade"};
+      rImp.render(mockCtx);
+      rImp.cutscene={kind:"jail",wasInnocent:false,name:"C",heroId:"irk",sub:"IMPOSTOR!",detail:"Contido"};
+    }
+    if(ph==="END")rImp.winner={team:"crew",title:"PRAGA CONTIDA!",sub:"Teste"};
+    rImp.render(mockCtx);
+  }
+  rImp.renderCamFeed(mockCtx,0);
+  g.exitImpostorMinigame();
+  console.log("OK | 5.10.0: hub Minigames, ADM dono, Eldoria Impostor (Offline Praga + Online Clássico, 13 skills, votação, sigilo e cinemáticas)");
+}
+
 async function run(){
+  await impostorMinigame5100();
   rose590();
   await nayel580();
   gameplayHud570();
