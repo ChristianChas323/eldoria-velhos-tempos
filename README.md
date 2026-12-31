@@ -1,13 +1,23 @@
-# Eldoria • Velhos Tempos 5.6.0
+# Eldoria • Velhos Tempos 5.7.0
 
-## [▶ Jogar Eldoria 5.6.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.6.0)
+## [▶ Jogar Eldoria 5.7.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.7.0)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem quatro setores com dez andares cada (40/100 andares).
 
 - Para instalar, toque em **Instalar** no topo da página. No iPhone ou iPad, abra o Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v5.6.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v5.7.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## Consumíveis Empilháveis, 3 Artefatos Ativos, HUD com Frames Dinâmicos e Gameplay PC/Mobile · 5.7.0
+
+**31 de dezembro de 2026** · Evolução completa de equipamentos ativos, interface em combate e resposta nos controles de PC e celular:
+
+- **Consumíveis e Cartas da Bruxa podem repetir:** `witchCard` e `consumable` agora estão liberados da regra antiduplicata — equipe até 3 cópias da mesma carta nos espaços `[1]`, `[2]` e `[3]`, e cópias excedentes permanecem na mochila (empilhadas com `×N`) em vez de ir para **Lixo & Componentes**. Equipamentos comuns (`elmo`, `armadura`, `armas`, `acessórios`, `orbes` e `artefatos`) continuam com bloqueio estrito de cópias repetidas.
+- **Todos os 3 artefatos ativos funcionam simultaneamente:** cada artefato equipado com habilidade ativa possui agora sua própria recarga independente e seu próprio multiplicador cumulativo de mana (`"art"`, `"art2"`, `"art3"`), acionáveis por **`[Q]` / `[4]`**, **`[5]`** e **`[6]`**, por clique direto na HUD ou pelos botões dinâmicos no **Pad mobile**. Inclui sincronização online de 7 espaços preservando a privacidade do inventário e correção de duração de clone na habilidade *Fenda Escarlate* (`crimsonRift`).
+- **Layout aprimorado na Armaria:** novo painel **Habilidades de Artefatos Ativas (`[Q/4] · [5] · [6]`)** exibindo até os 3 medalhões ativos com ícone, mana e recarga, selos de atalho **`Q/5/6`** nos artefatos e **`[1][2][3]`** nas Cartas da Bruxa.
+- **HUD dinâmica com novos frames ilustrados (`media/hud_frames.webp`):** molduras metálicas de retrato (com brilho dourado na Suprema pronta e tremor/flash ao sofrer dano), corações de rubi, barra de vida com rastro suave de dano (`hudHpTrail`), vinheta pulsante de vida baixa (`<28%`), contador de **Combo** elástico com cores por nível e barra de tempo, barra de chefe reposicionada acima do dock (sem sobrepor `[L]`), selo de setor com bússola e ícones ornamentados nas cartas, elemento, 3 artefatos e `[L]`.
+- **Jogabilidade mais imersiva (PC & Mobile):** buffer de habilidades de `0,14 s` durante a recuperação de ataques, retículo de chão no alvo mais próximo (destacando quando está na mesma faixa 2.5D), balões contextuais `[E]` sobre água/portas/escada/taverna, cliques funcionais na HUD em `PLAYING` e `ROOM` com cursor de mão no PC, e **Pad mobile** com grade mais espaçosa (`U, I, O, R`), faixa dinâmica exclusiva para até 3 artefatos ativos e joystick flutuante que acompanha o toque do polegar.
 
 ## Armaria 2.0, Inventário Geral (Lixo & Componentes) e Baltazar Grayskin · 5.6.0
 

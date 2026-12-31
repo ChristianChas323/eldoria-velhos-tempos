@@ -3111,7 +3111,7 @@ function armory540(){
   const snapshot=all(h,t.g),money=t.g.gold,preview=ar.preview(h,h.bag,{mode:"guard"});
   assert(preview.moves.length>1);assert.equal(preview.equip.boots,old.boots);
   assert.equal(preview.equip.armor,old.armor);assert.equal(preview.equip.artifacts[0],active);
-  assert.equal(preview.equip.artifacts.filter(o=>o?.activeSkill).length,1);
+  assert(preview.equip.artifacts.filter(o=>o?.activeSkill).length>=2,"multiple active artifacts allowed in v5.7.0");
   assert.equal(preview.equip.accessories.filter(o=>o?.templateId==="acc_anel_rubi").length,1);
   assert(!preview.moves.some(m=>m.item.hero==="emilia"));
   t.g.modals.open("equip");click54(t,"ar-mode",{mode:"guard"});click54(t,"ar-apply");
@@ -3302,7 +3302,7 @@ function armory550(){
 function armory560(){
   // 1. media/armory_ui.webp valid RIFF/WEBP 512x384 & precached in sw.js
   const swText=fs.readFileSync("sw.js","utf8");
-  assert(swText.includes("./media/armory_ui.webp?v=5.6.0"),"armory_ui.webp missing in sw.js");
+  assert(/\.\/media\/armory_ui\.webp\?v=\d+\.\d+\.\d+/.test(swText),"armory_ui.webp missing in sw.js");
   const uiBuf=fs.readFileSync("media/armory_ui.webp");
   assert(uiBuf.length>15000,"armory_ui.webp too small");
   assert.equal(uiBuf.subarray(0,4).toString("ascii"),"RIFF");
@@ -3344,7 +3344,8 @@ function armory560(){
   assert.equal(I.equipPlan(h,w1dup,1),null,"duplicate weapon blocked");
   assert.equal(I.equipPlan(h,o1dup,1),null,"duplicate orb blocked");
   assert.equal(I.equipPlan(h,a1dup,1),null,"duplicate artifact blocked");
-  assert.equal(I.equipPlan(h,c1dup,1),null,"duplicate card blocked");
+  const dupCardPlan=I.equipPlan(h,c1dup,1);
+  assert(dupCardPlan&&dupCardPlan.index===1,"duplicate witchCard consumable allowed in slot 1");
   h.bag=[r1up];
   g.modals.render();
   click54(ctx,"equip-bag",{uid:r1up.uid});
@@ -3450,7 +3451,172 @@ function armory560(){
 }
 
 
+function gameplayHud570(){
+  // 1. Asset integrity & SW precache
+  const indexHtml=fs.readFileSync("index.html","utf8");
+  const webpPath="media/hud_frames.webp";
+  assert(fs.existsSync(webpPath),"media/hud_frames.webp must exist");
+  const buf=fs.readFileSync(webpPath);
+  assert.equal(buf.slice(0,4).toString("ascii"),"RIFF","hud_frames.webp RIFF header");
+  assert.equal(buf.slice(8,12).toString("ascii"),"WEBP","hud_frames.webp WEBP header");
+  const swTxt=fs.readFileSync("sw.js","utf8");
+  assert(swTxt.includes("hud_frames.webp?v=5.7.0"),"sw.js must precache hud_frames.webp?v=5.7.0");
+  assert(swTxt.includes("eldoria-pwa-v5.7.0"),"sw.js cache bumped to v5.7.0");
+  assert(indexHtml.includes('"versionCode": 39, "versionName": "5.7.0"'),"versionCode 39 / 5.7.0");
+
+  // 2. Stackable consumables (witchCard): 3 identical cards equipped + 4th stays in bag; gear stays blocked
+  const ctx=start(),{g,w,modal}=ctx,I=w.ItemSystem,ar=w.Arsenal,h=g.heroes[0];
+  const make=(id,lv=0)=>I.createItemInstance(id,lv);
+  assert.equal(I.isStackableEquip(make("card_nevoa")),true);
+  assert.equal(I.isStackableEquip(make("helm_ferro")),false);
+  g.generalBag=[];
+  h.equip=I.createEmptyEquipment("dravok");
+  const c1=make("card_nevoa"),c2=make("card_nevoa"),c3=make("card_nevoa"),c4=make("card_nevoa");
+  const hf1=make("helm_ferro"),hf2=make("helm_ferro");
+  h.bag=[c1,c2,c3,c4,hf1,hf2];
+  assert(I.equipBagItem(h,h.bag,h.bag.indexOf(c1)),"equip card 1");
+  assert(I.equipBagItem(h,h.bag,h.bag.indexOf(c2)),"equip card 2");
+  assert(I.equipBagItem(h,h.bag,h.bag.indexOf(c3)),"equip card 3");
+  assert.equal(h.equip.witchCards.filter(x=>x&&x.templateId==="card_nevoa").length,3,"all 3 witchCard slots allow same card");
+  assert(I.equipBagItem(h,h.bag,h.bag.indexOf(hf1)),"equip helmet 1");
+  assert.equal(I.equipPlan(h,hf2,null),null,"duplicate helmet still blocked");
+  ar.routeExcess(g,0);
+  assert(h.bag.includes(c4),"4th witchCard must stay in bag, not overflow");
+  assert(!g.getOverflowBag(0).includes(c4),"4th witchCard must NOT be moved to Lixo & Componentes");
+  assert(g.getOverflowBag(0).includes(hf2),"duplicate helmet must move to Lixo & Componentes");
+  g.modals.open("equip");
+  g.modals.inspectUid=c4.uid;g.modals.render();
+  assert(!modal.innerHTML.includes("Cópia repetida já equipada — não pode equipar duas iguais."),"no duplicate warning for witchCard in inspector");
+  g.modals.close();
+  console.log("OK | 5.7.0: consumíveis (Cartas da Bruxa) empilháveis e equipamentos ainda sem duplicatas");
+
+  // 3. All 3 active artifacts work simultaneously with independent cooldowns & mana repeat stacks + crimsonRift bugfix
+  const a0=make("art_espelho_sombrio"),a1=make("art_ampulheta_cronos"),a2=make("art_sino_chamas");
+  h.equip.artifacts=[a0,a1,a2];
+  h.recalcStats();
+  h.energy=h.stats.maxMana=500;h.hp=h.stats.maxHp=400;
+  assert.equal(h.getEquippedActiveArtifacts().length,3,"3 active artifacts recognized");
+  const m0=h.getSkillSlotMeta("art"),m1=h.getSkillSlotMeta("art2"),m2=h.getSkillSlotMeta("art3");
+  assert(!m0.locked&&!m1.locked&&!m2.locked,"all 3 artifact metas unlocked");
+  assert.equal(m0.keyHint,"Q");assert.equal(m1.keyHint,"5");assert.equal(m2.keyHint,"6");
+  assert.notEqual(m0.label,m1.label);assert.notEqual(m1.label,m2.label);
+  assert.equal(m0.icon,a0.icon);assert.equal(m1.icon,a1.icon);assert.equal(m2.icon,a2.icon);
+  // Fire slot 0, slot 1, slot 2 independently
+  assert(h.tryArtifactSkill(g,0),"cast active artifact 0 [Q/4]");
+  assert(h.artSkillCds[0]>0&&h.artSkillCds[1]===0&&h.artSkillCds[2]===0,"independent CD on slot 0");
+  assert(h.tryArtifactSkill(g,1),"cast active artifact 1 [5]");
+  assert(h.artSkillCds[1]>0&&h.artSkillCds[2]===0,"independent CD on slot 1");
+  assert(h.tryArtifactSkill(g,2),"cast active artifact 2 [6]");
+  assert(h.artSkillCds[2]>0,"independent CD on slot 2");
+  // Independent repeat mana multiplier keys ("art", "art2", "art3")
+  assert.equal(h.getSkillSlotMeta("art").mult,2,"slot 0 repeat mult bumped to 2x");
+  assert.equal(h.getSkillSlotMeta("art2").mult,2,"slot 1 repeat mult bumped to 2x");
+  assert.equal(h.getSkillSlotMeta("art3").mult,2,"slot 2 repeat mult bumped to 2x");
+  h.artSkillCds=[0,0,0];h.artSkillCd=0;
+  assert(h.tryArtifactSkill(g,1),"second cast on slot 1");
+  assert.equal(h.getSkillSlotMeta("art").mult,2,"slot 0 mult untouched");
+  assert.equal(h.getSkillSlotMeta("art2").mult,4,"slot 1 mult independently climbed to 4x");
+  assert.equal(h.getSkillSlotMeta("art3").mult,2,"slot 2 mult untouched");
+  // Test crimsonRift bugfix (previously threw ReferenceError: h is not defined)
+  const irkHero=new w.Hero("irk",120,180,false);
+  irkHero.energy=300;irkHero.stats.maxMana=300;irkHero.stats.atk=20;
+  irkHero.equip.artifacts=[make("art_anom_irk"),null,null];
+  assert(irkHero.tryArtifactSkill(g,0),"crimsonRift must not throw undefined h.ultTime");
+  assert(irkHero.shadowClones.length>=1&&irkHero.shadowClones[0].life>0);
+  // Verify Emília also receives all 3 active artifact metas
+  const emHero=new w.Hero("emilia",120,180,false);
+  emHero.equip.artifacts=[make("art_espelho_sombrio"),make("art_ampulheta_cronos"),make("art_sino_chamas")];
+  assert(!emHero.getSkillSlotMeta("art").locked&&!emHero.getSkillSlotMeta("art2").locked&&!emHero.getSkillSlotMeta("art3").locked,"Emilia must see all 3 active artifact metas");
+  console.log("OK | 5.7.0: 3 artefatos ativos independentes, repeat mana isolado, crimsonRift corrigido e Emília ok");
+
+  // 4. Armory UI dock & zero old 1-artifact warning
+  g.modals.open("equip");
+  assert(modal.innerHTML.includes("Habilidades de Artefatos Ativas (3/3)"),"Armory shows 3/3 active artifact dock");
+  assert(modal.innerHTML.includes("[Q/4]")&&modal.innerHTML.includes("[5]")&&modal.innerHTML.includes("[6]"),"Armory dock keycaps");
+  assert(modal.innerHTML.includes("[1][2][3] repete"),"Armory witchCards repeat badge");
+  assert(!modal.innerHTML.includes("Só o primeiro artefato ativo responde ao [Q]"),"old single-artifact warning removed");
+  g.modals.close();
+
+  // 5. Keybindings & Online 7-slot skillMeta sync + privacy
+  const on=start(),[p1,p2]=on.g.heroes,net=on.g.netCoop;
+  p1.onlineSlotIdx=0;p2.onlineSlotIdx=1;
+  on.g.onlineRole="host";net.role="host";
+  p1.equip.artifacts=[make("art_espelho_sombrio"),make("art_ampulheta_cronos"),make("art_sino_chamas")];
+  p2.equip.artifacts=[make("art_anel_teleporte"),make("art_bussola_abissal"),make("art_espelho_sombrio")];
+  const snap=on.g.buildOnlineSnapshot([]);
+  assert.equal(snap.h[0].sm.length,7,"packSkillMeta packs 7 slots");
+  assert.equal(snap.h[0].sm[4][0],"ARTEF.");assert.equal(snap.h[0].sm[5][0],"ARTEF.");assert.equal(snap.h[0].sm[6][0],"ARTEF.");
+  const guest=start();
+  guest.g.onlineRole="guest";guest.g.netCoop.mySlotIdx=1;
+  guest.g.applyOnlineSnapshot(JSON.parse(JSON.stringify(snap)));
+  guest.g.heroes[1].equip.artifacts=p2.equip.artifacts.slice();
+  guest.g.applyOnlineSnapshot(JSON.parse(JSON.stringify(snap)));
+  assert.equal(guest.g.heroes[0].getSkillSlotMeta("art2").label,"ARTEF.","other player art2 stays private");
+  assert.equal(guest.g.heroes[1].getSkillSlotMeta("art2").label,p2.equip.artifacts[1].activeSkill.name.slice(0,8).toUpperCase(),"local guest art2 hydrated");
+  // Confirm PC keybindings
+  assert.equal(g.input._resolveAction("KeyQ",false),"artSkill");
+  assert.equal(g.input._resolveAction("Digit4",false),"artSkill");
+  assert.equal(g.input._resolveAction("Digit5",false),"artSkill2");
+  assert.equal(g.input._resolveAction("Digit6",false),"artSkill3");
+  console.log("OK | 5.7.0: dock da Armaria, atalhos [Q/4][5][6] e sincronização online de 7 slots com privacidade");
+
+  // 6. Combat feel (skillBuffer) + HUD clicks (PLAYING & ROOM) + _renderHUD dynamic states
+  const cCtx=start(),ch=cCtx.g.heroes[0];
+  ch.energy=ch.stats.maxMana=400;ch.hp=Math.floor(ch.stats.maxHp*0.2); // low-HP vignette active
+  ch.equip.artifacts=[make("art_espelho_sombrio"),make("art_ampulheta_cronos"),make("art_sino_chamas")];
+  ch.equip.witchCards=[make("card_nevoa"),make("card_nevoa"),make("card_nevoa")];
+  ch.artSkillCds=[0,0,0];ch.artSkillCd=0;
+  // Buffer sp1 while hero cannot act (mid-attack) — instant artifacts stay usable mid-combo!
+  const manaBeforeBuf=ch.energy;
+  ch.state="attack";ch.stateTimer=0.05;
+  cCtx.g.input.pressVirtual("sp1");
+  ch.update(0.016,cCtx.g.input,cCtx.g,ch);
+  cCtx.g.input.endFrame();
+  assert(ch.skillBuffer&&ch.skillBuffer.act==="sp1","skillBuffer captured during attack");
+  assert.equal(ch.energy,manaBeforeBuf,"buffered skill did not fire before recovery ended");
+  // Finish attack recovery (frame 1 transitions attack->idle; frame 2 fires buffered sp1 immediately)
+  ch.stateTimer=0;
+  ch.update(0.06,cCtx.g.input,cCtx.g,ch);
+  ch.update(0.016,cCtx.g.input,cCtx.g,ch);
+  assert(ch.energy<manaBeforeBuf,"buffered sp1 fired immediately after recovery");
+  assert.equal(ch.skillBuffer,null,"skillBuffer cleared after firing");
+  // Click HUD slots in PLAYING
+  ch.artSkillCds=[0,0,0];ch.artSkillCd=0;
+  cCtx.g._setState("PLAYING");
+  cCtx.g._handleCanvasClick(165,250);assert(ch.artSkillCds[0]>0,"HUD click slot 0 in PLAYING");
+  cCtx.g._handleCanvasClick(210,250);assert(ch.artSkillCds[1]>0,"HUD click slot 1 in PLAYING");
+  cCtx.g._handleCanvasClick(252,250);assert(ch.artSkillCds[2]>0,"HUD click slot 2 in PLAYING");
+  // Click HUD slots in ROOM
+  ch.artSkillCds=[0,0,0];ch.artSkillCd=0;
+  cCtx.g._setState("ROOM");
+  cCtx.g._handleCanvasClick(165,250);assert(ch.artSkillCds[0]>0,"HUD click slot 0 in ROOM");
+  cCtx.g._handleCanvasClick(210,250);assert(ch.artSkillCds[1]>0,"HUD click slot 1 in ROOM");
+  cCtx.g._handleCanvasClick(252,250);assert(ch.artSkillCds[2]>0,"HUD click slot 2 in ROOM");
+  // Dynamic _renderHUD smoke test with low HP, combo=12, hurt shake, 3 artifacts, 3 cards & boss
+  cCtx.g._setState("PLAYING");
+  cCtx.g.comboCount=12;cCtx.g.comboTimer=2.5;cCtx.g.comboPopTimer=0.2;cCtx.g.hudHurtShake=0.18;cCtx.g.hudHpTrail=0.85;
+  cCtx.g.enemies=[{alive:true,type:"iceBoss",x:200,y:ch.y,hp:120,maxHp:200,def:{isBoss:true,name:"Chefe Teste"},duel:{bar:1,total:3,open:1}}];
+  const rects=[];
+  const mockCtx=new Proxy({fillStyle:"",strokeStyle:"",font:"",textAlign:"",textBaseline:"",lineWidth:1,globalAlpha:1},{
+    get(target,prop){
+      if(prop in target)return target[prop];
+      if(prop==="measureText")return (s)=>({width:String(s).length*4.5});
+      if(prop==="fillRect")return (x,y,w,h)=>{rects.push({x,y,w,h,fill:target.fillStyle});};
+      return ()=>{};
+    },
+    set(target,prop,val){target[prop]=val;return true;}
+  });
+  cCtx.g._drawCombatReadability(mockCtx,ch);
+  cCtx.g._renderHUD(mockCtx,0);
+  // Confirm boss bar drawn cleanly above bottom dock (x>=235, w>=200 -> y=215..237, never touching y=241..265)
+  const bossPanels=rects.filter(r=>r.x===236&&r.w===236&&r.h===22);
+  assert(bossPanels.length>=1&&bossPanels.every(r=>r.y+r.h<=239),"boss HP panel must stay above bottom dock");
+  assert(indexHtml.includes('id="pad-arts-row"')&&indexHtml.includes('id="pad-art2"')&&indexHtml.includes('id="pad-art3"'),"mobile dynamic 3-artifact pad buttons present");
+  console.log("OK | 5.7.0: skillBuffer, cliques HUD (PLAYING/ROOM), _renderHUD dinâmico, retículo e pad mobile");
+}
+
 async function run(){
+  gameplayHud570();
   armory560();
   armory550();
   armory540();martial540();
