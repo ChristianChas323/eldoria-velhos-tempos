@@ -3822,7 +3822,7 @@ function rose590(){
 }
 
 async function impostorMinigame5100(){
-  // 1. Exclusive WebP assets, SW precache & version bump (v5.10.0 / versionCode 42)
+  // 1. Exclusive WebP assets, SW precache & version bump (v5.11.0 / versionCode 43)
   const indexHtml=fs.readFileSync("index.html","utf8");
   const swTxt=fs.readFileSync("sw.js","utf8");
   const manifestTxt=fs.readFileSync("manifest.webmanifest","utf8");
@@ -3832,11 +3832,11 @@ async function impostorMinigame5100(){
     assert.equal(buf.slice(0,4).toString("ascii"),"RIFF",`${wp} RIFF header`);
     assert.equal(buf.slice(8,12).toString("ascii"),"WEBP",`${wp} WEBP header`);
   }
-  assert(swTxt.includes("impostor_ui.webp?v=5.10.0"),"sw.js precaches impostor_ui.webp?v=5.10.0");
-  assert(swTxt.includes("impostor_cinematics.webp?v=5.10.0"),"sw.js precaches impostor_cinematics.webp?v=5.10.0");
-  assert(swTxt.includes("eldoria-pwa-v5.10.0"),"sw.js cache version 5.10.0");
-  assert(indexHtml.includes('"versionCode": 42, "versionName": "5.10.0"'),"versionCode 42 / 5.10.0");
-  assert(manifestTxt.includes('"version": "5.10.0"'),"manifest version 5.10.0");
+  assert(swTxt.includes("impostor_ui.webp?v=5.11.0"),"sw.js precaches impostor_ui.webp?v=5.11.0");
+  assert(swTxt.includes("impostor_cinematics.webp?v=5.11.0"),"sw.js precaches impostor_cinematics.webp?v=5.11.0");
+  assert(swTxt.includes("eldoria-pwa-v5.11.0"),"sw.js cache version 5.11.0");
+  assert(indexHtml.includes('"versionCode": 43, "versionName": "5.11.0"'),"versionCode 43 / 5.11.0");
+  assert(manifestTxt.includes('"version": "5.11.0"'),"manifest version 5.11.0");
   assert(indexHtml.includes('id="btn-minigames"'),"header btn-minigames present");
 
   // 2. TITLE pill opens Minigames hub & campaign isolation on start/exit (+ owner ADM option)
@@ -4048,7 +4048,109 @@ async function impostorMinigame5100(){
   console.log("OK | 5.10.0: hub Minigames, ADM dono, Eldoria Impostor (Offline Praga + Online Clássico, 13 skills, votação, sigilo e cinemáticas)");
 }
 
+async function kirk511(){
+  const {g,w,key}=gameContext(),K=w.Kirk;
+  const sw=fs.readFileSync("sw.js","utf8");
+  for(const id of ["kirkFaces","kirkPoses"]){
+    const url=w.ELDORIA_ASSETS[id];
+    assert(sw.includes("./"+url)&&fs.existsSync(url.split("?")[0]));
+  }
+  g._setState("SELECT");g._selectRosterHero("kirk");
+  assert.equal(g.kirkSkin,"classic");
+  key("KeyG");g.update(.016);g.input.endFrame();key("KeyG",false);assert.equal(g.kirkSkin,"mantle");
+  g._handleCanvasClick(44,169);assert.equal(g.kirkSkin,"classic");
+  g._handleCanvasClick(135,164);assert.equal(K.preference(),"mantle");
+  g.soloNoAlly=true;g.aiEnabled=false;g.startNewRun();
+  const h=g.heroes[0],seen=new Set();
+  assert.equal(h.kirk.skin,"mantle");
+  g.enemies=[];g.currentZoneIdx=g.zones.length;g.props=[];g.dhampirSpawnTimer=g.dhampiraSpawnTimer=99;
+  const tick=(n=1)=>{
+    for(let i=0;i<n;i++){
+      g.time+=1/60;g.update(1/60);g.input.endFrame();
+      seen.add(K.frame(h,g.time,w.SoulArts.pose(h)));
+    }
+  };
+  key("KeyD");tick(40);key("KeyD",false);
+  assert.deepEqual([...seen].sort(),[0,1,2,3,4,5,6,7]);
+  seen.clear();
+  const foe=g.spawnEnemy("skeleton",h.x+36,h.y);foe.hp=1;
+  g.input.pressVirtual("atk");tick();g.input.releaseVirtual("atk");tick(46);
+  assert(!foe.alive);assert.equal(h.kirk.bodies.join(),"skeleton");
+  assert([...seen].filter(n=>n>=8&&n<=15).length>=4);
+  g.lootDrops=[];const gold=g.gold;
+  tick(412);assert.equal(h.kirk.job?.kind,"body");assert.equal(g.gold,gold);
+  key("KeyD");tick(3);key("KeyD",false);
+  assert(!h.kirk.job);assert.equal(h.kirk.bodies.length,1);
+  seen.clear();tick(545);
+  assert(h.kirk.job?.t>3.6);assert.equal(g.gold,gold);
+  const midway=JSON.parse(JSON.stringify(g._buildSaveDataObject()));
+  assert(!midway.heroes[0].kirk.job);
+  tick(45);assert(g.gold>gold&&g.gold<=gold+4);assert.equal(h.kirk.bodies.length,0);
+  for(let i=16;i<=27;i++)assert(seen.has(i),"busca "+i);
+  const paid=g.gold;
+  tick(601);assert.equal(g.gold,paid);
+  const re=gameContext().g;assert(re.loadSavedRun(midway));
+  assert.equal(re.heroes[0].kirk.skin,"mantle");assert.equal(re.heroes[0].kirk.bodies.join(),"skeleton");
+  assert(!re.heroes[0].kirk.job);
+  delete midway.heroes[0].kirk;
+  const legacy=gameContext().g;assert(legacy.loadSavedRun(midway));assert.equal(legacy.heroes[0].kirk.skin,"classic");
+  console.log("OK | Kirk, escolha de traje, 8 passos, ataque, olhar, busca interrompida e 1–4 moedas por abate, campanha anterior");
+
+  const chest={x:h.x+28,y:h.y,type:"chest",hp:2,alive:true};
+  g.props=[chest];h.still=0;
+  let loot=[];
+  const collect=g._collectLootDrop.bind(g);
+  g._collectLootDrop=(d,owner)=>{loot.push(d);return collect(d,owner);};
+  tick(484);assert.equal(h.kirk.job?.kind,"chest");assert.equal(loot.length,0);
+  chest.alive=false;tick();assert(!h.kirk.job);assert.equal(loot.length,0);
+  chest.alive=true;tick(590);
+  assert.equal(loot.length,1);assert.equal(chest.hp,2);assert(chest.alive);
+  assert.equal(loot[0].ownerHeroIdx,0);assert(w.ItemSystem.acceptsDrop("kirk",loot[0].item));
+  tick(610);assert.equal(loot.length,1);
+  const saved=JSON.parse(JSON.stringify(g._buildSaveDataObject()));
+  const again=gameContext().g;assert(again.loadSavedRun(saved));
+  assert.deepEqual([...again.heroes[0].kirk.used],[...h.kirk.used]);
+  const pair=gameContext().g;pair._setState("SELECT");pair._selectRosterHero("nayel");
+  pair.selectSlot=1;pair._selectRosterHero("kirk");pair._handleCanvasClick(119,174);pair.startNewRun();
+  const [ally,rogue]=pair.heroes;assert.equal(rogue.kirk.skin,"mantle");
+  for(const p of pair.heroes)Object.assign(p,{x:120,y:199,state:"idle",hidden:false,isAI:false,still:6});
+  pair.enemies=[];pair.props=[];
+  const aGold=pair.purse(ally).gold,original=JSON.stringify(ally.bag);
+  K.tick(pair,.02);assert.equal(rogue.kirk.job?.kind,"ally");
+  ally.still=0;K.tick(pair,.02);assert(!rogue.kirk.job);assert.equal(rogue.kirk.used.length,0);
+  rogue.still=ally.still=6;K.tick(pair,.1);
+  for(let i=0;i<44;i++)K.tick(pair,.1);
+  assert.equal(rogue.kirk.used.length,1);assert.equal(JSON.stringify(ally.bag),original);assert.equal(pair.purse(ally).gold,aGold);
+  const otherFoe=pair.spawnEnemy("skeleton",200,201);
+  pair.killEnemy(otherFoe,ally);assert.equal(rogue.kirk.bodies.length,0);
+  const own=pair.spawnEnemy("skeleton",200,201);pair.killEnemy(own,rogue);
+  pair.enemies=[];rogue.still=6;for(let i=0;i<51;i++)K.tick(pair,.1);assert.equal(rogue.kirk.job?.kind,"body");
+  rogue.hitFlash=.16;K.tick(pair,.05);assert(!rogue.kirk.job);assert.equal(rogue.kirk.bodies.length,1);
+  console.log("OK | Kirk, baú intacto, um item extra por alvo, aliado AFK sem perdas, abate do parceiro e interrupção por dano");
+
+  const host=gameContext(),guest=gameContext(),aNet=host.g.netCoop,bNet=guest.g.netCoop;
+  try{
+    host.g.selectedHeroId="kirk";host.g.startNewRun();
+    await aNet.createRoom({isPublic:false});await until(()=>aNet.status==="playing","sala de Kirk");
+    guest.w.Kirk.choose(guest.g,"mantle");bNet.setMyHero("kirk");
+    await bNet.joinRoom(aNet.roomCode);await until(()=>bNet.status==="playing","Kirk em P2");
+    const server=host.g,[p1,p2]=server.heroes;
+    assert.equal(p1.kirk.skin,"classic");assert.equal(p2.kirk.skin,"mantle");
+    server.props=[];server.enemies=[];p2.still=6;p1.still=0;
+    p2.kirk.bodies.push("skeleton");host.w.Kirk.tick(server,.1);aNet.tick(.1);
+    await until(()=>guest.g.heroes[1]?.kirk?.job?.kind==="body","animação de P2 no convidado");
+    assert.equal(guest.g.heroes[1].kirk.skin,"mantle");assert.equal(guest.g.heroes[1].kirk.bodies.length,0);
+    const b1=server.purse(p1).gold,b2=server.purse(p2).gold;
+    for(let i=0;i<43;i++)host.w.Kirk.tick(server,.1);
+    const delta=server.purse(p2).gold-b2;
+    assert(delta>=1&&delta<=4);assert.equal(server.purse(p1).gold,b1);
+    assert.equal(p2.kirk.bodies.length,0);
+  }finally{bNet.leaveRoom(true,true);aNet.leaveRoom(true,true);}
+  console.log("OK | Dois Kirks com trajes distintos, animação sincronizada e crédito exclusivo na carteira de P2");
+}
+
 async function run(){
+  await kirk511();
   await impostorMinigame5100();
   rose590();
   await nayel580();

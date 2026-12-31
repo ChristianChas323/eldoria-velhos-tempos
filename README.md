@@ -1,13 +1,21 @@
-# Eldoria • Velhos Tempos 5.10.0
+# Eldoria • Velhos Tempos 5.11.0
 
-## [▶ Jogar Eldoria 5.10.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.10.0)
+## [▶ Jogar Eldoria 5.11.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.11.0)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem quatro setores com dez andares cada (40/100 andares).
 
 - Para instalar, toque em **Instalar** no topo da página. No iPhone ou iPad, abra o Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v5.10.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v5.11.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## Kirk · Manto Negro · 5.11.0
+
+**31 de dezembro de 2026** · Selecione Kirk e toque no retrato de **Clássico** ou **Manto Negro**. No teclado, use **G** para alternar. Na sala online, escolha o traje junto ao herói. Cada visual tem 32 poses e quatro expressões. A escolha fica salva e acompanha o personagem na partida.
+
+- Depois de 5 segundos parado em segurança, Kirk olha ao redor. Se tiver abatido uma criatura, ele se ajoelha, vasculha os pertences e guarda **1 a 4 moedas comuns** ao concluir a busca de 4,4 segundos. Cada abate rende uma busca.
+- A até 56 pixels de um baú, caixa comum ou aliado parado há 5 segundos, Kirk prioriza o alvo mais próximo e encontra um **item extra** para a própria bolsa. Cada alvo rende um item por andar. O recipiente continua disponível e o aliado conserva todos os pertences.
+- Mover-se, entrar em combate ou perder o alvo interrompe a busca. A oportunidade continua disponível. No cooperativo, o anfitrião confirma cada recompensa.
 
 ## Hub Minigames & Eldoria Impostor (Offline Praga + Online Clássico) · 5.10.0
 
