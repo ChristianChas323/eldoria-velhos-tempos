@@ -2859,6 +2859,7 @@ function powder520(){
   g.enemies=[];g.zones[0].cleared=true;g.currentZoneIdx=1;
   S.traverseDoor(g,g.s4.doors[0]);
   const p=g.props.find(p=>p.s4Prop&&p.explosive);
+  for(const b of g.props)if(b!==p&&b.explosive)b.alive=false; // isolate single-fuse timing
   const [h,ally]=g.heroes;
   const events=[];g.audio={sfx:n=>events.push(n)};
   for(const hero of [h,ally]){
@@ -2895,7 +2896,132 @@ function powder520(){
   console.log("OK | 5.2.0 • pavio de 3 s, área, sons, aliados, inimigos, sala, saída no último instante, salvamento e rede");
 }
 
+function bestiary530(){
+  const {g,w,key}=start(31), S=w.Sector4,V=w.Vale;
+  const h=g.heroes[0], creatures=new Set(), skills=new Set(), fixtures=new Set(), mimic=new Set(), marks=new Set();
+  const press=()=>{key("KeyE");g.update(.016);key("KeyE",false);g.input.endFrame();};
+  for(const [name,rows] of [["s4Beasts",10],["s4Objects",7]]){
+    const path=w.ELDORIA_ASSETS[name];
+    assert(fs.readFileSync("sw.js","utf8").includes("./"+path));
+    const b=fs.readFileSync(path.split("?")[0]);
+    assert.equal(b.toString("ascii",12,16),"VP8X");
+    assert(b[20]&16);
+    assert.equal(b.readUIntLE(24,3)+1,8*224);assert.equal(b.readUIntLE(27,3)+1,rows*224);
+  }
+  function visit(n){
+    const s=g.s4,p=s.fixture,r=V.rooms[n],chest=g.props.find(o=>o.type==="chest");
+    assert.equal(s.room,n);assert.equal(p.art,n);fixtures.add(r.item);
+    assert(p.x>0&&p.x<g.floorCfg.worldLen);
+    const pair=g.enemies.filter(e=>e.alive&&e.def.valeIndex!=null);
+    assert.deepEqual(Array.from(pair,e=>e.def.valeIndex).sort((a,b)=>a-b),[n*2,n*2+1]);
+    h.invuln=0;h.x=p.x;h.y=p.y;h.vx=42;h.vy=0;
+    g.camX=Math.max(0,p.x-175);
+    for(const e of pair){
+      creatures.add(e.def.name);skills.add(e.def.technique||e.def.valeSkill);
+      e.x=h.x+54;e.y=h.y;
+      V.cast(g,e,h);assert(e.valeGlow>0);
+    }
+    s.marks=[];s.flights=[];
+    if(n===29)h.vx=0;
+    V.environment(g,h);
+    assert(s.marks.length>0,r.hint);
+    marks.add(JSON.stringify(s.marks.map(m=>[m.kind,m.x-g.camX,m.y,m.rx,m.ry,m.duration])));
+    for(const m of s.marks)assert([m.x,m.y,m.rx,m.ry,m.duration].every(Number.isFinite));
+    h.invuln=60;
+    V.tick(g,3.2);s.marks=[];
+    assert(S.tryInteract(g,h,g.input),r.item);
+    assert(p.used);assert(!S.tryInteract(g,h,g.input));
+    if(chest){
+      h.x=chest.x;h.y=chest.y;
+      assert(S.tryInteract(g,h,g.input));assert(!chest.alive);
+      if(r.chest===6){
+        const e=g.enemies.at(-1);
+        assert(e.def.valeIndex>=76);mimic.add(e.type);V.cast(g,e,h);
+      }
+    }
+    V.tick(g,3.3);
+    for(const e of g.enemies)assert(Number.isFinite(e.hp));
+  }
+  for(let floor=31;floor<=40;floor++){
+    g.loadFloor(floor);
+    const boss=g.zones[0].isBoss;
+    if(boss)g._spawnWave(g.zones[0],0);
+    visit(floor-31);
+    if(boss){
+      const e=g.enemies.find(e=>e.def.isBoss);
+      for(let j=2;j<=e.duel.total;j++){e.duel.change=0;w.Fights.next(e,g);visit(floor===35?35:34+j);}
+    }
+  }
+  for(let i=0;i<25;i++){
+    g.loadFloor(33);g.enemies=[];g.zones[0].cleared=true;g.currentZoneIdx=1;
+    g.s4.route[5]=i;assert(S.traverseDoor(g,g.s4.doors[0]));
+    // A forced route uses the same grouping as layout() on a normal run.
+    const z=g.zones[1];V.wave(z,i+10);z.waves[0].splice(2);g._spawnWave(z,0);
+    visit(i+10);
+  }
+  assert.equal(creatures.size,76);assert.equal(skills.size,76);assert.equal(fixtures.size,38);
+  assert.equal(mimic.size,4);assert.equal(marks.size,38);
+  for(let floor=31;floor<=40;floor++){
+    g.loadFloor(floor);
+    for(const [i,z] of g.zones.entries()){
+      if(i)S.traverseDoor(g,g.s4.doors[i-1]);
+      const pair=new Set(z.waves.flat().map(e=>w.ENEMY_DEFS[e.type].valeIndex).filter(n=>n!=null));
+      assert.equal(pair.size,2);assert([...pair].every(n=>Math.floor(n/2)===g.s4.room));
+    }
+  }
+  g.loadFloor(31);g.enemies=[];h.x=g.s4.fixture.x;h.y=g.s4.fixture.y;press();
+  assert(g.s4.fixture.used);
+  const reload=gameContext().g;
+  assert(reload.loadSavedRun(JSON.parse(JSON.stringify(g._buildSaveDataObject()))));assert(reload.s4.fixture.used);
+  console.log("OK | 5.3.0 • 38 encontros, 76 moradores, 4 mímicos, artes, poderes, baús, uso único de móveis e retomada");
+}
+
+function chain530(){
+  const {w,g}=start(39),V=w.Vale,S=w.Sector4,h=g.heroes[0];
+  g.enemies=[];h.x=40;
+  const [a,b,c]=g.props.filter(o=>o.explosive);
+  a.x=420;b.x=562;c.x=686;a.y=b.y=c.y=201;
+  g.damageProp(a,1,h);g._tickHazardsAndLoot(1.47);assert(!b.fuse);
+  g._tickHazardsAndLoot(.02);assert.equal(b.fuse,3);assert(!c.fuse);
+  g._tickHazardsAndLoot(1.31);assert.equal(c.fuse,3);
+  g._tickHazardsAndLoot(.2);assert(!a.alive&&b.alive&&c.alive);
+  const saved=JSON.parse(JSON.stringify(g._buildSaveDataObject())),reload=gameContext().g;
+  assert(reload.loadSavedRun(saved));assert.equal(reload.props.find(o=>o.id===c.id).fuse,2.8);
+  g._tickHazardsAndLoot(1.5);assert(!b.alive&&c.alive);
+  g._tickHazardsAndLoot(1.3);assert(!c.alive);
+  g.loadFloor(31);g.enemies=[];
+  const [one,two]=g.props.filter(o=>o.explosive);
+  one.x=250;two.x=393;one.y=two.y=200;
+  g.damageProp(two,1,h);g._tickHazardsAndLoot(2.99);assert(!one.fuse);
+  one.x=two.x-82;g._tickHazardsAndLoot(.01);assert.equal(one.fuse,3);assert(!two.alive);
+  g.damageProp(one,1,h);assert.equal(one.fuse,3);
+  const e=g.spawnEnemy("vale1",218,189);
+  h.x=108;h.y=213;h.invuln=0;e.valeCd=0;e.update(.02,g);
+  assert.equal(g.s4.flights.length,1);
+  S.tick(g,.4);
+  const guest=gameContext().g;guest.onlineRole="guest";guest.netCoop.mySlotIdx=1;
+  const sync=()=>guest.applyOnlineSnapshot(JSON.parse(JSON.stringify(g.buildOnlineSnapshot([]))));
+  sync();
+  assert.equal(guest.enemies[0].def.valeIndex,1);
+  assert.equal(guest.s4.flights[0].t,.4);
+  S.tick(guest,1);assert.equal(guest.s4.flights[0].t,.4);
+  S.tick(g,.61);assert.equal(g.s4.flights.length,0);
+  assert(g.props.some(p=>p.explosive&&p.alive&&p.x===108&&p.fuse===3));
+  sync();assert(!guest.s4.flights.length);
+  assert(guest.props.some(p=>p.alive&&p.x===108&&p.fuse===3));
+  V.enter(g,20);const p=g.s4.fixture;h.x=p.x;h.y=p.y;
+  for(const b of g.props)if(b.explosive)g.damageProp(b,1,h);
+  assert(S.tryInteract(g,h,g.input));g._tickHazardsAndLoot(3.1);
+  assert(g.props.every(b=>!b.explosive||b.alive&&!b.fuse));
+  V.enter(g,32);h.x=g.s4.fixture.x;h.y=g.s4.fixture.y;
+  V.environment(g,h);const rail=g.s4.marks[0],y=rail.y;
+  S.tryInteract(g,h,g.input);assert.equal(rail.y,420-y);
+  g.enemies=[];const caster=g.spawnEnemy("vale64",h.x+70,h.y);V.cast(g,caster,h);caster.alive=false;
+  S.tick(g,.1);assert(!g.s4.marks.some(m=>m.uid===caster.uid));
+  console.log("OK | 5.3.0 • propagação em três barris, limite de alcance, entrada na explosão, arremesso, desarme, trilho e rede");
+}
 async function run(){
+  bestiary530();chain530();
   vale520();pacts520();powder520();
   sector4MaritimeAndColossalBosses_510();
   sector4Phase1_500();

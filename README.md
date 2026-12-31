@@ -1,13 +1,24 @@
-# Eldoria • Velhos Tempos 5.2.0
+# Eldoria • Velhos Tempos 5.3.0
 
-## [▶ Jogar Eldoria 5.2.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.2.0)
+## [▶ Jogar Eldoria 5.3.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.3.0)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem quatro setores com dez andares cada (40/100 andares).
 
 - Para instalar, toque em **Instalar** no topo da página. No iPhone ou iPad, abra o Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v5.2.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v5.3.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## Criaturas do Vale • 5.3.0
+
+**30 de dezembro de 2026** · [Explorar o bestiário ilustrado do Setor 4](https://christianchas323.github.io/eldoria-velhos-tempos/docs/bestiario.html?v=5.3.0)
+
+Os dez cenários de entrada, os 25 destinos possíveis e as três mudanças de cenário dos chefes ganharam duplas exclusivas. São 76 criaturas, mais quatro mímicos escondidos em baús. Cada campanha visita 23 dos 25 destinos, sem repetir portas.
+
+- **Objetos de cenário** — Aproxime-se para ler o efeito antes de apertar **E** ou **Num 8** para o segundo jogador local. Cada móvel funciona uma vez para a equipe. A fornalha descongela o grupo e acende os barris. A alavanca muda o trilho ameaçado pelo trem.
+- **Oito tipos de baú** — Abra com a tecla de interação ou ataque. Alguns restauram mana, protegem o grupo ou congelam inimigos. Outros soltam raízes, armadilhas ou um mímico.
+- **Pólvora** — O rastro liga barris a até 142 unidades de distância. A faísca percorre a trilha. Cada barril tem seu próprio aviso sonoro de três segundos. A explosão atinge os dois lados num raio de 82 unidades. Também pode acender uma carga que acabou de chegar à área.
+- **Combate** — Inimigos podem trazer barris, arremessá-los ou acender os que já estão no mapa. Até seis cargas ficam ativas por vez, incluindo as que estão no ar. Os marcadores vermelhos e laranja avisam de perigo. Os turquesa protegem o grupo ou prejudicam os inimigos.
 
 ## O Vale da Estranheza • 5.2.0
 

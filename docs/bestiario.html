@@ -1,0 +1,1358 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bestiário do Vale da Estranheza • Eldoria</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f6e9d4;--gold:#eec67c;--edge:#ba9c673f}
+body{margin:0;background:radial-gradient(ellipse at top,#202534,#0d0e14 70%);color:var(--ink);font:16px/1.5 system-ui,sans-serif;min-height:100vh}
+main{width:min(1040px,94vw);margin:auto;padding:24px 0 40px}
+header,nav,.obj{display:flex;align-items:center;gap:12px}
+header{justify-content:space-between;color:var(--gold);border-bottom:1px solid var(--edge);padding-bottom:15px}
+small,header{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--gold)}
+a{color:var(--ink);text-decoration-color:var(--gold);text-underline-offset:4px}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.08;font-weight:500;margin:0}
+h1{font-size:clamp(26px,4.1vw,48px);margin:26px 0 20px}
+nav{gap:6px;margin:0 0 12px}
+select,button{border:1px solid var(--edge);background:#191a22;color:var(--ink);padding:0 12px;height:44px;font:inherit;cursor:pointer;border-radius:4px}
+button{color:var(--gold);font-size:23px;min-width:46px}
+select{min-width:0;flex:1}
+button:hover,select:hover{border-color:var(--gold)}
+#place{position:relative;isolation:isolate;overflow:hidden;padding:26px 4% 16px;text-align:center;border:1px solid var(--edge);border-radius:6px;background:#10121a}
+#place::before,#place::after{content:"";position:absolute;left:0;top:0;width:100%;z-index:-2}
+#place::before{height:clamp(280px,37vw,394px);background:var(--bg) center var(--y)/auto var(--height) no-repeat}
+#place::after{height:100%;background:linear-gradient(#0b0b11ec,#0d111954 23%,#10121a88 39%,#10121a min(38vw,386px));z-index:-1}
+h2{font-size:clamp(26px,4vw,41px);text-shadow:0 1px 7px #000;margin:5px 0}
+#hint{font-weight:600;color:#ffebbb;text-shadow:0 1px 5px #000,0 1px 5px #000}
+.pair,.items{display:grid;grid-template-columns:1fr 1fr;gap:4%}
+.pair{margin-top:22px}
+.sprite{display:block;margin:auto;width:min(100%,224px);aspect-ratio:1;background:url(../media/s4_beasts.webp?v=5.3.0) var(--x) var(--row)/800% 1000% no-repeat;filter:drop-shadow(0 6px 7px #05060ca8)}
+h3{font-size:clamp(21px,2.5vw,29px);color:var(--gold);margin:16px 0 7px}
+p{margin:5px auto 12px;color:#dbd8d2;max-width:345px;text-wrap:pretty}
+.items{margin-top:15px;border-top:1px solid var(--edge);text-align:left}
+.obj{padding-top:15px}
+.obj .sprite{flex:0 0 88px;background-image:url(../media/s4_objects.webp?v=5.3.0);background-size:800% 700%;margin:0}
+b{color:var(--ink)}
+.obj p{margin:0;font-size:15px}
+footer{font-size:14px;text-align:center;margin:16px auto;color:#b6b5bc}
+@media(max-width:650px){
+main{padding-top:16px}header,small{font-size:10px}#place{padding:20px 10px 10px}#place::after{background:linear-gradient(#0d0d14ef,#0d11195e 22%,#10121a 304px)}
+#hint,select,p{font-size:14px}.items{grid-template-columns:1fr;gap:0}.obj .sprite{flex-basis:68px}.pair{gap:12px}h3{font-size:20px}
+}
+</style>
+<main>
+<header>Eldoria · Setor 4 <a href="../?v=5.3.0">Entrar no jogo ↗</a></header>
+<h1>Bestiário do Vale da Estranheza</h1>
+<nav aria-label="Explorar os encontros">
+<button id="prev" aria-label="Encontro anterior">‹</button>
+<select id="select" aria-label="Escolher cenário"></select>
+<button id="next" aria-label="Próximo encontro">›</button>
+</nav>
+<section id="place" aria-live="polite">
+<small id="type"></small>
+<h2 id="room"></h2>
+<div id="hint"></div>
+<div class="pair" id="duo"></div>
+<div class="items" id="items"></div>
+</section>
+<footer>Os andares 31 a 40 sorteiam 23 dos 25 destinos por campanha. Use as setas para conhecer todos os encontros e os quatro mímicos.</footer>
+</main>
+<script>
+const rows=[
+ {
+  "name": "Convés do Galeão Negro",
+  "type": "Andar 31",
+  "bg": "bg_pirate",
+  "band": 0,
+  "lines": 1,
+  "hint": "O convés aderna • salte",
+  "pair": [
+   [
+    0,
+    "Contramestre Oco",
+    "O arpão puxa quem ficar na faixa marcada."
+   ],
+   [
+    1,
+    "Grumete do Estopim",
+    "Arremessa um barril na sua posição. O pavio acende ao cair."
+   ]
+  ],
+  "items": [
+   [
+    0,
+    "Timão [E]",
+    "Afasta inimigos."
+   ],
+   [
+    40,
+    "Baú",
+    "Saque extra em moedas."
+   ]
+  ]
+ },
+ {
+  "name": "Cais dos Naufrágios",
+  "type": "Andar 32",
+  "bg": "maritime_bgs",
+  "band": 0,
+  "lines": 4,
+  "hint": "Ganchos nas bordas",
+  "pair": [
+   [
+    2,
+    "Escafandro Perdido",
+    "A âncora arrasta a vítima até o escafandro."
+   ],
+   [
+    3,
+    "Pelicano Arpoeiro",
+    "Mira um arpão estreito à frente de quem corre."
+   ]
+  ],
+  "items": [
+   [
+    1,
+    "Cabrestante [E]",
+    "Prende inimigos."
+   ],
+   [
+    41,
+    "Baú",
+    "Restaura mana ao grupo."
+   ]
+  ]
+ },
+ {
+  "name": "Praia da Maré Negra",
+  "type": "Andar 33",
+  "bg": "maritime_bgs",
+  "band": 1,
+  "lines": 4,
+  "hint": "O piche persegue você",
+  "pair": [
+   [
+    4,
+    "Ermitão de Piche",
+    "Fecha a carapaça e reduz o dano recebido por 2,6 s."
+   ],
+   [
+    5,
+    "Sereia do Breu",
+    "Drena mana numa faixa vertical."
+   ]
+  ],
+  "items": [
+   [
+    2,
+    "Pérola negra [E]",
+    "Armadilha de piche."
+   ],
+   [
+    46,
+    "Baú",
+    "Liberta um mímico."
+   ]
+  ]
+ },
+ {
+  "name": "Recife da Gruta Marinha",
+  "type": "Andar 34",
+  "bg": "maritime_bgs",
+  "band": 2,
+  "lines": 4,
+  "hint": "O recife conduz raios",
+  "pair": [
+   [
+    6,
+    "Bastião de Coral",
+    "Ergue três espinhos de coral em sequência."
+   ],
+   [
+    7,
+    "Moreia Voltaica",
+    "Uma descarga corre pelo chão e acende barris."
+   ]
+  ],
+  "items": [
+   [
+    3,
+    "Fonte de coral [E]",
+    "Restaura mana."
+   ],
+   [
+    41,
+    "Baú",
+    "Restaura mana ao grupo."
+   ]
+  ]
+ },
+ {
+  "name": "Fossa do Leviatã",
+  "type": "Andar 35",
+  "bg": "maritime_bgs",
+  "band": 3,
+  "lines": 4,
+  "hint": "A pupila drena mana",
+  "pair": [
+   [
+    8,
+    "Polvo Coroado",
+    "O jato de tinta atinge uma área larga e rouba mana."
+   ],
+   [
+    9,
+    "Pescador da Fossa",
+    "Usa a isca para puxar a vítima para perto."
+   ]
+  ],
+  "items": [
+   [
+    4,
+    "Olho votivo [E]",
+    "Expõe o Leviatã."
+   ],
+   [
+    47,
+    "Baú",
+    "Dá proteção temporária ao grupo."
+   ]
+  ]
+ },
+ {
+  "name": "Baía das Carcaças",
+  "type": "Andar 36",
+  "bg": "vale",
+  "band": 0,
+  "lines": 30,
+  "hint": "Costelas fecham o cerco",
+  "pair": [
+   [
+    10,
+    "Ossada Errante",
+    "Faz três costelas brotarem do chão."
+   ],
+   [
+    11,
+    "Retalhador da Baía",
+    "Abre uma fenda que quebra a guarda."
+   ]
+  ],
+  "items": [
+   [
+    5,
+    "Mandíbula [E]",
+    "Lança ossos."
+   ],
+   [
+    47,
+    "Baú",
+    "Dá proteção temporária ao grupo."
+   ]
+  ]
+ },
+ {
+  "name": "Docas Submersas",
+  "type": "Andar 37",
+  "bg": "vale",
+  "band": 1,
+  "lines": 30,
+  "hint": "Bolhas erguem as criaturas",
+  "pair": [
+   [
+    12,
+    "Medusa de Vidro",
+    "Repele quem se aproxima com uma onda de pressão."
+   ],
+   [
+    13,
+    "Vigia das Docas",
+    "Prende com uma rede e puxa quem ficar no lugar."
+   ]
+  ],
+  "items": [
+   [
+    6,
+    "Sino de mergulho [E]",
+    "Bolha protetora."
+   ],
+   [
+    41,
+    "Baú",
+    "Restaura mana ao grupo."
+   ]
+  ]
+ },
+ {
+  "name": "Banco de Areia Lunar",
+  "type": "Andar 38",
+  "bg": "vale",
+  "band": 2,
+  "lines": 30,
+  "hint": "O luar persegue quem para",
+  "pair": [
+   [
+    14,
+    "Lebre de Selene",
+    "Salta sobre o ponto marcado."
+   ],
+   [
+    15,
+    "Louva-lua",
+    "Varre uma faixa horizontal com a lâmina."
+   ]
+  ],
+  "items": [
+   [
+    7,
+    "Luneta [E]",
+    "Revela pontos fracos."
+   ],
+   [
+    44,
+    "Baú",
+    "Congela os inimigos próximos."
+   ]
+  ]
+ },
+ {
+  "name": "Tombadilho da Tempestade",
+  "type": "Andar 39",
+  "bg": "vale",
+  "band": 3,
+  "lines": 30,
+  "hint": "Raios acendem a pólvora",
+  "pair": [
+   [
+    16,
+    "Roca da Tormenta",
+    "Mergulha de longe e aterrissa no alvo marcado."
+   ],
+   [
+    17,
+    "Condutor de Raios",
+    "Acende o barril mais próximo do alvo ou coloca um novo."
+   ]
+  ],
+  "items": [
+   [
+    8,
+    "Para-raios [E]",
+    "Atrai um raio."
+   ],
+   [
+    43,
+    "Baú",
+    "Concede carga da suprema."
+   ]
+  ]
+ },
+ {
+  "name": "Popa do Limiar",
+  "type": "Andar 40",
+  "bg": "vale",
+  "band": 4,
+  "lines": 30,
+  "hint": "Maré puxa para o Corsário",
+  "pair": [
+   [
+    18,
+    "Timoneiro do Vazio",
+    "Protege os aliados próximos com um escudo temporário."
+   ],
+   [
+    19,
+    "Oráculo do Limiar",
+    "Abre uma segunda fenda na faixa oposta."
+   ]
+  ],
+  "items": [
+   [
+    9,
+    "Bússola [E]",
+    "Inverte a maré."
+   ],
+   [
+    46,
+    "Baú",
+    "Liberta um mímico."
+   ]
+  ]
+ },
+ {
+  "name": "Garganta do Náufrago",
+  "type": "Além das portas",
+  "bg": "vale",
+  "band": 5,
+  "lines": 30,
+  "hint": "A garganta contrai",
+  "pair": [
+   [
+    20,
+    "Sanguessuga Rubra",
+    "Recupera vida ao acertar uma mordida à distância."
+   ],
+   [
+    21,
+    "Costela Vigilante",
+    "Solta um grito que empurra quem chegar perto."
+   ]
+  ],
+  "items": [
+   [
+    10,
+    "Coração preso [E]",
+    "Pulso de sangue."
+   ],
+   [
+    42,
+    "Baú",
+    "Anuncia uma armadilha de sangue."
+   ]
+  ]
+ },
+ {
+  "name": "Campo dos Insepultos",
+  "type": "Além das portas",
+  "bg": "vale",
+  "band": 6,
+  "lines": 30,
+  "hint": "Túmulos brotam aos pares",
+  "pair": [
+   [
+    22,
+    "Coveiro de Palha",
+    "Abre uma cova que reduz a velocidade."
+   ],
+   [
+    23,
+    "Esquife Andante",
+    "Ergue um escudo e abre uma cova aos próprios pés."
+   ]
+  ],
+  "items": [
+   [
+    11,
+    "Lápide solar [E]",
+    "Acorda o enterrado."
+   ],
+   [
+    45,
+    "Baú",
+    "Espalha moedas e prende os pés."
+   ]
+  ]
+ },
+ {
+  "name": "Catedral de Sal",
+  "type": "Além das portas",
+  "bg": "vale",
+  "band": 7,
+  "lines": 30,
+  "hint": "O sal cristaliza os pés",
+  "pair": [
+   [
+    24,
+    "Gárgula de Sal",
+    "Pousa com força e prende os pés de quem ficar no sal."
+   ],
+   [
+    25,
+    "Irmã da Salmoura",
+    "Recupera parte da vida dos monstros próximos."
+   ]
+  ],
+  "items": [
+   [
+    12,
+    "Pia de sal [E]",
+    "Purifica e protege."
+   ],
+   [
+    44,
+    "Baú",
+    "Congela os inimigos próximos."
+   ]
+  ]
+ },
+ {
+  "name": "Órbita do Sol Morto",
+  "type": "Além das portas",
+  "bg": "vale",
+  "band": 8,
+  "lines": 30,
+  "hint": "Astros em órbita",
+  "pair": [
+   [
+    26,
+    "Escaravelho Astral",
+    "Três impactos cruzam a arena em diagonal."
+   ],
+   [
+    27,
+    "Sacerdote do Eclipse",
+    "Abre um sifão de mana sob cada alvo vulnerável."
+   ]
+  ],
+  "items": [
+   [
+    13,
+    "Planetário [E]",
+    "Detém o relógio."
+   ],
+   [
+    43,
+    "Baú",
+    "Concede carga da suprema."
+   ]
+  ]
+ },
+ {
+  "name": "Nau do Inverno",
+  "type": "Além das portas",
+  "bg": "vale",
+  "band": 9,
+  "lines": 30,
+  "hint": "Geada cruza o convés",
+  "pair": [
+   [
+    28,
+    "Urso do Paiol",
+    "Antecipa a corrida e lança um barril à frente do alvo."
+   ],
+   [
+    29,
+    "Almirante da Geada",
+    "Combina uma zona de gelo com um pavio aceso."
+   ]
+  ],
+  "items": [
+   [
+    14,
+    "Fornalha [E]",
+    "Degela e acende barris."
+   ],
+   [
+    44,
+    "Baú",
+    "Congela os inimigos próximos."
+   ]
+  ]
+ },
+ {
+  "name": "A Última Ceia",
+  "type": "Além das portas",
+  "bg": "vale",
+  "band": 10,
+  "lines": 30,
+  "hint": "Talheres caem em sequência",
+  "pair": [
+   [
+    30,
+    "Mordomo Decapitado",
+    "Serve uma refeição aos monstros e drena vida ao acertar."
+   ],
+   [
+    31,
+    "Duquesa de Porcelana",
+    "Perfura armaduras com uma estocada estreita."
+   ]
+  ],
+  "items": [
+   [
+    15,
+    "Banquete [E]",
+    "Alimenta os anfitriões."
+   ],
+   [
+    42,
+    "Baú",
+    "Anuncia uma armadilha de sangue."
+   ]
+  ]
+ },
+ {
+  "name": "Salão dos Ausentes",
+  "type": "Além das portas",
+  "bg": "vale",
+  "band": 11,
+  "lines": 30,
+  "hint": "Reflexos copiam sua posição",
+  "pair": [
+   [
+    32,
+    "Cavaleiro do Vidro",
+    "Protege o corpo e ameaça inverter a posição de quem pisar no reflexo."
+   ],
+   [
+    33,
+    "Fragmento Vivo",
+    "Inverte a faixa de quem tocar nos estilhaços."
+   ]
+  ],
+  "items": [
+   [
+    16,
+    "Espelho rachado [E]",
+    "Quebra escudos."
+   ],
+   [
+    46,
+    "Baú",
+    "Liberta um mímico."
+   ]
+  ]
+ },
+ {
+  "name": "Arquivo das Horas",
+  "type": "Além das portas",
+  "bg": "vale",
+  "band": 12,
+  "lines": 30,
+  "hint": "Páginas roubam energia",
+  "pair": [
+   [
+    34,
+    "Coruja Arquivista",
+    "Rouba mana numa coluna estreita."
+   ],
+   [
+    35,
+    "Grimório Faminto",
+    "Drena vida e depois mana em duas faixas cruzadas."
+   ]
+  ],
+  "items": [
+   [
+    17,
+    "Escrivaninha [E]",
+    "Recupera energia."
+   ],
+   [
+    43,
+    "Baú",
+    "Concede carga da suprema."
+   ]
+  ]
+ },
+ {
+  "name": "Fundição dos Dedos",
+  "type": "Além das portas",
+  "bg": "vale",
+  "band": 13,
+  "lines": 30,
+  "hint": "Três marteladas",
+  "pair": [
+   [
+    36,
+    "Mão do Ferreiro",
+    "Esmaga a guarda num círculo à sua volta."
+   ],
+   [
+    37,
+    "Fole de Ferro",
+    "Planta um barril com o pavio já aceso."
+   ]
+  ],
+  "items": [
+   [
+    18,
+    "Bigorna [E]",
+    "Detonação anunciada."
+   ],
+   [
+    40,
+    "Baú",
+    "Saque extra em moedas."
+   ]
+  ]
+ },
+ {
+  "name": "Teatro da Máscara",
+  "type": "Além das portas",
+  "bg": "vale",
+  "band": 14,
+  "lines": 30,
+  "hint": "O palco pune o movimento",
+  "pair": [
+   [
+    38,
+    "Fantoche de Lâminas",
+    "Cruza uma lâmina horizontal com outra vertical."
+   ],
+   [
+    39,
+    "Prima-dona",
+    "O grito se divide em duas ondas laterais."
+   ]
+  ],
+  "items": [
+   [
+    19,
+    "Trono [E]",
+    "Silencia a plateia."
+   ],
+   [
+    42,
+    "Baú",
+    "Anuncia uma armadilha de sangue."
+   ]
+  ]
+ },
+ {
+  "name": "Lago das Velas",
+  "type": "Além das portas",
+  "bg": "vale",
+  "band": 15,
+  "lines": 30,
+  "hint": "Velas protegem quem se aproxima",
+  "pair": [
+   [
+    40,
+    "Palma de Cera",
+    "Acende uma área de brasas no chão."
+   ],
+   [
+    41,
+    "Lótus do Luto",
+    "Cura o grupo e se cobre de esporos que retardam os heróis."
+   ]
+  ],
+  "items": [
+   [
+    20,
+    "Candelabro [E]",
+    "Apaga pavios."
+   ],
+   [
+    41,
+    "Baú",
+    "Restaura mana ao grupo."
+   ]
+  ]
+ },
+ {
+  "name": "Escadas Impossíveis",
+  "type": "Além das portas",
+  "bg": "vale",
+  "band": 16,
+  "lines": 30,
+  "hint": "Degraus em diagonal",
+  "pair": [
+   [
+    42,
+    "Bobo dos Degraus",
+    "Inverte a faixa da vítima e golpeia o ponto de chegada."
+   ],
+   [
+    43,
+    "Geômetra",
+    "Traça dois eixos que cruzam a posição do alvo e a sua."
+   ]
+  ],
+  "items": [
+   [
+    21,
+    "Escada em espiral [E]",
+    "Troca de faixa."
+   ],
+   [
+    46,
+    "Baú",
+    "Liberta um mímico."
+   ]
+  ]
+ },
+ {
+  "name": "Parque da Meia-Noite",
+  "type": "Além das portas",
+  "bg": "vale",
+  "band": 17,
+  "lines": 30,
+  "hint": "O carrossel muda de faixa",
+  "pair": [
+   [
+    44,
+    "Corcel de Madeira",
+    "Investe pela linha entre o cavalo e o alvo."
+   ],
+   [
+    45,
+    "Mestre de Pista",
+    "Joga um barril de cada lado da vítima."
+   ]
+  ],
+  "items": [
+   [
+    22,
+    "Roda da sorte [E]",
+    "Sorte ou emboscada."
+   ],
+   [
+    43,
+    "Baú",
+    "Concede carga da suprema."
+   ]
+  ]
+ },
+ {
+  "name": "Cidade de Cabeça para Baixo",
+  "type": "Além das portas",
+  "bg": "vale",
+  "band": 18,
+  "lines": 30,
+  "hint": "Cinzas sobem do chão",
+  "pair": [
+   [
+    46,
+    "Morcego do Telhado",
+    "Arremessa um barril na faixa oposta à do alvo."
+   ],
+   [
+    47,
+    "Varredor de Cinzas",
+    "Acende um barril e espalha brasas em volta de si."
+   ]
+  ],
+  "items": [
+   [
+    23,
+    "Lustre invertido [E]",
+    "Chuva de brasas."
+   ],
+   [
+    40,
+    "Baú",
+    "Saque extra em moedas."
+   ]
+  ]
+ },
+ {
+  "name": "Enfermaria da Maré",
+  "type": "Além das portas",
+  "bg": "vale",
+  "band": 19,
+  "lines": 30,
+  "hint": "A névoa caça os feridos",
+  "pair": [
+   [
+    48,
+    "Enfermeira da Vazante",
+    "Rouba mana e depois drena vida no mesmo ponto."
+   ],
+   [
+    49,
+    "Convalescente",
+    "Laça os pés para reduzir a velocidade."
+   ]
+  ],
+  "items": [
+   [
+    24,
+    "Leito [E]",
+    "Escudo contra a névoa."
+   ],
+   [
+    42,
+    "Baú",
+    "Anuncia uma armadilha de sangue."
+   ]
+  ]
+ },
+ {
+  "name": "Baleia do Firmamento",
+  "type": "Além das portas",
+  "bg": "vale",
+  "band": 20,
+  "lines": 30,
+  "hint": "Ventos opostos nas bordas",
+  "pair": [
+   [
+    50,
+    "Filhote Celeste",
+    "Gera uma onda larga. Salte para passar por cima."
+   ],
+   [
+    51,
+    "Ceifador do Trigal",
+    "Ceifa uma faixa e logo em seguida a faixa oposta."
+   ]
+  ],
+  "items": [
+   [
+    25,
+    "Moinho [E]",
+    "Rajada a favor."
+   ],
+   [
+    43,
+    "Baú",
+    "Concede carga da suprema."
+   ]
+  ]
+ },
+ {
+  "name": "Pomar dos Retratos",
+  "type": "Além das portas",
+  "bg": "vale",
+  "band": 21,
+  "lines": 30,
+  "hint": "Raízes prendem os flancos",
+  "pair": [
+   [
+    52,
+    "Árvore Genealógica",
+    "Prende os flancos com raízes sucessivas."
+   ],
+   [
+    53,
+    "Raposa da Moldura",
+    "Desaparece e reaparece atrás do alvo marcado."
+   ]
+  ],
+  "items": [
+   [
+    26,
+    "Retrato [E]",
+    "Liberta uma cópia."
+   ],
+   [
+    45,
+    "Baú",
+    "Espalha moedas e prende os pés."
+   ]
+  ]
+ },
+ {
+  "name": "Deserto dos Minutos",
+  "type": "Além das portas",
+  "bg": "vale",
+  "band": 22,
+  "lines": 30,
+  "hint": "A areia repete o impacto",
+  "pair": [
+   [
+    54,
+    "Escorpião de Bronze",
+    "Perfura a armadura e deixa piche sob a vítima."
+   ],
+   [
+    55,
+    "Múmia da Ampulheta",
+    "Repete o impacto num círculo maior."
+   ]
+  ],
+  "items": [
+   [
+    27,
+    "Ampulheta [E]",
+    "Atrasa habilidades."
+   ],
+   [
+    43,
+    "Baú",
+    "Concede carga da suprema."
+   ]
+  ]
+ },
+ {
+  "name": "Bateria das Lanternas",
+  "type": "Além das portas",
+  "bg": "vale",
+  "band": 23,
+  "lines": 30,
+  "hint": "Bateria em leque",
+  "pair": [
+   [
+    56,
+    "Pirotécnico Cego",
+    "Planta duas cargas ligadas e acende a primeira."
+   ],
+   [
+    57,
+    "Canhão de Vigília",
+    "Acende um pavio e varre uma faixa de fogo."
+   ]
+  ],
+  "items": [
+   [
+    28,
+    "Lanterna [E]",
+    "Acende o rastro."
+   ],
+   [
+    40,
+    "Baú",
+    "Saque extra em moedas."
+   ]
+  ]
+ },
+ {
+  "name": "Vila do Observador",
+  "type": "Além das portas",
+  "bg": "vale",
+  "band": 24,
+  "lines": 30,
+  "hint": "O olhar pune quem para",
+  "pair": [
+   [
+    58,
+    "O Espreita",
+    "Seu olhar rouba carga da suprema."
+   ],
+   [
+    59,
+    "Boneca de Chuva",
+    "Surge de repente e envia uma onda sobre a faixa."
+   ]
+  ],
+  "items": [
+   [
+    29,
+    "Janela [E]",
+    "Fecha o olhar."
+   ],
+   [
+    47,
+    "Baú",
+    "Dá proteção temporária ao grupo."
+   ]
+  ]
+ },
+ {
+  "name": "Jardim Abissal",
+  "type": "Além das portas",
+  "bg": "vale",
+  "band": 25,
+  "lines": 30,
+  "hint": "Esporos adormecem os monstros",
+  "pair": [
+   [
+    60,
+    "Colônia Púrpura",
+    "Os esporos da colônia reduzem a velocidade."
+   ],
+   [
+    61,
+    "Dragão de Recife",
+    "A descarga elétrica atravessa três faixas."
+   ]
+  ],
+  "items": [
+   [
+    30,
+    "Terrário [E]",
+    "Nuvem de esporos."
+   ],
+   [
+    45,
+    "Baú",
+    "Espalha moedas e prende os pés."
+   ]
+  ]
+ },
+ {
+  "name": "Claustro dos Sem-Rosto",
+  "type": "Além das portas",
+  "bg": "vale",
+  "band": 26,
+  "lines": 30,
+  "hint": "O sino repele quem se aproxima",
+  "pair": [
+   [
+    62,
+    "Abadessa de Prata",
+    "Protege o grupo e repele quem se aproxima."
+   ],
+   [
+    63,
+    "Monge de Jade",
+    "Alterna um pulso sob o alvo e outro junto ao corpo."
+   ]
+  ],
+  "items": [
+   [
+    31,
+    "Sino do claustro [E]",
+    "Atordoa a congregação."
+   ],
+   [
+    45,
+    "Baú",
+    "Espalha moedas e prende os pés."
+   ]
+  ]
+ },
+ {
+  "name": "Estação do Último Trem",
+  "type": "Além das portas",
+  "bg": "vale",
+  "band": 27,
+  "lines": 30,
+  "hint": "Evite os trilhos acesos",
+  "pair": [
+   [
+    64,
+    "Fiscal da Meia-Noite",
+    "A cobrança do bilhete consome mana."
+   ],
+   [
+    65,
+    "Locomotiva Penada",
+    "Avisa com trilhos acesos e avança pelo trajeto."
+   ]
+  ],
+  "items": [
+   [
+    32,
+    "Desvio de trilho [E]",
+    "Muda a linha do trem."
+   ],
+   [
+    43,
+    "Baú",
+    "Concede carga da suprema."
+   ]
+  ]
+ },
+ {
+  "name": "Ilha das Espadas",
+  "type": "Além das portas",
+  "bg": "vale",
+  "band": 28,
+  "lines": 30,
+  "hint": "Espadas caem nas laterais",
+  "pair": [
+   [
+    66,
+    "Paladino da Caldeira",
+    "A lâmina abre a guarda e deixa brasas no centro."
+   ],
+   [
+    67,
+    "Salamandra de Carga",
+    "Joga um barril de um lado e ateia fogo no outro."
+   ]
+  ],
+  "items": [
+   [
+    33,
+    "Espada de basalto [E]",
+    "Corte através da sala."
+   ],
+   [
+    40,
+    "Baú",
+    "Saque extra em moedas."
+   ]
+  ]
+ },
+ {
+  "name": "Rio de Marfim",
+  "type": "Além das portas",
+  "bg": "vale",
+  "band": 29,
+  "lines": 30,
+  "hint": "O rio empurra para trás",
+  "pair": [
+   [
+    68,
+    "Presa de Marfim",
+    "Morde com força o alvo da marca."
+   ],
+   [
+    69,
+    "Barqueiro da Peste",
+    "Puxa a vítima para uma nuvem de esporos."
+   ]
+  ],
+  "items": [
+   [
+    34,
+    "Órgão de marfim [E]",
+    "Convoca a correnteza."
+   ],
+   [
+    47,
+    "Baú",
+    "Dá proteção temporária ao grupo."
+   ]
+  ]
+ },
+ {
+  "name": "Mar Espectral",
+  "type": "Leviatã • 2ª fase",
+  "bg": "bg_distorted",
+  "band": 0,
+  "lines": 4,
+  "hint": "Redemoinho no centro",
+  "pair": [
+   [
+    70,
+    "Concha Afogada",
+    "Cria um repuxo que atrai a vítima até a concha."
+   ],
+   [
+    71,
+    "Cavaleiro Carídeo",
+    "Perfura duas vezes a mesma faixa."
+   ]
+  ],
+  "items": [
+   [
+    35,
+    "Âncora viva [E]",
+    "Para as correntes."
+   ]
+  ]
+ },
+ {
+  "name": "Convés de Pólvora",
+  "type": "Corsário • 2ª fase",
+  "bg": "bg_distorted",
+  "band": 3,
+  "lines": 4,
+  "hint": "Brasas procuram barris",
+  "pair": [
+   [
+    72,
+    "Corsário de Carvão",
+    "Lança um barril no flanco voltado ao centro do convés."
+   ],
+   [
+    73,
+    "Boca de Bronze",
+    "Acende um barril e eletrifica a faixa oposta."
+   ]
+  ],
+  "items": [
+   [
+    36,
+    "Peça naval [E]",
+    "Dispara contra o chefe."
+   ],
+   [
+    48,
+    "Trilha de pólvora",
+    "A faísca passa de um barril para outro. Cada pavio dura 3 s."
+   ]
+  ]
+ },
+ {
+  "name": "Abismo dos Reflexos",
+  "type": "Corsário • 3ª fase",
+  "bg": "bg_distorted",
+  "band": 1,
+  "lines": 4,
+  "hint": "Duas fendas espelhadas",
+  "pair": [
+   [
+    74,
+    "Duelista Invertido",
+    "Cruza as lâminas e reaparece no centro do golpe."
+   ],
+   [
+    75,
+    "Raia de Mercúrio",
+    "Abre duas fendas em pontos espelhados do chão."
+   ]
+  ],
+  "items": [
+   [
+    37,
+    "Espelho final [E]",
+    "Dispersa os reflexos."
+   ]
+  ]
+ },
+ {
+  "name": "A fome dos cofres",
+  "type": "Mímicos",
+  "bg": "vale",
+  "band": 11,
+  "lines": 30,
+  "hint": "O baú de olhos roxos esconde uma criatura",
+  "pair": [
+   [
+    76,
+    "Cofre Dentado",
+    "Abre as mandíbulas num arco à sua volta."
+   ],
+   [
+    77,
+    "Cofre Polvo",
+    "Puxa o alvo com tentáculos em faixas alternadas."
+   ]
+  ],
+  "items": [
+   [
+    46,
+    "Praia da Maré Negra",
+    "Abriga Cofre Dentado."
+   ],
+   [
+    46,
+    "Popa do Limiar",
+    "Abriga Cofre Polvo."
+   ]
+  ]
+ },
+ {
+  "name": "Tesouros vivos",
+  "type": "Mímicos",
+  "bg": "vale",
+  "band": 16,
+  "lines": 30,
+  "hint": "O baú de olhos roxos esconde uma criatura",
+  "pair": [
+   [
+    78,
+    "Cofre de Espinhos",
+    "Prende os pés de quem se aproximar do cofre."
+   ],
+   [
+    79,
+    "Cofre Vampiro",
+    "Drena vida num círculo largo."
+   ]
+  ],
+  "items": [
+   [
+    46,
+    "Salão dos Ausentes",
+    "Abriga Cofre de Espinhos."
+   ],
+   [
+    46,
+    "Escadas Impossíveis",
+    "Abriga Cofre Vampiro."
+   ]
+  ]
+ }
+];
+const el=id=>document.getElementById(id),select=el("select");
+const art=(i,rows=10)=>'<span class="sprite" aria-hidden="true" style="--x:'+i%8/7*100+'%;--row:'+Math.floor(i/8)/(rows-1)*100+'%"></span>';
+rows.forEach((r,i)=>select.add(new Option(String(i+1).padStart(2,"0")+"  ·  "+r.name,i)));
+function show(){
+ const i=Math.max(0,Math.min(rows.length-1,(parseInt(location.hash.slice(1),10)||1)-1));
+ const r=rows[i],style=el("place").style;
+ select.value=i;
+ style.setProperty("--bg","url(../media/s4_"+r.bg+".webp?v=5.3.0)");
+ style.setProperty("--y",r.band/Math.max(1,r.lines-1)*100+"%");
+ style.setProperty("--height",r.lines*100+"%");
+ el("type").textContent=r.type;
+ el("room").textContent=r.name;
+ el("hint").textContent=r.hint;
+ el("duo").innerHTML=r.pair.map(([idx,name,note])=>'<article>'+art(idx)+'<h3>'+name+'</h3><p>'+note+'</p></article>').join("");
+ el("items").innerHTML=r.items.map(([idx,name,note])=>'<div class="obj">'+art(idx,7)+'<p><b>'+name+'</b><br>'+note+'</p></div>').join("");
+}
+function go(d){location.hash=(+select.value+d+rows.length)%rows.length+1}
+select.onchange=()=>go(0);
+el("prev").onclick=()=>go(-1);
+el("next").onclick=()=>go(1);
+addEventListener("hashchange",show);
+addEventListener("keydown",e=>{if(e.target!==select&&["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();go(e.key==="ArrowLeft"?-1:1)}});
+show();
+</script>
+</html>
