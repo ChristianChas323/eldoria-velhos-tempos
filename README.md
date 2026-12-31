@@ -1,13 +1,46 @@
-# Eldoria • Velhos Tempos 5.11.0
+# Eldoria • Velhos Tempos 5.12.0
 
-## [▶ Jogar Eldoria 5.11.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.11.0)
+## [▶ Jogar Eldoria 5.12.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.12.0)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem quatro setores com dez andares cada (40/100 andares).
 
 - Para instalar, toque em **Instalar** no topo da página. No iPhone ou iPad, abra o Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v5.11.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v5.12.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## Constelações · 5.12.0
+
+**31 de dezembro de 2026** · 12 conjuntos, 96 peças-base ilustradas e **288 variações equipáveis**. Cada peça tem versões Sol, Lua e Estrela com atributos diferentes. Os três caminhos podem ser usados juntos.
+
+- Encontre 180 variações no saque, 96 à venda com Bram e Morgana (24 por setor) e 12 exclusivas dos chefes. A cada cinco andares, o chefe deixa uma peça de conjunto adicional por jogador, com preferência pelas que ele ainda não tem.
+- Na **Armaria**, escolha um foco, uma subprioridade opcional e, se quiser, **Preferir conjunto**. Veja os bônus previstos antes de aplicar. A mochila também permite selecionar um conjunto, filtrar por raridade e ordenar por estrelas ou por um dos 24 atributos. O modo manual continua disponível.
+- A cor indica a raridade da peça, de comum a chefe. As estrelas mostram o grau inicial de 1 a 4 e o progresso da forja. Um reforço +2 e outro +5 acrescentam uma estrela cada, até 6. O reforço mantém a regra de 10% por nível sobre os atributos positivos de base.
+- Ative bônus cumulativos com **2, 4 e 6 posições diferentes** da mesma família. Duas versões do mesmo anel contam como uma posição. As oito posições são capacete, armadura, vestes, botas, arma, acessório, orbe e artefato.
+- Os 36 artefatos concedem 12 poderes com três variantes. **Sol** dispara um ataque extra, **Lua** concede mais 0,6 s de proteção e **Estrela** devolve 7 de mana ao grupo próximo. Emília converte ataques em apoio e Sol em carga de suprema. Use **Q ou 4**, **5** e **6** ou os botões de toque. A ficha da peça e a loja mostram o efeito, o custo de base e a recarga.
+
+| Conjunto | Especialidade | Poder do artefato |
+| --- | --- | --- |
+| Brasa | Fogo e execução | Asa de Cinzas |
+| Geada | Resistência e controle | Inverno Suspenso |
+| Vendaval | Mobilidade e esquiva | Rajada Ascendente |
+| Maré | Mana e recarga elemental | Maré Cheia |
+| Eclipse | Emboscada e crítico | Véu do Corvo |
+| Aurora | Proteção e suporte | Rosa Guardiã |
+| Muralha | Armadura e aparo | Último Reduto |
+| Tempestade | Combo e magia | Arco Voltaico |
+| Fortuna | Ouro, saque e experiência | Trunfo do Viajante |
+| Caçada | Pesados, chefes e execução | Uivo Rubro |
+| Abismo | Poder elemental e orbes | Fenda Voraz |
+| Firmamento | Suprema e crítico | Chuva de Astros |
+
+### Combinações para começar
+
+- **Emboscada de Kirk** · 4 Eclipse e 4 Caçada combinam dano pelas costas, crítico e execução. Use Véu do Corvo para reposicionar Kirk e Uivo Rubro quando o inimigo estiver com até 40% de vida.
+- **Proteção de Emília** · 6 Aurora e 2 Maré reforçam cura, alcance, barreira e recuperação de mana. Coloque o Búzio do Abismo entre os artefatos para reduzir a recarga elemental do grupo.
+- **Linha de frente de Baltazar** · 6 Muralha e 2 Geada combinam aparo com defesa elemental. Use o foco Evasão para procurar esquiva nas peças restantes.
+- **Caça a tesouros** · 6 Fortuna, 2 Vendaval e 2 Firmamento dão experiência, chance de item, ouro, velocidade e carga da suprema. Use os espaços adicionais de acessórios, armas e orbes para misturar famílias.
+
 
 ## Kirk · Manto Negro · 5.11.0
 

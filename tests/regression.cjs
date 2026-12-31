@@ -3822,7 +3822,7 @@ function rose590(){
 }
 
 async function impostorMinigame5100(){
-  // 1. Exclusive WebP assets, SW precache & version bump (v5.11.0 / versionCode 43)
+  // 1. Exclusive WebP assets, SW precache & version bump (v5.12.0 / versionCode 44)
   const indexHtml=fs.readFileSync("index.html","utf8");
   const swTxt=fs.readFileSync("sw.js","utf8");
   const manifestTxt=fs.readFileSync("manifest.webmanifest","utf8");
@@ -3832,11 +3832,11 @@ async function impostorMinigame5100(){
     assert.equal(buf.slice(0,4).toString("ascii"),"RIFF",`${wp} RIFF header`);
     assert.equal(buf.slice(8,12).toString("ascii"),"WEBP",`${wp} WEBP header`);
   }
-  assert(swTxt.includes("impostor_ui.webp?v=5.11.0"),"sw.js precaches impostor_ui.webp?v=5.11.0");
-  assert(swTxt.includes("impostor_cinematics.webp?v=5.11.0"),"sw.js precaches impostor_cinematics.webp?v=5.11.0");
-  assert(swTxt.includes("eldoria-pwa-v5.11.0"),"sw.js cache version 5.11.0");
-  assert(indexHtml.includes('"versionCode": 43, "versionName": "5.11.0"'),"versionCode 43 / 5.11.0");
-  assert(manifestTxt.includes('"version": "5.11.0"'),"manifest version 5.11.0");
+  assert(swTxt.includes("impostor_ui.webp?v=5.12.0"),"sw.js precaches impostor_ui.webp?v=5.12.0");
+  assert(swTxt.includes("impostor_cinematics.webp?v=5.12.0"),"sw.js precaches impostor_cinematics.webp?v=5.12.0");
+  assert(swTxt.includes("eldoria-pwa-v5.12.0"),"sw.js cache version 5.12.0");
+  assert(indexHtml.includes('"versionCode": 44, "versionName": "5.12.0"'),"versionCode 44 / 5.12.0");
+  assert(manifestTxt.includes('"version": "5.12.0"'),"manifest version 5.12.0");
   assert(indexHtml.includes('id="btn-minigames"'),"header btn-minigames present");
 
   // 2. TITLE pill opens Minigames hub & campaign isolation on start/exit (+ owner ADM option)
@@ -4149,7 +4149,145 @@ async function kirk511(){
   console.log("OK | Dois Kirks com trajes distintos, animação sincronizada e crédito exclusivo na carteira de P2");
 }
 
+async function astral512(){
+  const {w,g}=start(),A=w.Astral,I=w.ItemSystem,catalog=Object.values(I.ITEM_CATALOG).filter(A.info);
+  const sw=fs.readFileSync("sw.js","utf8");
+  for(const key of ["astral","astralFx","astralStats"]){
+    const url=w.ELDORIA_ASSETS[key];assert(sw.includes("./"+url)&&fs.existsSync(url.split("?")[0]));
+  }
+  assert.equal(catalog.length,288);
+  for(const k of ["id","name","icon"])assert.equal(new Set(catalog.map(it=>it[k])).size,288);
+  assert.equal(new Set(catalog.map(it=>it.rarity)).size,6);
+  assert.equal(new Set(catalog.map(it=>A.cell(it.icon))).size,96);
+  for(const k of A.attributes)assert(catalog.some(it=>it.stats[k]>0),k);
+  for(const [src,n] of Object.entries({drop:180,shop:96,boss:12}))assert.equal(catalog.filter(it=>it.source===src).length,n);
+  const make=(i,path,s,rank=0)=>I.createItemInstance("ceu_"+i+"_"+path+"_"+s,rank);
+  for(const tpl of catalog){
+    const it=I.createItemInstance(tpl.id);
+    assert(I.canForge(it),it.name);
+    assert.equal(A.stars(it),tpl.tier);
+    for(let l=1;l<=5;l++){
+      I.upgradeItem(it);
+      assert.equal(A.stars(it),tpl.tier+Number(l>=2)+Number(l>=5));
+      for(const v of Object.values(I.itemScaledStats(it)))assert(v===true||Number.isFinite(v));
+    }
+    assert(!I.canForge(it));assert(!I.statSummary(it).includes("NaN"));
+  }
+  for(let tier=1;tier<=4;tier++){
+    const stock=w.SectorSystem.getTavernStock(tier).filter(A.info);
+    assert.equal(stock.length,24);assert(stock.every(it=>it.tier===tier&&it.source==="shop"));
+    assert.equal(new Set(stock.map(it=>A.info(it).f.name)).size,12);
+    assert.equal(A.bosses[tier-1].length,3);
+    const items=[],heroes=g.heroes;
+    for(const floor of [tier*10-5,tier*10-1,tier*10]){
+      const room={floor,heroes,spawnLootDrop:(it,x,y,opt)=>items.push({it,opt})};
+      A.bossDrop(room,{def:{},x:25,y:150},heroes);
+      A.bossDrop(room,{def:{isClone:true},x:25,y:150},heroes);
+    }
+    assert.equal(items.length,2*heroes.length);
+    items.forEach(({it,opt},i)=>{
+      assert(it.source==="boss"&&it.tier===tier&&opt.isBossDrop);
+      assert.equal(opt.ownerHeroIdx,i%heroes.length);
+    });
+  }
+  const loot=[];
+  for(let i=0;i<80;i++)loot.push(I.rollEnemyLoot(33,false,false,{isElite:true,dropBonusPct:45,allowedHeroIds:["kirk"]}).item);
+  assert(loot.some(it=>!A.info(it)));assert(loot.some(A.info));
+  assert(loot.filter(A.info).every(it=>it.source==="drop"&&I.acceptsDrop("kirk",it)));
+  console.log("OK | Constelações · 288 peças, 24 atributos, seis raridades, forja, tavernas e saque pessoal");
+  const hero=(id="kirk",x=145)=>{
+    const h=new w.Hero(id,x,200,false);h.equip=I.createEmptyEquipment(id);h.bag=[];
+    h.recalcStats();h.facing=1;h.invuln=0;h.energy=0;h.elemSpellCd=8;h.rage=0;h.coldChill=3;return h;
+  };
+  const k=hero(),eq=k.equip;
+  eq.accessories[0]=make(8,0,5);eq.accessories[1]=make(8,1,5);
+  const baseline=()=>I.getEquippedList(eq).map(I.itemScaledStats);
+  const sum=key=>baseline().reduce((a,it)=>a+(it[key]||0),0);
+  k.recalcStats();assert.equal(k.stats.goldBonus,sum("goldBonus"));
+  eq.helmet=make(8,1,0);k.recalcStats();assert.equal(k.stats.goldBonus,sum("goldBonus")+1);
+  eq.vestes=make(8,0,2);eq.boots=make(8,0,3);k.recalcStats();
+  assert.equal(k.stats.dropBonusPct,sum("dropBonusPct")+8);
+  eq.armor=make(8,0,1);eq.weapons[0]=make(8,2,4);k.recalcStats();
+  assert.equal(k.stats.xpBonusPct,Math.min(15,sum("xpBonusPct")+5));
+  assert.equal(k.stats.lifeStealPct,0);assert.equal(k.stats.hpRegen,0);
+  assert.equal(I.formatStat("parryWindowBonus",.046),"46 ms");
+  assert(w.Arsenal.reason(k,"parryWindowBonus"));assert(!w.Arsenal.reason(hero("dravok"),"parryWindowBonus"));
+  const support=hero("emilia");
+  for(const [j,key] of ["helmet","armor","vestes","boots"].entries())support.equip[key]=make(5,0,j);
+  support.equip.orbs[0]=make(5,0,6);support.equip.accessories[0]=make(5,0,5);support.recalcStats();
+  assert(support.stats.dosePlus>=3&&support.stats.doseRange>=14&&support.stats.wardPlus>=6);
+  console.log("OK | Conjuntos · 2/4/6 posições diferentes, proteção contra repetição e bônus da mala de Emília");
+  const sample=hero(),pack=Array.from({length:8},(_,i)=>make(7,i%3,i));
+  const plan=w.Arsenal.preview(sample,pack,{mode:"chain",family:"Tempestade",sub:"speed",weight:30});
+  assert.equal(plan.f.family,"Tempestade");assert.equal(plan.f.sub,"speed");
+  assert.equal(A.groups(I.getEquippedList(plan.equip)).get(A.families[7]).size,8);
+  assert(plan.after.comboDmgPct>=4&&plan.after.elemPowerPct>=9);
+  assert(A.preview(sample,plan.f.family,plan.equip).includes("0 → 8"));
+  const saving=start(12).g,first=saving.heroes[0];
+  first.equip.artifacts[0]=make(7,1,7,5);first.equip.helmet=make(7,0,0,2);
+  first.skills.armoryFilter=plan.f;first.recalcStats();
+  const restored=gameContext().g;
+  assert(restored.loadSavedRun(JSON.parse(JSON.stringify(saving._buildSaveDataObject()))));
+  const prev=restored.heroes[0];
+  assert.equal(prev.skills.armoryFilter.family,"Tempestade");assert.equal(prev.equip.artifacts[0].upgradeLevel,5);
+  assert.equal(prev.stats.comboDmgPct,first.stats.comboDmgPct);assert.equal(prev.equip.artifacts[0].activeSkill.name,"Arco Voltaico");
+  console.log("OK | Armaria · subprioridade, preferência, prévia de conjunto, forja e restauração da campanha");
+  g.activeIdx=0;g.props=[];g.maze=null;
+  for(const f of A.families)for(let path=0;path<3;path++){
+    const h=hero(),p=hero("nayel",170),far=hero("nayel",500);
+    g.heroes=[h,p,far];g.enemies=[];g.vfx.reset();
+    const i=f.i,it=make(i,path,7);h.equip.artifacts[0]=it;h.recalcStats();
+    const e=g.spawnEnemy("skeleton",h.x+55,h.y);
+    e.hp=e.maxHp=50000;e.isElite=i===8;
+    assert(!h.tryArtifactSkill(g,0));assert(!h.artSkillCds[0]);
+    const mp=h.energy=h.stats.maxMana;
+    assert(h.tryArtifactSkill(g,0),it.name);
+    assert.equal(h.artSkillCds[0],f.cd);
+    assert(h.energy<mp,it.name);assert(!h.tryArtifactSkill(g,0));
+    assert(g.vfx.spriteAnims.some(a=>a.sheetKey==="astralFx"&&a.row===i&&a.frameCount===8));
+    assert(g.vfx.spriteAnims.some(a=>a.sheetKey==="astral"&&a.row===10&&a.startFrame===i));
+    if(path===1)assert(h.invuln>=.6);
+    assert.equal(p.energy,(i===3?16:0)+(path===2?7:0));assert.equal(far.energy,0);
+    if(![3,5].includes(i)||path===0)assert(e.hp<50000,it.name);
+    if(i===0)assert(e.burnTimer>0);
+    if(i===1)assert(e.freezeTimer>=1.8);
+    if(i===2)assert(e.vz>0&&h.invuln>=.55);
+    if(i===3)assert(h.elemSpellCd===3&&p.elemSpellCd===3&&far.elemSpellCd===8);
+    if(i===4)assert(h.invisibleTimer>=2.4);
+    if(i===5)assert(p.invuln>=1.25&&p.coldChill===0&&far.coldChill===3);
+    if(i===6)assert(h.invuln>=1&&e.state==="stun");
+    if(i===8)assert(p.rage>=12);
+    if(i===10)assert(e.gravityTimer>0&&e.gravityOwner===h);
+    if(i===11)assert(h.rage>=2);
+  }
+  const healer=hero("emilia"),ally=hero("kirk",175);
+  g.heroes=[healer,ally];g.enemies=[];
+  const mob=g.spawnEnemy("skeleton",210,200),hp=mob.hp;
+  healer.equip.artifacts[0]=make(0,0,7);healer.recalcStats();healer.energy=healer.stats.maxMana;
+  assert(healer.tryArtifactSkill(g));assert.equal(mob.hp,hp);assert(ally.invuln>=.65&&ally.energy===8);
+  const blade=hero();blade.equip.artifacts[0]=make(7,0,7);blade.recalcStats();blade.energy=blade.stats.maxMana;
+  g.heroes=[blade];g.maze={clearPath:()=>false};assert(blade.tryArtifactSkill(g));assert.equal(mob.hp,hp);g.maze=null;
+  console.log("OK | 36 artefatos · custo, recarga, alcance, 12 efeitos de 8 quadros, paredes e suporte");
+  const host=gameContext(),guest=gameContext(),aNet=host.g.netCoop,bNet=guest.g.netCoop;
+  try{
+    host.g.selectedHeroId="kirk";host.g.startNewRun();
+    await aNet.createRoom({isPublic:false});await until(()=>aNet.status==="playing","sala de artefatos");
+    bNet.setMyHero("kirk");await bNet.joinRoom(aNet.roomCode);await until(()=>bNet.status==="playing","P2 equipado");
+    const h=host.g.heroes[1],item=host.w.ItemSystem.createItemInstance("ceu_7_2_7",5);
+    h.equip.artifacts[0]=item;h.equip.boots=host.w.ItemSystem.createItemInstance("ceu_7_0_3");
+    h.bag.push(host.w.ItemSystem.createItemInstance("ceu_11_1_2",2));h.recalcStats();
+    aNet.rpgDirty=true;aNet.tick(.1);
+    await until(()=>guest.g.heroes[1]?.equip?.artifacts?.[0]?.templateId===item.templateId,"artefato no convidado");
+    const remote=guest.g.heroes[1],art=remote.equip.artifacts[0];
+    assert.equal(art.upgradeLevel,5);assert.equal(art.activeSkill.name,item.activeSkill.name);
+    assert(remote.bag.some(it=>it.templateId==="ceu_11_1_2"&&it.upgradeLevel===2));
+    assert.equal(remote.stats.comboDmgPct,h.stats.comboDmgPct);
+  }finally{bNet.leaveRoom(true,true);aNet.leaveRoom(true,true);}
+  console.log("OK | Constelações online · equipamento, mochila, poder e bônus da dupla no convidado");
+}
+
 async function run(){
+  await astral512();
   await kirk511();
   await impostorMinigame5100();
   rose590();
