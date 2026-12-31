@@ -321,7 +321,8 @@ async function online(){
   async function sync(test,label) {
     await until(test,"host "+label);
     a.tick(.1);
-    await until(()=>host.heroes.every((h,i)=>JSON.stringify(ids(host,i))===JSON.stringify(ids(guest,i))) &&
+    await until(()=>JSON.stringify(ids(host,1))===JSON.stringify(ids(guest,1))&&
+      guest.heroes.every((h,i)=>i===1||!h.bag.length&&!Object.values(h.equip).flat().some(Boolean))&&
       host.purse(host.heroes[1]).gold===guest.gold,"guest "+label);
   }
   await join(guest);
@@ -349,7 +350,7 @@ async function online(){
   const has=(g,n)=>g.getHeroBag(n).some(i=>i.templateId===it.templateId);
   for(let i=0;i<2;i++)guest.requestTrade("buy",{id:it.templateId});
   await sync(()=>has(host,1),"compra");
-  assert.deepEqual(ids(guest,0),hostStart);
+  assert.deepEqual(ids(host,0),hostStart);assert.deepEqual(ids(guest,0),[]);
   assert.equal(guest.gold,5000-it.price);
   guest.modals.close();
   const helm=guest.getHeroBag(1).find(t=>t.templateId===it.templateId);
@@ -377,7 +378,7 @@ async function online(){
   b.sendRpc("sell-bag",{bIdx:index});b.sendRpc("sell-bag",{bIdx:index});
   await sync(()=>!ids(host,1).includes(uid),"venda");
   assert.equal(guest.gold,gold+price);assert.equal(host.gold,5000);
-  assert.deepEqual(ids(guest,0),hostStart);
+  assert.deepEqual(ids(host,0),hostStart);assert.deepEqual(ids(guest,0),[]);
   assert.deepEqual(ids(guest,1).sort(),remaining);
   assert(!host.transferBagItem(1,0,0,0).ok);
   console.log("OK | andar 26 online, compra, presente, equipamento, forja, venda, repetição e índice desatualizado");
@@ -429,18 +430,35 @@ async function online(){
   await sync(()=>ids(host,2).includes(item4),"P4 para P3");
   await until(()=>ids(third,2).includes(item4),"P3 recebeu");
   assert(!ids(host,3).includes(item4));
-  // Compare the same four-player payload with and without negotiated item packing.
-  const broadcast=a._broadcastToGuests.bind(a);
-  let raw;
-  a._broadcastToGuests=obj=>{raw=JSON.stringify(obj);};
+  // Every recipient gets one inventory, including after transfer.
+  const sendPrivate=a._sendToPeer;
+  const receivedRpg=new Map();
+  a._sendToPeer=(peer,msg)=>receivedRpg.set(peer,JSON.stringify(msg));
   a.broadcastFullRpgSync();
-  assert.equal(JSON.parse(raw).itemFormat,1);
-  const packed=Buffer.byteLength(raw);
-  a.players[1].itemFormat=0;a.broadcastFullRpgSync();
-  const full=Buffer.byteLength(raw);
-  a.players[1].itemFormat=1;a._broadcastToGuests=broadcast;
-  assert(packed<full*0.5);
-  console.log("OK | sincronização de quatro inventários "+full+" B → "+packed+" B");
+  assert.equal(receivedRpg.size,3);
+  for(const pl of a.players.filter(p=>!p.isHost)){
+    const raw=receivedRpg.get(pl.peerId),packet=JSON.parse(raw);
+    assert.equal(packet.itemFormat,1);
+    assert.equal(packet.recipient,pl.slotIdx);
+    for(const [i,row] of packet.heroes.entries()){
+      if(row.slotIdx===pl.slotIdx){
+        assert(row.equip&&row.bag);assert.deepEqual(row.bag.map(it=>it[1]||it.uid),ids(host,i));
+      }else{
+        assert(!row.equip&&!row.bag&&!row.anomalyHistory);
+        for(const id of ids(host,i))assert(!raw.includes(id));
+      }
+    }
+    assert.equal(raw.includes(item4),pl.slotIdx===2);
+  }
+  const peer=a.players[1],packed=JSON.parse(receivedRpg.get(peer.peerId));
+  peer.itemFormat=0;receivedRpg.clear();a.broadcastFullRpgSync(peer.peerId);
+  assert.equal(receivedRpg.size,1);
+  const full=JSON.parse(receivedRpg.get(peer.peerId));
+  assert.equal(full.itemFormat,0);assert(!full.heroes[0].bag&&!full.heroes[0].equip);
+  const size=p=>Buffer.byteLength(JSON.stringify(p.heroes.map(h=>[h.bag,h.equip])));
+  assert(size(packed)<size(full)*.5);
+  peer.itemFormat=1;a._sendToPeer=sendPrivate;
+  console.log("OK | quatro jogadores, entrega privada por dono, transferência e compactação "+size(full)+" B → "+size(packed)+" B");
   const saved=host._buildSaveDataObject();
   const {g:restored}=gameContext();restored.loadSavedRun(saved);
   assert.equal(restored.heroes.length,4);assert(ids(restored,2).includes(item4));
@@ -503,7 +521,7 @@ async function online(){
   console.log("OK | P2 a P4 recebem o Cálice Rubro na posição certa, a única anomalia ativa e a troca de barra");
   host.killEnemy(x,host.heroes[0]);host.killEnemy(y,host.heroes[0]);
   await sync(()=>host.heroes.every(h=>h.anomalyHistory?.length===2),"recompensas individuais");
-  assert(guest.heroes.every(h=>new Set(h.anomalyHistory).size===2));
+  await until(()=>guests.every(c=>c.heroes.every((h,i)=>new Set(h.anomalyHistory).size===(i===c.activeIdx?2:0))),"histórico privado de prêmios");
   console.log("OK | efeitos de chefe, vida e recompensas por jogador sincronizados");
   const kept=ids(host,3);
   a._removeGuest(fourth.netCoop.peerId);
@@ -2369,15 +2387,23 @@ function onlineClinic(){
   g.startOnlineHostRun(players);checkStarterClinic(g.heroes[0]);checkStarterClinic(g.heroes[2]);
   g.addOnlineHeroMidRun({slotIdx:3,peerId:"p4",heroId:"emilia",name:"P4"});
   checkStarterClinic(g.heroes[3]);
-  net.role="host";net.players=players;let payload;
-  net._broadcastToGuests=data=>{payload=JSON.parse(JSON.stringify(data));};net.broadcastFullRpgSync();
-  assert.equal(payload.itemFormat,1);assert(payload.heroes[0].bag.every(Array.isArray));
+  net.role="host";net.players=players.map(p=>({...p,peerId:"p"+p.slotIdx}));
+  let payload;
+  net._sendToPeer=(id,data)=>{if(id==="p2")payload=JSON.parse(JSON.stringify(data));};net.broadcastFullRpgSync();
+  assert.equal(payload.itemFormat,1);assert(payload.heroes[2].bag.every(Array.isArray));
+  assert(!payload.heroes[0].bag&&!payload.heroes[0].equip);
   const {g:guest}=gameContext();
   guest.enterOnlineGuestMode(2,players,1,"PLAYING");
   guest.applyOnlineRpgSync(payload);guest.applyOnlineSnapshot(g.buildOnlineSnapshot([]));
-  for(const i of [0,2,3])checkStarterClinic(guest.heroes[i]);
-  assert.equal(guest.heroes[0].bag.filter(it=>it.manualReserve).length,g.heroes[0].bag.filter(it=>it.manualReserve).length);
-  console.log("OK | anfitriã, convidada e entrada tardia exibem os mesmos PV, com reserva preservada na sincronização compacta");
+  checkStarterClinic(guest.heroes[2]);
+  for(const i of [0,3]){
+    const h=guest.heroes[i];
+    assert.equal(h.hp,177);assert.equal(h.stats.maxHp,177);assert.equal(h.stats.armorPct,22);
+    assert.equal(h.energy,189);assert.equal(h.stats.maxMana,189);
+    assert(!h.bag.length&&!Object.values(h.equip).flat().some(Boolean));
+  }
+  assert(g.heroes[0].bag.some(it=>it.manualReserve));
+  console.log("OK | Emília sincroniza PV e mana dos aliados sem expor equipamento nem reserva da anfitriã");
 }
 
 function previousClinic(){
@@ -3180,7 +3206,97 @@ function martial540(){
 }
 
 
+function armory550(){
+  const ctx=start(),{w,g,modal}=ctx,[h,partner]=g.heroes,A=w.Arsenal,I=w.ItemSystem;
+  const make=id=>I.createItemInstance(id);
+  const ward=make("helm_ferro"),fire=make("helm_cavaleiro");
+  ward.stats={maxHp:60,armorPct:6};fire.stats={atk:20,armorPct:6};
+  h.bag=[ward,fire];
+  const choose=(d={})=>A.preview(h,h.bag,{mode:"guard",...d});
+  assert.equal(choose().equip.helmet,ward);
+  assert.equal(choose({sub:"offense",weight:15}).equip.helmet,ward);
+  assert.equal(choose({sub:"offense",weight:45}).equip.helmet,fire);
+  assert.equal(choose({sub:"atk",weight:30}).equip.helmet,fire);
+  assert.equal(choose({sub:"atk",weight:45,priority:"maxHp"}).equip.helmet,ward);
+  assert.equal(choose({sub:"guard",weight:45}).f.weight,0);
+  assert.equal(choose({sub:"unknown",weight:45}).f.sub,"");
+  assert.equal(choose({sub:"offense",weight:99}).f.weight,30);
+  const select=(id,value)=>{
+    const old=modal.querySelector;
+    let handler;
+    const el={value,focus(){},addEventListener:(name,fn)=>{if(name==="change")handler=fn;}};
+    modal.querySelector=key=>key==="#"+id?el:old(key);
+    A.bind(g.modals);modal.querySelector=old;handler();
+  };
+  g.modals.open("equip");
+  click54(ctx,"ar-mode",{mode:"guard"});select("ar-sub","offense");click54(ctx,"ar-weight",{weight:45});
+  assert(modal.innerHTML.includes("Defesa 55%")&&modal.innerHTML.includes("Ataque 45%"));
+  click54(ctx,"ar-apply");assert.equal(h.equip.helmet,fire);
+  assert(modal.innerHTML.includes("ar-land")&&modal.innerHTML.includes("ar-temper"));
+  assert.equal(h.skills.armoryFilter.sub,"offense");assert.equal(h.skills.armoryFilter.weight,45);
+  g.modals.close();g.modals.open("equip");assert.equal(g.modals.arWeight,45);
+  const save=()=>JSON.parse(JSON.stringify(g._buildSaveDataObject()));
+  const saved=start().g;assert(saved.loadSavedRun(save()));
+  assert.equal(saved.heroes[0].skills.armoryFilter.sub,"offense");assert.equal(saved.heroes[0].skills.armoryFilter.weight,45);
+  select("ar-sub","");click54(ctx,"ar-apply");assert.equal(h.skills.armoryFilter.weight,0);
+  assert.equal(h.equip.helmet,ward);click54(ctx,"ar-undo");assert.equal(h.equip.helmet,fire);
+  console.log("OK | subprioridade por foco ou atributo, intensidade, regra absoluta, remoção, desfazer e retomada");
+
+  click54(ctx,"inspect-item",{uid:fire.uid});click54(ctx,"ar-keep");
+  assert(A.held(h,fire));assert.equal(choose().equip.helmet,fire);
+  A.apply(g,0,{mode:"guard",auto:true});assert.equal(h.equip.helmet,fire);
+  const strong=make("helm_glacial");strong.stats={maxHp:500};
+  h.bag.push(strong);assert(!I.tryAutoEquip(h,h.bag,strong));
+  const protectedRun=start().g;assert(protectedRun.loadSavedRun(save()));
+  assert(A.held(protectedRun.heroes[0],protectedRun.heroes[0].equip.helmet));
+  click54(ctx,"ar-keep");assert(!A.held(h,fire));
+  assert.equal(choose().equip.helmet,strong);
+  click54(ctx,"ar-style",{manual:1});
+  assert(h.skills.armoryManual&&!h.skills.autoSwap);
+  assert(!modal.innerHTML.includes("ar-apply")&&!modal.innerHTML.includes("Sugestões primeiro"));
+  assert(!modal.innerHTML.includes("ar-sub")&&!I.tryAutoEquip(h,h.bag,strong));
+  assert.equal(choose().moves.length,0);
+  A.apply(g,0,{mode:"guard",auto:true});assert.equal(h.equip.helmet,fire);
+  click54(ctx,"inspect-item",{uid:ward.uid});click54(ctx,"equip-bag",{idx:h.bag.indexOf(ward)});
+  assert.equal(h.equip.helmet,ward);
+  const free=start().g;assert(free.loadSavedRun(save()));
+  assert(free.heroes[0].skills.armoryManual&&!free.heroes[0].skills.autoSwap);
+  assert(!partner.skills.armoryManual);
+  click54(ctx,"ar-style",{manual:0});
+  assert(!h.skills.armoryManual&&!h.skills.autoSwap);assert.equal(h.equip.helmet,ward);
+  console.log("OK | peça protegida no saque e na montagem, modo manual persistente e volta sem troca automática");
+
+  const c=boticaria(),doc=c.g.heroes[0];
+  assert.equal(c.w.Arsenal.preview(doc,[],{sub:"atk"}).f.sub,"");
+  c.w.Arsenal.apply(c.g,0,{manual:true});
+  const gold=c.g.gold;
+  const robe=make("emilia_3"),spare=make("helm_couro");
+  for(const item of [robe,spare])c.g._collectLootDrop({item,ownerHeroIdx:0},doc);
+  assert(doc.bag.includes(robe)&&doc.bag.includes(spare));assert.equal(c.g.gold,gold);
+  const clinic=boticaria().g;assert(clinic.loadSavedRun(JSON.parse(JSON.stringify(c.g._buildSaveDataObject()))));
+  assert.equal(clinic.heroes[0].bag.length,2);
+  assert.notEqual(clinic.heroes[0].equip.vestes.templateId,"emilia_3");
+  console.log("OK | a mala manual de Emília guarda itens úteis e inferiores sem troca nem venda ao recarregar");
+
+  const other=make("art_anel_teleporte");partner.equip.artifacts[0]=other;
+  g.modals.inspectUid=g.modals.pinnedUid=other.uid;g.modals.render();
+  assert(!modal.innerHTML.includes(other.uid)&&!modal.innerHTML.includes(other.name));
+  g.onlineRole="host";g.activeIdx=0;
+  click54(ctx,"tab-hero",{idx:1});g.modals.inspectUid=g.modals.pinnedUid=other.uid;g.modals.render();
+  assert(!modal.innerHTML.includes(other.uid)&&!modal.innerHTML.includes(other.name)&&!modal.innerHTML.includes("ar-worn"));
+  assert(modal.innerHTML.includes("Inventário privado"));
+  const r=gameContext(),next=r.g;
+  next.enterOnlineGuestMode(1,[{heroId:"kirk",slotIdx:0},{heroId:"dravok",slotIdx:1}],1,"PLAYING");
+  next.modals.open("equip");assert(r.modal.innerHTML.includes("Sincronizando suas peças"));
+  assert(!r.modal.innerHTML.includes("ar-worn")&&!r.modal.innerHTML.includes("ar-apply"));
+  next.applyOnlineRpgSync({recipient:2,heroes:[{id:"kirk",slotIdx:0,equip:partner.equip,bag:[other]}]});
+  assert(!r.modal.innerHTML.includes(other.uid)&&next.heroes.every(x=>!x.bag.length));
+  console.log("OK | sem prévia de aliados, itens provisórios, comparações antigas ou pacotes alheios");
+}
+
+
 async function run(){
+  armory550();
   armory540();martial540();
   bestiary530();chain530();
   vale520();pacts520();powder520();

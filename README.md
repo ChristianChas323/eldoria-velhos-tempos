@@ -1,26 +1,42 @@
-# Eldoria • Velhos Tempos 5.4.0
+# Eldoria • Velhos Tempos 5.5.0
 
-## [▶ Jogar Eldoria 5.4.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.4.0)
+## [▶ Jogar Eldoria 5.5.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.5.0)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem quatro setores com dez andares cada (40/100 andares).
 
 - Para instalar, toque em **Instalar** no topo da página. No iPhone ou iPad, abra o Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v5.4.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v5.5.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
 
-## Armaria e Árvore Marcial • 5.4.0
+## Armaria • 5.5.0
 
-### Como equipar seu primeiro conjunto
+Abra a **Armaria** com **B** ou **Equip.** e escolha o protagonista. Cada personagem guarda suas preferências na partida.
 
-1. Pressione **B** ou toque em **Equipamentos**. Escolha o protagonista. Para começar, experimente **Equilíbrio** ou **Suporte** com a Emília.
-2. Use a busca, a categoria e a raridade para limitar as peças. Se escolher um atributo em **Priorize**, ele vem primeiro e o foco desempata.
-3. Confira as trocas e as mudanças de atributos. **Aplicar e equipar** usa a mochila atual. Marque **Também nos próximos saques** para manter a escolha nas próximas coletas. Emília continua com a organização automática da mala.
-4. **Desfazer** restaura o conjunto enquanto a mochila e as peças permanecerem iguais, na mesma sessão. PV e mana perdidos ao reduzir os limites continuam gastos.
+| Como quer jogar? | O que escolher |
+| --- | --- |
+| Montar um conjunto rápido | Em **Guiado**, escolha o foco e deixe a **Subprioridade** em **Nenhuma**. |
+| Misturar estilos | Selecione outro foco ou um atributo e dê a ele 15%, 30% ou 45% do peso. |
+| Escolher tudo à mão | Em **Manual**, clique em uma peça, compare e escolha o espaço. Os filtros só organizam a mochila. |
 
-O cristal partido explica efeitos incompatíveis, limites e poderes que disputam o mesmo atalho. O cadeado indica vínculo. Clique na peça para comparar, enviar, vender uma unidade ou equipar manualmente. Cópias idênticas ficam juntas com um contador. Melhorias diferentes continuam visíveis.
+### Como combinar os focos
 
-O ajuste automático mantém reservas, peças vinculadas, o poder de **Q** e cartas equipadas. Evita adicionar duas peças do mesmo modelo e guarda as substituídas na mochila. No online, cada jogador controla o próprio conjunto.
+1. Experimente **Defesa** com **Ataque** a 30%. A Armaria combina as duas avaliações com pesos de 70% e 30%. Esses números orientam a escolha dos itens e não concedem bônus de combate.
+2. Para manter uma peça essencial, abra o item em **Em uso** e marque **Proteger de trocas automáticas**. O losango ◆ identifica a peça protegida. O cristal partido explica bônus desperdiçados e o cadeado indica vínculo.
+3. Para colocar um atributo à frente de ambos os focos, use **Opções avançadas → Prioridade absoluta**. Só em caso de empate a combinação dos focos decide.
+4. Confira os ganhos e perdas e clique em **Aplicar e equipar**. Para repetir as escolhas em coletas futuras, marque **Também nos próximos saques** antes de aplicar. Reservas, vínculos, o atalho **Q** em uso e cartas já equipadas ficam preservados.
+
+**Desfazer** restaura a última troca na mesma sessão enquanto a mochila e o conjunto não mudarem. Pontos de vida e mana perdidos ao reduzir os limites continuam gastos. Mudar entre Manual e Guiado ou alterar a proteção de uma peça encerra essa possibilidade.
+
+### Montagem livre
+
+**Manual** entra em vigor no ato e interrompe trocas automáticas. Cópias idênticas compartilham um contador, mantendo cada unidade disponível para equipar, enviar ou vender. As versões com melhorias diferentes aparecem separadamente. Voltar ao modo guiado permite ver sugestões antes de aplicar.
+
+Emília mantém a rotina original da mala até você escolher **Manual** ou aplicar um conjunto personalizado. Depois, você decide o que vender. Voltar ao modo guiado preserva as peças guardadas.
+
+No online, a Armaria mostra apenas suas peças. Cada convidado recebe a própria mochila, os equipamentos e as preferências. Os aliados continuam com os atributos de combate visíveis. Trocas de peças acendem os espaços envolvidos e a barra indica o peso dos focos. A interface respeita a redução de movimento do sistema.
+
+## Árvore Marcial • 5.4.0
 
 ### Como gastar PH
 
