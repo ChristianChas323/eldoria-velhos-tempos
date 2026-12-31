@@ -1,13 +1,35 @@
-# Eldoria • Velhos Tempos 5.3.0
+# Eldoria • Velhos Tempos 5.4.0
 
-## [▶ Jogar Eldoria 5.3.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.3.0)
+## [▶ Jogar Eldoria 5.4.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.4.0)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem quatro setores com dez andares cada (40/100 andares).
 
 - Para instalar, toque em **Instalar** no topo da página. No iPhone ou iPad, abra o Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v5.3.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v5.4.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## Armaria e Árvore Marcial • 5.4.0
+
+### Como equipar seu primeiro conjunto
+
+1. Pressione **B** ou toque em **Equipamentos**. Escolha o protagonista. Para começar, experimente **Equilíbrio** ou **Suporte** com a Emília.
+2. Use a busca, a categoria e a raridade para limitar as peças. Se escolher um atributo em **Priorize**, ele vem primeiro e o foco desempata.
+3. Confira as trocas e as mudanças de atributos. **Aplicar e equipar** usa a mochila atual. Marque **Também nos próximos saques** para manter a escolha nas próximas coletas. Emília continua com a organização automática da mala.
+4. **Desfazer** restaura o conjunto enquanto a mochila e as peças permanecerem iguais, na mesma sessão. PV e mana perdidos ao reduzir os limites continuam gastos.
+
+O cristal partido explica efeitos incompatíveis, limites e poderes que disputam o mesmo atalho. O cadeado indica vínculo. Clique na peça para comparar, enviar, vender uma unidade ou equipar manualmente. Cópias idênticas ficam juntas com um contador. Melhorias diferentes continuam visíveis.
+
+O ajuste automático mantém reservas, peças vinculadas, o poder de **Q** e cartas equipadas. Evita adicionar duas peças do mesmo modelo e guarda as substituídas na mochila. No online, cada jogador controla o próprio conjunto.
+
+### Como gastar PH
+
+Pressione **K** e abra **Árvore Marcial**. Selecione um talento para conferir o efeito e os pré-requisitos. Só o botão de desbloqueio gasta PH. As partidas salvas mantêm os talentos aprendidos.
+
+- **Emília** tem 14 talentos de suporte adaptados à mala. Dose precisa aumenta a cura, Mira de campo estende o alcance e Ponto de sutura protege o aliado curado. O Pingente de Plantão substitui o segundo anel nas partidas novas e mantém os atributos iniciais.
+- **Nayel** pode aproveitar Linha de tiro à distância. **Tyler** ganha com Punho fechado de perto. Nove protagonistas têm condições alternativas para o bônus de flanco. Kirk e Irk preservam Lâmina Oculta.
+- **Maestria Suprema** produz uma onda a cada cinco impactos, inclusive à distância. A cada dois pontos percentuais de crítico marcial acima do limite, o herói ganha um ponto de ataque antes dos multiplicadores.
+- O **ADM** mantém seus comandos próprios e não gasta PH na árvore marcial.
 
 ## Criaturas do Vale • 5.3.0
 

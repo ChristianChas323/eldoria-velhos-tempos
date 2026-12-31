@@ -3020,7 +3020,168 @@ function chain530(){
   S.tick(g,.1);assert(!g.s4.marks.some(m=>m.uid===caster.uid));
   console.log("OK | 5.3.0 • propagação em três barris, limite de alcance, entrada na explosão, arremesso, desarme, trilho e rede");
 }
+function click54(ctx,act,attrs={}){
+  const {g,modal}=ctx;
+  const tag=modal.innerHTML.match(/<button\b[^>]*>/g)?.find(t=>t.includes('data-ui-act="'+act+'"')&&
+    Object.entries(attrs).every(([k,v])=>t.includes('data-'+k+'="'+v+'"')));
+  assert(tag&&!tag.includes("disabled"),"botão disponível "+act);
+  const dataset=Object.fromEntries(Array.from(tag.matchAll(/data-([a-z-]+)="([^"]*)"/g),m=>[m[1],m[2]]));
+  let handler;
+  const el={dataset,getAttribute:k=>dataset[k.slice(5)],addEventListener:(k,f)=>{if(k==="click")handler=f;}};
+  modal.querySelectorAll=k=>k==="[data-ui-act]"?[el]:[];
+  g.modals._wireEvents();modal.querySelectorAll=()=>[];
+  handler({stopPropagation(){}});
+}
+
+function armory540(){
+  const ctx=start(),{g,w,modal}=ctx,I=w.ItemSystem,A=w.Arsenal,SS=w.SkillSystem;
+  const make=(id,n)=>I.createItemInstance(id,n);
+  const all=h=>[...Object.values(h.equip).flat(),...h.bag].filter(Boolean).map(o=>o.uid).sort().join(",");
+  for(const id of Object.keys(w.HERO_DEFS)){
+    const h=new w.Hero(id,200,200,false);
+    g.heroes=[h];g.activeIdx=0;
+    h.bag=[make("helm_ferro"),make("helm_ferro"),make("helm_ferro",2),make("acc_anel_rubi"),make("art_anel_teleporte")];
+    g.modals.open("equip");
+    assert(modal.innerHTML.includes("Aplicar e equipar")&&modal.innerHTML.includes("×2"),id);
+    assert.equal(A.stacks(h.bag.map(it=>({it}))).length,4);
+    assert.equal(new Set(I.getEquippedList(h.equip).map(t=>t.templateId)).size,I.getEquippedList(h.equip).length);
+    const before=all(h);
+    const p=A.preview(h,h.bag);
+    if(id!=="adm")assert.equal(p.equip.helmet,h.bag[2]);
+    assert.equal(before,all(h));assert.equal(new Set(p.moves.map(m=>m.item.templateId)).size,p.moves.length);
+    if(id==="emilia"){
+      assert(!p.moves.some(m=>m.item.templateId==="acc_anel_rubi"));
+      click54(ctx,"inspect-item",{uid:h.bag[3].uid});
+      assert(modal.innerHTML.includes("não melhoram as curas")&&modal.innerHTML.includes("Sem efeito"));
+      assert(!modal.innerHTML.includes('data-mode="offense"'));
+    }
+    g.modals.close();g.modals.open("skills");click54(ctx,"skill-tab",{tab:"martial"});
+    assert(modal.innerHTML.includes(SS.adapt(h,SS.NODE_BY_ID.a_costas).name));
+    const points=h.skills.points;
+    click54(ctx,"skill-select",{id:"c_forca"});click54(ctx,"skill-select",{id:"c_forca"});
+    assert.equal(h.skills.points,points);
+    if(id==="adm")assert(!SS.canUnlockNode(h,"c_forca",[]).ok);
+    else{
+      click54(ctx,"skill-unlock",{id:"c_forca"});
+      assert.equal(h.skills.points,points-1);
+      assert(h.skills.unlocked.includes("c_forca"));
+    }
+    g.modals.close();
+  }
+  console.log("OK | Armaria, pilhas, alertas e compra consciente na árvore dos 12 protagonistas e do ADM");
+
+  const t=start(),h=t.g.heroes[0],sys=t.w.ItemSystem,ar=t.w.Arsenal;
+  const hat=make("helm_ferro"),better=make("helm_ferro",3),reserve=make("boss_couraca_tita");
+  reserve.manualReserve=true;h.equip.boots.cursed=true;
+  const old=h.equip,active=h.equip.artifacts[0]=make("art_anel_teleporte");
+  h.recalcStats();h.hp=37;h.energy=15;
+  h.bag=[hat,better,reserve,...["agua_mineral","boss_orbe_sabedoria","acc_anel_rubi","acc_anel_rubi","emilia_4",
+    "art_sino_chamas","boot_vulcao","acc_anel_safira","tome_fogo"].map(id=>make(id))];
+  assert(h.bag.every(Boolean));
+  const snapshot=all(h),money=t.g.gold,preview=ar.preview(h,h.bag,{mode:"guard"});
+  assert(preview.moves.length>1);assert.equal(preview.equip.boots,old.boots);
+  assert.equal(preview.equip.armor,old.armor);assert.equal(preview.equip.artifacts[0],active);
+  assert.equal(preview.equip.artifacts.filter(o=>o?.activeSkill).length,1);
+  assert.equal(preview.equip.accessories.filter(o=>o?.templateId==="acc_anel_rubi").length,1);
+  assert(!preview.moves.some(m=>m.item.hero==="emilia"));
+  t.g.modals.open("equip");click54(t,"ar-mode",{mode:"guard"});click54(t,"ar-apply");
+  assert.equal(h.equip.helmet,better);assert.equal(h.skills.armoryFilter.mode,"guard");
+  assert.equal(t.g.gold,money);assert.equal(all(h),snapshot);assert.equal(h.hp,37);
+  assert.equal(h.bag.length,preview.bag.length);assert(ar.canUndo(h,h.bag));
+  h.hp-=6;click54(t,"ar-undo");assert.equal(h.hp,31);assert.equal(h.energy,15);assert.equal(h.equip,old);
+  assert.equal(all(h),snapshot);
+  ar.apply(t.g,0,{category:"gear",rarity:"incomum",query:"ruinas",mode:"guard",priority:"maxHp",auto:true});
+  assert.equal(h.equip.helmet,better);assert.equal(h.equip.accessories.filter(Boolean).length,old.accessories.filter(Boolean).length);
+  const next=make("helm_ferro",4);h.bag.push(next);
+  assert(sys.tryAutoEquip(h,h.bag,next));assert.equal(h.equip.helmet,next);
+  assert(!ar.canUndo(h,h.bag));ar.apply(t.g,0,{undo:true});assert.equal(h.equip.helmet,next);
+  const data=JSON.parse(JSON.stringify(t.g._buildSaveDataObject())),resume=start().g;
+  assert(resume.loadSavedRun(data));assert.equal(resume.heroes[0].skills.armoryFilter.query,"ruinas");
+  assert.equal(resume.heroes[0].equip.helmet.uid,next.uid);
+  console.log("OK | prévia e aplicação imediata, reservas, vínculos, Q, cópias, desfazer sem curar, próximos saques e salvamento");
+
+  const u=start(),[a,b]=u.g.heroes;
+  a.onlineSlotIdx=0;b.onlineSlotIdx=1;a.bag=[make("helm_ferro")];b.bag=[make("helm_ferro",2)];
+  const first=a.equip,second=b.equip;
+  u.g.onlineRole="host";u.g.activeIdx=0;u.g.netCoop.players=[{slotIdx:1,peerId:"guest"}];
+  let reply;u.g.netCoop._sendToPeer=(peer,msg)=>{if(peer==="guest")reply=msg;};
+  u.g.handleOnlineGuestRpc(1,{act:"armory",data:{mode:"guard",heroIndex:0}});
+  assert.equal(a.equip,first);assert.equal(b.equip.helmet.upgradeLevel,2);
+  assert.equal(reply.t,"armory-result");
+  u.g.modals.open("equip");click54(u,"tab-hero",{idx:1});
+  assert(u.modal.innerHTML.includes("Inventário privado")&&!u.modal.innerHTML.includes("Aplicar e equipar"));
+  u.g.handleOnlineGuestRpc(1,{act:"armory",data:{undo:true,heroIndex:0}});
+  assert.equal(b.equip,second);
+  console.log("OK | no online, o anfitrião só aplica e desfaz no inventário do remetente");
+  const x=start(),p=x.g.heroes[0],planner=x.w.Arsenal;
+  const defensive=make("helm_ferro"),damage=make("helm_cavaleiro");
+  defensive.stats={maxHp:90,armorPct:6};damage.stats={atk:22,armorPct:6};
+  p.bag=[damage,defensive];
+  assert.equal(planner.preview(p,p.bag,{mode:"guard"}).equip.helmet,defensive);
+  assert.equal(planner.preview(p,p.bag,{mode:"offense"}).equip.helmet,damage);
+  assert.equal(planner.preview(p,p.bag,{mode:"offense",priority:"maxHp"}).equip.helmet,defensive);
+  assert.equal(planner.preview(p,p.bag,{mode:"guard",priority:"atk"}).equip.helmet,damage);
+  assert.equal(planner.preview(p,p.bag,{category:"weapons"}).moves.length,0);
+  assert.equal(planner.preview(p,p.bag,{mode:"offense",priority:"stealthBonus"}).f.priority,"");
+  console.log("OK | os focos alteram o conjunto, a prioridade explícita vence e a categoria limita a busca");
+}
+
+
+function martial540(){
+  const {w,g}=boticaria(),[h,a]=g.heroes,E=w.Emilia,SS=w.SkillSystem;
+  const baseRange=E.range(h);
+  h.skills.unlocked=SS.MARTIAL_NODES.map(n=>n.id);h.recalcStats();
+  assert.equal(E.range(h),baseRange+30);
+  assert(E.help(h).includes("10 MP e uma dose a cada 1,7 s"));
+  assert.equal(h.stats.critChance,0);assert(!h.stats.hasSupremeShockwave);
+  g.enemies=[];h.x=120;a.x=295;h.y=a.y=202;a.hp=15;
+  h.energy=h.stats.maxMana;h.rage=0;
+  const initial=h.energy;
+  assert(h.tryAttack(g));
+  assert.equal(h.attackCooldown,1.7);assert.equal(h.energy,initial-10);
+  E.tick(g,h,.65);
+  assert.equal(a.hp,15+Math.min(12,Math.round(a.stats.maxHp*.04))+5);
+  assert.equal(a.remedy.points,5);assert.equal(a.remedy.ward,2);
+  assert.equal(h.rage,4*1.15);
+  E.stepBuff(a,2.1);assert(!a.remedy);
+  h.clinic.fx=null;h.state="idle";a.energy=0;
+  assert(h.trySecondary(g,true));assert.equal(a.energy,Math.min(24,Math.ceil(a.stats.maxMana*.16))+4);
+  assert.equal(h.clinic.cool.mana,12*.85);
+  h.clinic.fx=null;h.state="idle";assert(h.trySpecial1(g));
+  assert.equal(a.remedy.points,Math.min(22,Math.round(a.stats.maxHp*.08))+4);
+  h.clinic.fx=null;h.state="idle";a.dressing=0;h.attackCooldown=0;
+  const paid=h.energy,doses=h.clinic.doses;
+  assert(h.tryAttack(g));a.hp=a.stats.maxHp;E.tick(g,h,.65);
+  assert.equal(h.energy,paid);assert.equal(h.clinic.doses,doses);
+  console.log("OK | Emília usa os talentos antigos para cura, custo, alcance, escudo, Infusão e devolução exata da mana");
+
+  const t=start(),S=t.w.SkillSystem,game=t.g;
+  for(const id of ["dravok","dravok2","nayel","thalion","kingdra","tyler","noctoris","rendall","alien"]){
+    const hero=new t.w.Hero(id,200,200,false);
+    hero.skills.unlocked=["a_costas"];hero.strikes=2;hero.energy=id==="noctoris"?0:hero.stats.maxMana;
+    const e={def:{isBoss:true},burnTimer:2,slowTimer:1,x:170,facing:1};
+    assert.equal(S.flankBonus(hero,e,id==="tyler"?30:180),1.12,id);
+    e.facing=-1;assert.equal(S.flankBonus(hero,e,180),1.28,id);
+  }
+  const ranger=new t.w.Hero("nayel",210,200,false);
+  game.heroes=[ranger];game.enemies=[];
+  const foe=x=>{const e=game.spawnEnemy("skeleton",x,200);e.hp=e.maxHp=2000;return e;};
+  const center=foe(380),near=foe(410),far=foe(520);
+  ranger.skills.unlocked=["c_supremo","c_precisao"];
+  const extra=t.w.ItemSystem.createItemInstance("acc_anel_rubi");extra.stats={critChance:65};
+  ranger.equip.accessories[1]=extra;ranger.recalcStats();
+  assert.equal(ranger.stats.critChance,40);assert.equal(ranger.stats.critAttack,7);
+  ranger.strikes=3;
+  game.damageEnemy(center,20,ranger,{isCrit:false});
+  assert.equal(near.hp,2000);
+  game.damageEnemy(center,20,ranger,{isCrit:false});
+  assert(near.hp<2000);assert.equal(far.hp,2000);assert.equal(ranger.strikes,5);
+  console.log("OK | nove estilos de flanco, limite de crítico e onda a distância sem reação infinita");
+}
+
+
 async function run(){
+  armory540();martial540();
   bestiary530();chain530();
   vale520();pacts520();powder520();
   sector4MaritimeAndColossalBosses_510();
