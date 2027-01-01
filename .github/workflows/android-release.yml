@@ -34,18 +34,24 @@ jobs:
         uses: android-actions/setup-android@v3
 
       - name: Install Android Build-Tools 35 & Platform 35
-        run: sdkmanager "build-tools;35.0.0" "platforms;android-35"
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "build-tools;35.0.0" "platforms;android-35"
 
       - name: Verify app_update.json
         run: python3 scripts/build_android_app.py --manifest-only && git diff --exit-code app_update.json || true
 
       - name: Decode signing keystore (optional secret)
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/eldoria_release.jks"
-          echo "ELDORIA_KEYSTORE_PATH=$RUNNER_TEMP/eldoria_release.jks" >> "$GITHUB_ENV"
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/eldoria_release.jks"
+            echo "ELDORIA_KEYSTORE_PATH=$RUNNER_TEMP/eldoria_release.jks" >> "$GITHUB_ENV"
+            echo "Official release keystore decoded."
+          else
+            echo "No ANDROID_KEYSTORE_BASE64 secret configured; fallback key will be used."
+          fi
 
       - name: Build and sign Android APK
         env:
@@ -63,15 +69,23 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-          HAS_SIGNING_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
         run: |
           TAG="${GITHUB_REF_NAME}"
+          NOTES=$(cat <<'EOF'
+          ## Eldoria: Velhos Tempos — App Mobile + OTA GitHub
+
+          - **Novo ícone exclusivo:** brasão dracônico dourado com monograma **E**, espada rúnica e portal esmeralda-ciano (`icon-512.png`, `icon-192.png`, `apple-touch-icon.png`, `icon-maskable-512.png` e tela de abertura nativa).
+          - **App Android Oficial (.APK assinado v2/v3):** mesma chave de assinatura oficial das versões anteriores — atualiza sem perder seu progresso.
+          - **Atualizações automáticas vinculadas ao GitHub:** sincronização delta SHA-256 via `app_update.json` (GitHub Pages + Raw GitHub fallback) com fallback automático por `manifest.webmanifest`, além de modo offline completo.
+          - **PWA Otimizado & Central do App:** atalhos rápidos (*Online* e *Minigames*), `sw.js` com checagem ao vivo, Screen Wake Lock, ajuste de opacidade dos controles, trava horizontal e aviso sutil para girar no modo retrato.
+          EOF
+          )
           if gh release view "$TAG" >/dev/null 2>&1; then
-            if [ "$HAS_SIGNING_KEY" = "true" ] || ! gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qx 'Eldoria_Velhos_Tempos.apk'; then
+            if [ -n "${ELDORIA_KEYSTORE_PATH:-}" ] || ! gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qx 'Eldoria_Velhos_Tempos.apk'; then
               gh release upload "$TAG" dist/Eldoria_Velhos_Tempos.apk --clobber
             else
               echo "Skipping release upload: signed Eldoria_Velhos_Tempos.apk already attached and ANDROID_KEYSTORE_BASE64 is not set."
             fi
           else
-            gh release create "$TAG" dist/Eldoria_Velhos_Tempos.apk --title "Eldoria: Velhos Tempos ${TAG}" --generate-notes
+            gh release create "$TAG" dist/Eldoria_Velhos_Tempos.apk --title "Eldoria: Velhos Tempos ${TAG} — App Mobile + OTA GitHub" --notes "$NOTES"
           fi

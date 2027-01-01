@@ -102,6 +102,13 @@ def generate_update_manifest(version_code, version_name, notes=None):
             "sha256": sha256_file(full),
             "size": sz,
         }
+    if notes is None and os.path.isfile(UPDATE_JSON):
+        try:
+            old = json.load(open(UPDATE_JSON, "r", encoding="utf-8"))
+            if old.get("versionCode") == version_code and old.get("notes"):
+                notes = old["notes"]
+        except Exception:
+            pass
     manifest = {
         "repo": GITHUB_REPO,
         "versionCode": version_code,
@@ -392,6 +399,7 @@ def run(cmd):
 def ensure_keystore():
     ks_path = os.environ.get("ELDORIA_KEYSTORE_PATH") or os.path.join(BUILD_DIR, "debug_fallback.jks")
     ks_pass = os.environ.get("ELDORIA_KEYSTORE_PASS") or "androiddebug"
+    os.environ["ELDORIA_KEYSTORE_PASS"] = ks_pass
     ks_alias = os.environ.get("ELDORIA_KEY_ALIAS") or "eldoria_debug"
     if not os.path.isfile(ks_path):
         if os.environ.get("ELDORIA_KEYSTORE_PATH"):
@@ -401,8 +409,8 @@ def ensure_keystore():
         run([
             "keytool", "-genkeypair", "-v",
             "-keystore", ks_path,
-            "-storepass", ks_pass,
-            "-keypass", ks_pass,
+            "-storepass:env", "ELDORIA_KEYSTORE_PASS",
+            "-keypass:env", "ELDORIA_KEYSTORE_PASS",
             "-alias", ks_alias,
             "-keyalg", "RSA",
             "-keysize", "2048",
@@ -485,13 +493,13 @@ def compile_and_sign(version_code, version_name):
     run([sdk["zipalign"], "-p", "-f", "4", unaligned, aligned])
 
     print("[6/6] apksigner")
-    ks_path, ks_pass, ks_alias = ensure_keystore()
+    ks_path, _ks_pass, ks_alias = ensure_keystore()
     run([
         sdk["apksigner"], "sign",
         "--ks", ks_path,
-        "--ks-pass", f"pass:{ks_pass}",
+        "--ks-pass", "env:ELDORIA_KEYSTORE_PASS",
         "--ks-key-alias", ks_alias,
-        "--key-pass", f"pass:{ks_pass}",
+        "--key-pass", "env:ELDORIA_KEYSTORE_PASS",
         "--v1-signing-enabled", "true",
         "--v2-signing-enabled", "true",
         "--v3-signing-enabled", "true",
