@@ -1,14 +1,23 @@
-# Eldoria • Velhos Tempos 5.22.0
+# Eldoria • Velhos Tempos 5.23.0
 
-## [▶ Jogar Eldoria 5.22.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.22.0) · [📲 Baixar App Android (.APK)](https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk)
+## [▶ Jogar Eldoria 5.23.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.23.0) · [📲 Baixar App Android (.APK)](https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem quatro setores com dez andares cada (40/100 andares).
 
 - **App Android oficial (.APK):** baixe direto pelo [GitHub Releases](https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk) — atualizações futuras chegam automaticamente pelo GitHub sem precisar reinstalar o aplicativo (sincronização delta por SHA-256 + modo offline completo).
 - **iPhone / iPad ou PWA no navegador:** toque em **📲 Instalar** no topo da página para abrir a **Central do App**. No Safari (iOS), escolha **Compartilhar → Adicionar à Tela de Início**; no Chrome/Edge (Android/PC), use **Instalar Agora**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v5.22.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v5.23.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## Chaves, Cartões & Terminais Blindados · 5.23.0
+
+**1 de janeiro de 2027** · Auditoria completa e blindagem das chaves, cartões magnéticos, alavancas, braseiros, terminais e cartas em todas as **7 salas 2D** e nos **20 andares com porta de sala**:
+
+- **Zero chaves/cartões sumidos ou fora do mapa:** `DungeonRoomScene` reconcilia automaticamente os objetivos canônicos (`_reconcileObjectives` / `_ensureValidObjectives`) ao entrar, restaurar save, aplicar estado online ou atualizar o frame; corrige saves legados sem `mapScale` (sem escala dupla), chaves ausentes/`NaN`/fora da área caminhável e normaliza caches antigos por alias (`12_s2_market → 12_s2_metro`). Coletar chave/cartão, hackear o terminal ou usar o selo `sp1` do ADM atualiza `floorRoomCache` imediatamente.
+- **Sprites garantidos & visibilidade total:** `_hydrateAsset` agora hidrata todos os mapas/atlases v11 e v12 (`sandbox_objects_v12`, `map_s1_*`, `map_s2_*`, `map_s3_*`, entre outros) carregados em segundo plano. Caso o atlas ainda não esteja pronto, chaves, cartões, alavancas, braseiros e o portão trancado têm ícones procedurais próprios. Feixes luminosos, etiquetas acima de inimigos/escuridão, pontos de luz nas salas escuras do Setor 3, ícone do terminal no minimapa e seta-radar na borda da tela impedem perder objetivos de vista.
+- **Coleta & hack mais fluidos + anti-softlock:** raio de coleta automática ampliado (`34 → 44px`), interação `[E]` mais generosa (`64px` objetivos, `66px` terminal, `76px` portão), início automático do hack ao encostar no terminal com todos os cartões, aviso claro ao coletar o último cartão e tolerância `y <= 236` também nos avisos visual/mobile das portas de sala.
+- **Salas, Cartas & Co-op Online:** `ROOM` agora suporta atalhos de Cartas de Bruxa (`1/2/3`, atingindo `roomScene.enemies`), troca de herói offline (`TAB`) e recuperação automática após derrota simultânea (`floorRestartTimer`). Convidados online com modal aberta continuam recebendo transições e sincronização de chaves/cartões/terminal.
 
 ## Correções em Mapas, Salas & Minigames · 5.22.0
 

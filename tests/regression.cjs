@@ -5596,7 +5596,208 @@ async function mapAndRoomFixes5220(){
   console.log("OK | 5.22.0: Eldoria Impostor (8/8 salas/tarefas, rotas BFS, ejeção, âncora), Taverna, salas 2D/IA/skills, Labirinto/ADM, arenas de chefes, Desmoronamento e portas");
 }
 
+async function keysAndCardsHardening5230(){
+  // 1. All 7 unique rooms + all 20 roomDoor floors: walkable, BFS reachable, clear of obstacles, end-to-end completable
+  {
+    const {g,w}=start(1);
+    const uniqueDefs=[...new Map(Object.values(w.ROOM_DEFS_V11).map(d=>[d.id,d])).values()];
+    assert.equal(uniqueDefs.length,7);
+    for(const def of uniqueDefs){
+      const door={roomId:def.id,x:900,blockX:976,passed:false};
+      g.loadFloor(def.sector===1?1:def.sector===2?12:22);
+      g.roomScene.enter(def.id,door);
+      const rs=g.roomScene;
+      const step=12;
+      const vis=new Set([[Math.round(rs.entryPos.x/step),Math.round(rs.entryPos.y/step)].join(",")]);
+      const q=[[Math.round(rs.entryPos.x/step),Math.round(rs.entryPos.y/step)]];
+      for(let i=0;i<q.length;i++){
+        const [cx,cy]=q[i];
+        for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+          const nx=cx+dx,ny=cy+dy,k=nx+","+ny;
+          if(!vis.has(k)&&rs.isWalkable(nx*step,ny*step,10)){vis.add(k);q.push([nx,ny]);}
+        }
+      }
+      for(const o of rs.objectives){
+        assert(rs.isWalkable(o.x,o.y,10),`${def.id} objective ${o.id} not walkable`);
+        assert(q.some(([x,y])=>Math.hypot(x*step-o.x,y*step-o.y)<40),`${def.id} objective ${o.id} unreachable`);
+        rs._completeObjective(o,g.heroes[0]);
+      }
+      if(def.terminal){
+        assert(rs.isWalkable(def.terminal.x,def.terminal.y,10),`${def.id} terminal not walkable`);
+        assert(q.some(([x,y])=>Math.hypot(x*step-def.terminal.x,y*step-def.terminal.y)<56),`${def.id} terminal unreachable`);
+        rs.terminalHacking=true;
+        g.heroes[0].x=def.terminal.x; g.heroes[0].y=def.terminal.y;
+        rs.update(3.2);
+        assert(rs.terminalDone,`${def.id} terminal failed to complete`);
+      }
+      assert(rs.getMissionProgress().complete,`${def.id} mission incomplete after objectives+terminal`);
+      rs.leaveToCorridor(true);
+      assert(door.passed,`${def.id} leaveToCorridor(true) did not set door.passed`);
+    }
+    let doorFloors=0;
+    for(let fl=1;fl<=40;fl++){
+      g.loadFloor(fl);
+      if(g.floorCfg.roomDoor){
+        doorFloors++;
+        const def=w.ROOM_DEFS_V11[g.floorCfg.roomDoor.roomId];
+        assert(def&&def.objectives.length>=2,`F${fl} roomDoor invalid def`);
+      }
+    }
+    assert.equal(doorFloors,20,`Expected 20 roomDoor floors, got ${doorFloors}`);
+  }
+
+  // 2. Self-healing save/load, no double-scale, alias cache normalization, hero clamp, immediate cache update
+  {
+    const {g,w}=start(12);
+    g.roomScene.enter("s2_metro",g.floorCfg.roomDoor);
+    const rs=g.roomScene;
+    rs._completeObjective(rs.objectives[0],g.heroes[0]);
+    assert(g.floorRoomCache["12_s2_metro"]?.objectives[0]?.done,"floorRoomCache updated immediately on _completeObjective");
+    const snap=rs.exportSaveState();
+    // Stripped mapScale on already-scaled coords must NOT double-scale!
+    const noScale=JSON.parse(JSON.stringify(snap));
+    delete noScale.mapScale;
+    const c2=gameContext(); c2.g.startNewRun(); c2.g.loadFloor(12);
+    c2.g.roomScene.restoreFromSave(noScale,c2.g.floorCfg.roomDoor);
+    for(const o of c2.g.roomScene.objectives){
+      assert(o.x<2240&&o.y<1260&&c2.g.roomScene.isWalkable(o.x,o.y,10),`double-scaled objective ${o.id}@(${o.x},${o.y})`);
+    }
+    assert.equal(c2.g.roomScene.objectives[0].done,true);
+    assert.equal(c2.g.roomScene.objectives[1].done,false);
+
+    // Missing objective (1 of 2), empty objectives [], and NaN coords self-heal
+    const missing=JSON.parse(JSON.stringify(snap));
+    missing.objectives=[missing.objectives[0]];
+    c2.g.roomScene.restoreFromSave(missing,c2.g.floorCfg.roomDoor);
+    assert.equal(c2.g.roomScene.objectives.length,2,"missing objective restored");
+    assert.equal(c2.g.roomScene.objectives[0].done,true);
+
+    const empty=JSON.parse(JSON.stringify(snap));
+    empty.objectives=[];
+    c2.g.roomScene.restoreFromSave(empty,c2.g.floorCfg.roomDoor);
+    assert.equal(c2.g.roomScene.objectives.length,2,"empty objectives restored");
+    assert.equal(c2.g.roomScene.getMissionProgress().complete,false);
+
+    const nanObj=JSON.parse(JSON.stringify(snap));
+    nanObj.objectives[0].x=NaN; nanObj.objectives[1].y=Infinity;
+    c2.g.roomScene.restoreFromSave(nanObj,c2.g.floorCfg.roomDoor);
+    assert(c2.g.roomScene.objectives.every(o=>Number.isFinite(o.x)&&Number.isFinite(o.y)&&c2.g.roomScene.isWalkable(o.x,o.y,10)),"NaN coords restored");
+
+    // Legacy alias key 12_s2_market normalizes to 12_s2_metro
+    const aliasGame=gameContext(); aliasGame.g.startNewRun(); aliasGame.g.loadFloor(12);
+    aliasGame.g.floorRoomCache=aliasGame.g.roomScene.importCacheMap({
+      "12_s2_market":{roomId:"s2_market",objectives:[{id:"c1",kind:"keycard",x:1045,y:365,done:true},{id:"c2",kind:"keycard",x:220,y:538,done:false}],enemies:[],props:[],traps:[],terminalDone:false}
+    });
+    assert(aliasGame.g.floorRoomCache["12_s2_metro"],"alias cache key normalized to 12_s2_metro");
+    aliasGame.g.roomScene.enter("s2_metro",aliasGame.g.floorCfg.roomDoor);
+    assert.equal(aliasGame.g.roomScene.objectives[0].done,true,"alias cache preserved collected keycard");
+    assert.equal(aliasGame.g.roomScene.objectives[1].done,false);
+
+    // Out-of-bounds saved hero gets clamped back to walkable floor on restoreFromSave
+    const oobGame=gameContext(); oobGame.g.startNewRun(); oobGame.g.loadFloor(13);
+    oobGame.g.heroes[0].x=20; oobGame.g.heroes[0].y=20;
+    oobGame.g.roomScene.restoreFromSave(snap,oobGame.g.floorCfg.roomDoor);
+    assert(oobGame.g.roomScene.isWalkable(oobGame.g.heroes[0].x,oobGame.g.heroes[0].y,10),"restored hero clamped to walkable room floor");
+  }
+
+  // 3. Auto-collect (42px), terminal guard, auto-hack, ROOM wipe anti-softlock, Witch Card in ROOM
+  {
+    const {g,w}=start(12);
+    g.roomScene.enter("s2_metro",g.floorCfg.roomDoor);
+    const rs=g.roomScene, h=g.heroes[0], tm=rs.def.terminal;
+    rs.enemies=[];
+    // Terminal must NOT unlock before cards collected
+    h.x=tm.x; h.y=tm.y;
+    rs.update(3.5);
+    assert(!rs.terminalDone,"terminal must not complete before cards");
+    assert(rs.getNearPrompt(h).includes("0/2"),"terminal prompt shows 0/2 cards needed");
+
+    // Auto-collect both keycards from 42px away
+    h.x=rs.objectives[0].x+42; h.y=rs.objectives[0].y;
+    rs.update(0.05);
+    assert(rs.objectives[0].done,"keycard 1 auto-collected at 42px");
+    h.x=rs.objectives[1].x; h.y=rs.objectives[1].y+42;
+    rs.update(0.05);
+    assert(rs.objectives[1].done,"keycard 2 auto-collected at 42px");
+    assert(String(g.announceText).includes("TODOS OS CARTÕES COLETADOS"),"2nd card announces terminal instruction");
+
+    // Walking near terminal auto-starts hack and completes in 3.0s
+    h.x=tm.x+40; h.y=tm.y;
+    rs.update(0.05);
+    assert(rs.terminalHacking,"terminal auto-starts hacking when cards ready");
+    rs.update(3.1);
+    assert(rs.terminalDone&&rs.getMissionProgress().complete,"terminal completes and unlocks gate");
+    assert.equal(g.floorRoomCache["12_s2_metro"].terminalDone,true,"terminalDone written to floorRoomCache immediately");
+
+    // Witch Card (card_tempo) freezes roomScene.enemies
+    const rs2=g.roomScene;
+    rs2.enter("s1_catacomb",g.floorCfg.roomDoor);
+    const foe=rs2.enemies[0]; foe.freezeTimer=0;
+    h.equip.witchCards[0]=w.ItemSystem.createItemInstance("card_tempo",0);
+    g.useWitchCard(0,0);
+    assert(foe.freezeTimer>=4.9,"card_tempo freezes roomScene enemies");
+
+    // Simultaneous wipe inside ROOM recovers via floorRestartTimer -> retryCurrentFloor
+    g.floorRestartTimer=0.05;
+    g.update(0.1);
+    assert.equal(g.state,"PLAYING","ROOM floorRestartTimer recovers via retryCurrentFloor");
+  }
+
+  // 4. Asset hydration & procedural render fallback (missing sandboxObjectsV12, darkCone, minimap terminal, radar)
+  {
+    const {g,w}=start(12);
+    const fakeImg={naturalWidth:512,naturalHeight:64,width:512,height:64};
+    const map={};
+    g._hydrateAsset("sandbox_objects_v12",fakeImg,map);
+    g._hydrateAsset("map_s2_metro",fakeImg,map);
+    assert.equal(g.sprites.sandboxObjectsV12,fakeImg,"_hydrateAsset hydrates sandboxObjectsV12");
+    assert.equal(g.sprites.mapS2Metro,fakeImg,"_hydrateAsset hydrates mapS2Metro");
+
+    const mkCtx=()=>new Proxy({},{get:(o,k)=>{
+      if(k==="measureText")return ()=>({width:42});
+      if(k==="createLinearGradient"||k==="createRadialGradient")return ()=>({addColorStop(){}});
+      return o[k]||(()=>{});
+    }});
+    const rCtx=mkCtx();
+    g.roomScene.enter("s2_metro",g.floorCfg.roomDoor);
+    g.sprites.sandboxObjectsV12=null; // force procedural fallback
+    g.roomScene.render(rCtx); // must not throw (off-screen radar + terminal minimap + procedural card)
+    g.loadFloor(21);
+    g.roomScene.enter("s3_frost_manor",g.floorCfg.roomDoor);
+    const origDark=w.EventsV11.renderDarknessConeOverlay;
+    let seenOpts=null;
+    w.EventsV11.renderDarknessConeOverlay=(_c,_g,_h,_cx,_cy,opts)=>{seenOpts=opts;};
+    try{
+      g.roomScene.render(rCtx); // must not throw with darkCone=true + beacon lights
+    }finally{
+      w.EventsV11.renderDarknessConeOverlay=origDark;
+    }
+    assert(seenOpts&&seenOpts.lights&&seenOpts.lights.length>=3,"s3_frost_manor passes beacon lights for uncollected keys");
+  }
+
+  // 5. Online Co-op guest with MODAL open still syncs ROOM transition, keys, and terminal
+  {
+    const {g}=start(12);
+    g.onlineRole="guest";
+    g.state="MODAL";
+    g.modals.prevState="PLAYING";
+    g.applyOnlineSnapshot({
+      g:{fl:12,st:"ROOM",sc:0,so:0,bx:null},
+      h:[{id:"dravok",sl:0,x:1120,y:1150,hp:100,mhp:100,en:50,men:50,st:"idle",f:1,al:1}],
+      e:[],bp:[],hpj:[],epj:[],hz:[],pk:[],ld:[],ev:[],
+      rm:{id:"s2_metro",e:[],o:[1,0],p:[1,1,1,1,1],tr:[0,0,0],su:0,nt:0,tp:1.5,th:1,td:0},
+    });
+    assert.equal(g.modals.prevState,"ROOM","guest MODAL prevState updated to ROOM");
+    assert(g.roomScene.active,"guest roomScene activated during MODAL");
+    assert.equal(g.roomScene.objectives[0].done,true,"guest keycard synced during MODAL");
+    assert.equal(g.roomScene.objectives[1].done,false);
+  }
+
+  console.log("OK | 5.23.0: Chaves/cartões blindados (7/7 salas, 20 portas, auto-cura cache/save, alias, auto-collect/hack, fallback/radar, ROOM wipe e sync modal online)");
+}
+
 async function run(){
+  await keysAndCardsHardening5230();
   await mapAndRoomFixes5220();
   await attributeScaling5210();
   kingdra520();

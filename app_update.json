@@ -1,14 +1,14 @@
 {
   "repo": "ChristianChas323/eldoria-velhos-tempos",
-  "versionCode": 54,
-  "versionName": "5.22.0",
+  "versionCode": 55,
+  "versionName": "5.23.0",
   "minNativeVersionCode": 51,
-  "notes": "Eldoria 5.22.0: correções de mapas, salas, Eldoria Impostor (corredores/bots/portas), Taverna, salas 2D, Labirinto e arenas de chefes.",
+  "notes": "Eldoria 5.23.0: App Mobile instalável, novo ícone e atualizações automáticas via GitHub.",
   "pagesBaseUrl": "https://christianchas323.github.io/eldoria-velhos-tempos/",
   "rawBaseUrl": "https://raw.githubusercontent.com/ChristianChas323/eldoria-velhos-tempos/main/",
   "apkUrl": "https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk",
   "totalFiles": 74,
-  "totalBytes": 39037666,
+  "totalBytes": 39055029,
   "files": {
     "apple-touch-icon.png": {
       "sha256": "ffad737b56adfcd526b9be913ae19d9ac962f13a40d681b413544bc76ec6d067",
@@ -55,11 +55,11 @@
       "size": 299240
     },
     "index.html": {
-      "sha256": "055e382ddb17fc09ee07a243e61a6c6ed5f8d4c67d284bcc2da8b71b44da893e",
-      "size": 7475927
+      "sha256": "9f52829634894b9873092d429f832625a39f1239d22c05ee425125c7804f989b",
+      "size": 7493290
     },
     "manifest.webmanifest": {
-      "sha256": "3056a3e19009fe7c599c034b823393e73ce30d1ccf32c500e84216344f1497df",
+      "sha256": "c3dbbe4ba824986fdc86e0325745c9cc85b2247396b157698b24b6c93cc1e885",
       "size": 1637
     },
     "media/abismo.mp3": {
