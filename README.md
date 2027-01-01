@@ -1,13 +1,22 @@
-# Eldoria • Velhos Tempos 5.17.0
+# Eldoria • Velhos Tempos 5.18.0
 
-## [▶ Jogar Eldoria 5.17.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.17.0)
+## [▶ Jogar Eldoria 5.18.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.18.0)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem quatro setores com dez andares cada (40/100 andares).
 
 - Para instalar, toque em **Instalar** no topo da página. No iPhone ou iPad, abra o Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v5.17.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v5.18.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## Novo Visual Principal, HUD Polida & Modo Online Redesenhado · 5.18.0
+
+**1 de janeiro de 2027** · Reforma visual completa da interface principal, da HUD em combate/online, das salas multijogador e das transições entre painéis:
+
+- **3 novos atlas exclusivos (`ui_chrome.webp`, `online_banners.webp`, `title_plates.webp`):** molduras góticas de canto, brasão dracônico alado, molduras vazadas bronze/esmeralda para retratos, ícones RPG dedicados (*Jogar*, *Online*, *Minigames*, *Recordes*, *Armaria*, *Árvore*, *Mapa*, *Config.*), placas esculpidas para os 4 botões do menu principal (normal + brilho de destaque) e banners ilustrados com os personagens de Eldoria (*Guerreiro Draconiano*, *Ladino Alado*, *Arqueiro Espiritual* e *Emília*).
+- **Menu Principal e Cabeçalho mais limpos:** botões exclusivos de combate (*Equip.*, *Árvore*, *Mapa*, *Pausa*) ficam ocultos no menu inicial e surgem dentro da partida; retratos animados do líder e do parceiro emolduram o portal principal; barra superior refinada e rodapé atualizado (`4 Setores • 40F`).
+- **Modo Online Redesenhado:** cabeçalho ilustrado no Salão da Guilda com indicador ao vivo, cartões de seleção com **retratos reais emoldurados** de todos os heróis, abas em trilho estilizado, quadros temáticos (*Mesa de Guerra* no lobby e *Quadro da Taverna* em salas/criar/código) e retratos dos participantes no lobby (e também no hub **Minigames**).
+- **HUD em Combate e Transições Fluidas:** painéis em gradiente obsidiana-dourado, retratos miniaturizados emoldurados nos aliados, selo Online pulsante, base dourada na barra inferior de ações, transição radial suave ao trocar de tela (`#stage-transition`) e animações de entrada nos modais e abas (sem piscar ao atualizar).
 
 ## Tela de Carregamento Animada & Fim do Carregamento Infinito · 5.17.0
 

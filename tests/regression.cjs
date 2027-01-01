@@ -4822,12 +4822,12 @@ async function loadingScreen5170(){
     assert(fs.existsSync(wp),`${wp} must exist`);
     const buf=fs.readFileSync(wp);
     assert.deepEqual(webpDims(buf),dims,`${wp} dimensions`);
-    assert(indexHtml.includes(`rel="preload" as="image" href="${wp}?v=5.17.0"`),`${wp} preloaded in head`);
-    assert(swTxt.includes(`${wp}?v=5.17.0`),`${wp} listed in sw.js`);
+    assert(new RegExp(`rel="preload" as="image" href="${wp.replace(".","\\.")}\\?v=\\d+\\.\\d+\\.\\d+"`).test(indexHtml),`${wp} preloaded in head`);
+    assert(new RegExp(`${wp.replace(".","\\.")}\\?v=\\d+\\.\\d+\\.\\d+`).test(swTxt),`${wp} listed in sw.js`);
   }
-  assert(swTxt.includes("eldoria-pwa-v5.17.0"),"sw.js bumped to 5.17.0");
-  assert(indexHtml.includes('"versionCode": 49, "versionName": "5.17.0"'),"versionCode 49 / 5.17.0");
-  assert(manifestTxt.includes('"version": "5.17.0"'),"manifest version 5.17.0");
+  assert(/eldoria-pwa-v\d+\.\d+\.\d+/.test(swTxt),"sw.js cache version tag present");
+  assert(/"versionCode":\s*\d+,\s*"versionName":\s*"\d+\.\d+\.\d+"/.test(indexHtml),"versionCode / versionName present");
+  assert(/"version":\s*"\d+\.\d+\.\d+"/.test(manifestTxt),"manifest version present");
 
   // 2. Animated loading markup & pre-bundle script appear BEFORE ELDORIA_BUNDLE_START
   const prePos=indexHtml.indexOf('id="eldoria-preloader"');
@@ -4872,7 +4872,7 @@ async function loadingScreen5170(){
   };
   preEnv.window=preEnv;
   vm.runInNewContext(preMatch[1],preEnv,{filename:"eldoria-preloader.js"});
-  assert.equal(verBadge.textContent,"v5.17.0","preloader stamps header version immediately");
+  assert(/^v\d+\.\d+\.\d+$/.test(verBadge.textContent),"preloader stamps header version immediately");
   assert(preEnv.EldoriaLoader,"window.EldoriaLoader exposed");
   preEnv.EldoriaLoader.markBundleReady();
   preEnv.EldoriaLoader.setPhase("Teste de progresso",64);
@@ -4953,7 +4953,145 @@ async function loadingScreen5170(){
   console.log("OK | 5.17.0: tela de carregamento animada (3 WebP, preloader, SW leve com timeout), sheets null-safe e fim do travamento infinito");
 }
 
+async function uiAndOnlineOverhaul5180(){
+  const indexHtml=fs.readFileSync("index.html","utf8");
+  const swTxt=fs.readFileSync("sw.js","utf8");
+  const manifestTxt=fs.readFileSync("manifest.webmanifest","utf8");
+
+  function webpDims(buf){
+    assert.equal(buf.slice(0,4).toString("ascii"),"RIFF");
+    assert.equal(buf.slice(8,12).toString("ascii"),"WEBP");
+    const chunk=buf.slice(12,16).toString("ascii");
+    if(chunk==="VP8X") return [buf.readUIntLE(24,3)+1, buf.readUIntLE(27,3)+1];
+    if(chunk==="VP8 ") return [buf.readUInt16LE(26)&0x3fff, buf.readUInt16LE(28)&0x3fff];
+    if(chunk==="VP8L"){
+      const b=buf.readUInt32LE(21);
+      return [(b&0x3fff)+1, ((b>>14)&0x3fff)+1];
+    }
+    throw new Error("Unknown WebP chunk: "+chunk);
+  }
+
+  // 1. New v5.18.0 WebPs exist, valid RIFF/WEBP, exact dimensions, registered & versioned
+  for(const [wp,dims] of [
+    ["media/ui_chrome.webp",[512,384]],
+    ["media/online_banners.webp",[1024,576]],
+    ["media/title_plates.webp",[1024,512]],
+  ]){
+    assert(fs.existsSync(wp),`${wp} must exist`);
+    const buf=fs.readFileSync(wp);
+    assert.deepEqual(webpDims(buf),dims,`${wp} dimensions`);
+    assert(indexHtml.includes(`${wp}?v=5.18.0`),`${wp} referenced at v5.18.0 in index.html`);
+    assert(swTxt.includes(`${wp}?v=5.18.0`),`${wp} listed in sw.js`);
+  }
+  const coreMatch=swTxt.match(/const CORE_ASSETS = \[([\s\S]*?)\];/);
+  assert(coreMatch,"sw.js CORE_ASSETS present");
+  const coreN=(coreMatch[1].match(/"\.\/[^"]+"/g)||[]).length;
+  assert(coreN<=12,`CORE_ASSETS must remain <=12 (got ${coreN})`);
+  assert(swTxt.includes("eldoria-pwa-v5.18.0"),"sw.js cache version 5.18.0");
+  assert(indexHtml.includes('"versionCode": 50, "versionName": "5.18.0"'),"versionCode 50 / 5.18.0");
+  assert(manifestTxt.includes('"version": "5.18.0"'),"manifest version 5.18.0");
+
+  // 2. Header, stage frame, corner filigree, transition curtain & modal shell CSS/markup
+  for(const marker of [
+    'eld-header','eld-ui-ico','ico-crest','ico-online','ico-minigames','ico-records',
+    'eld-stage-frame','eld-stage-corner','id="stage-transition"',
+    'eld-modal-shell','eld-pane-enter','eld-online-hero','eld-online-lobby','eld-online-board',
+    'eld-hero-card','eld-hero-av','eld-tab-rail','id="btn-online-lbl"',
+  ]){
+    assert(indexHtml.includes(marker),`missing v5.18.0 UI marker: ${marker}`);
+  }
+  assert(indexHtml.includes('rel="preload" as="image" href="media/ui_chrome.webp?v=5.18.0"'),"ui_chrome.webp preloaded");
+
+  // 3. Context-aware _updateHeaderButtons() hides combat buttons on TITLE and unhides on PLAYING
+  const ctx=start(),{g,w,modal}=ctx;
+  assert(w.ELDORIA_ASSETS.uiChrome&&w.ELDORIA_ASSETS.onlineBanners&&w.ELDORIA_ASSETS.titlePlates,"assets registered in ELDORIA_ASSETS");
+  const fakeBtns={};
+  for(const bid of ["btn-equip","btn-skills","btn-map","btn-pause","btn-minigames","btn-tavern","btn-city"]){
+    const cls=new Set();
+    fakeBtns[bid]={classList:{toggle:(c,on)=>on?cls.add(c):cls.delete(c),has:c=>cls.has(c)},textContent:""};
+  }
+  const origGetEl=w.document.getElementById;
+  w.document.getElementById=(id)=>fakeBtns[id]||origGetEl(id);
+  g._setState("TITLE");
+  for(const bid of ["btn-equip","btn-skills","btn-map","btn-pause"]){
+    assert(fakeBtns[bid].classList.has("hidden"),`${bid} must be hidden on TITLE`);
+  }
+  assert(!fakeBtns["btn-minigames"].classList.has("hidden"),"btn-minigames visible on TITLE");
+  g._setState("PLAYING");
+  for(const bid of ["btn-equip","btn-skills","btn-map","btn-pause"]){
+    assert(!fakeBtns[bid].classList.has("hidden"),`${bid} must be visible on PLAYING`);
+  }
+  w.document.getElementById=origGetEl;
+
+  // 4. _renderTitle(mockCtx) with titlePlates & uiChrome, "4 Setores" copy & hitboxes intact
+  const grad={addColorStop(){}};
+  const rects=[];
+  const mockCtx=new Proxy({fillStyle:"",strokeStyle:"",font:"",textAlign:"",textBaseline:"",lineWidth:1,globalAlpha:1,shadowColor:"",shadowBlur:0},{
+    get(target,prop){
+      if(prop in target)return target[prop];
+      if(prop==="createLinearGradient"||prop==="createRadialGradient")return ()=>grad;
+      if(prop==="measureText")return (s)=>({width:String(s).length*4.5});
+      if(prop==="fillRect")return (x,y,rw,rh)=>rects.push({x,y,w:rw,h:rh});
+      return ()=>{};
+    },
+    set(target,prop,val){target[prop]=val;return true;}
+  });
+  const titleBtns=g._getTitleButtons();
+  assert(titleBtns[0].sub.includes("4 Setores"),"JOGAR button subtitle updated to 4 Setores");
+  g.sprites={...(g.sprites||{}),titlePlates:{},uiChrome:{},hudFrames:{}};
+  g._setState("TITLE");
+  g.titleHoverIdx=1;
+  g._renderTitle(mockCtx);
+  // Check top bar click hitboxes remain responsive
+  g._handleCanvasClick(50,14);assert.equal(g.modals.openType,"records","RECORDES hitbox intact");g.modals.close();
+  g._handleCanvasClick(280,14);assert.equal(g.modals.openType,"minigames","MINIGAMES hitbox intact");
+  assert(modal.innerHTML.includes("eld-hero-av"),"Minigames renders framed hero avatars");
+  assert(modal.innerHTML.includes("eld-pane-enter"),"Minigames wraps pane with transition");
+  g.modals.close();
+
+  // 5. _renderHUD(mockCtx) in Offline + simulated Online mode with teammates & intact Boss HP bounds
+  g._setState("PLAYING");
+  g.onlineRole="host";
+  g.netCoop.roomCode="ELD123";
+  g.netCoop.players=[{slotIdx:0,isHost:true,name:"Host",heroId:"dravok"},{slotIdx:1,isHost:false,name:"Amigo",heroId:"kirk"}];
+  if(g.heroes[1]){g.heroes[1].onlineSlotIdx=1;g.heroes[1].isAI=false;g.heroes[1].playerName="Amigo";}
+  g.comboCount=14;g.comboTimer=2.8;g.comboPopTimer=0.15;
+  g.enemies=[{alive:true,type:"iceBoss",x:200,y:g.heroes[0].y,hp:120,maxHp:200,def:{isBoss:true,name:"Chefe Teste"},duel:{bar:1,total:3,open:1}}];
+  rects.length=0;
+  g._renderHUD(mockCtx,0);
+  const bossPanels=rects.filter(r=>r.x===236&&r.w===236&&r.h===22);
+  assert(bossPanels.length>=1&&bossPanels.every(r=>r.y+r.h<=239),"boss HP panel remains cleanly at y=215 above dock");
+
+  // 6. Redesigned _renderMultiplayer(): guild banner, hero portrait cards, transition classes & Host/Guest lobbies
+  g.onlineRole="offline";
+  g.modals.open("multiplayer",{tab:"rooms"});
+  assert(modal.innerHTML.includes("is-entering"),"fresh modal open applies is-entering transition");
+  assert(modal.innerHTML.includes("eld-online-hero"),"Online modal renders illustrated guild banner hero");
+  assert(modal.innerHTML.includes("eld-hero-card"),"Online modal renders framed hero portrait cards");
+  assert(modal.innerHTML.includes("eld-hero-av"),"Online modal renders portrait avatar overlays");
+  assert(modal.innerHTML.includes("eld-tab-rail"),"Online modal renders segmented guild tab rail");
+  assert(modal.innerHTML.includes("eld-pane-enter"),"Online modal pane has smooth enter transition");
+  assert(modal.innerHTML.includes("Vença o andar 20"),"Online unlock hint preserved");
+  // Same-modal re-render must NOT replay is-entering flash
+  g.modals.render();
+  assert(!modal.innerHTML.includes("is-entering"),"same-modal re-render omits is-entering");
+  // Host & Guest lobby warroom banners
+  g.netCoop.role="host";g.netCoop.status="lobby";g.netCoop.roomCode="TEST99";
+  g.netCoop.players=[{peerId:"p1",slotIdx:0,name:"Host",heroId:"dravok",isHost:true,p2p:true},{peerId:"p2",slotIdx:1,name:"Convidado",heroId:"kirk",isHost:false,p2p:false,pingMs:40}];
+  g.modals.render();
+  assert(modal.innerHTML.includes("eld-online-lobby"),"Host lobby uses warroom banner");
+  assert(modal.innerHTML.includes("eld-hero-av"),"Host lobby displays player hero portraits");
+  g.netCoop.role="guest";
+  g.modals.render();
+  assert(modal.innerHTML.includes("eld-online-lobby"),"Guest lobby uses warroom banner");
+  g.netCoop.role="offline";
+  g.netCoop?.stopDiscovery?.();
+  g.modals.close();
+  console.log("OK | 5.18.0: visual principal, placas/ícones exclusivos, header contextual, HUD online, Salão da Guilda com retratos e transições fluidas");
+}
+
 async function run(){
+  await uiAndOnlineOverhaul5180();
   await loadingScreen5170();
   relics516();
   abyss515();
