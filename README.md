@@ -1,14 +1,23 @@
-# Eldoria • Velhos Tempos 5.19.0
+# Eldoria • Velhos Tempos 5.20.0
 
-## [▶ Jogar Eldoria 5.19.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.19.0) · [📲 Baixar App Android (.APK)](https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk)
+## [▶ Jogar Eldoria 5.20.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.20.0) · [📲 Baixar App Android (.APK)](https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem quatro setores com dez andares cada (40/100 andares).
 
 - **App Android oficial (.APK):** baixe direto pelo [GitHub Releases](https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk) — atualizações futuras chegam automaticamente pelo GitHub sem precisar reinstalar o aplicativo (sincronização delta por SHA-256 + modo offline completo).
 - **iPhone / iPad ou PWA no navegador:** toque em **📲 Instalar** no topo da página para abrir a **Central do App**. No Safari (iOS), escolha **Compartilhar → Adicionar à Tela de Início**; no Chrome/Edge (Android/PC), use **Instalar Agora**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v5.19.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v5.20.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## Kingdra, o Soberano Slime · 5.20.0
+
+- Kingdra ganhou 80 quadros de animação e quatro expressões para os retratos. O capuz de gel acompanha os oito passos da caminhada, com poses próprias para o salto e a aterrissagem.
+- Cada ataque do combo tem preparação, impacto e recuperação. Kingdra começa com um direto, cruza o braço, encaixa um gancho ascendente e fecha com os dois punhos no chão. Os respingos deixam as mãos visíveis. O dano, o alcance, a lentidão, os tempos e as habilidades continuam iguais.
+- **Após 5 segundos parado em segurança**, Kingdra examina a mão, começa a escorrer e vira uma poça de olhos vermelhos. Quando recupera a forma, seca o rosto na manga.
+- **Aos 12 segundos**, ele se divide em dois Kingdras com metade da altura. Os dois se acusam, batem de frente, puxam os capuzes um do outro e se fundem de novo. As cenas se alternam enquanto ele descansa.
+- Movimento, ataque, dano ou perigo próximo interrompem o repouso. A divisão é visual e mantém um único personagem, com a mesma área de colisão. Doppler e Mimetismo continuam mostrando a criatura ou o aliado copiado.
+- A seleção de personagens traz uma prévia do combo e das duas cenas. As animações também aparecem na taverna e em partidas cooperativas.
 
 ## App Instalável para Celular, Novo Ícone & Atualizações Automáticas via GitHub · 5.19.0
 

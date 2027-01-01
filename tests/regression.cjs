@@ -5116,18 +5116,18 @@ async function mobileAppAndGithubOta5190(){
   // 2. Zero Google Drive URLs, GitHub-linked ELDORIA_BUILD & PUBLIC_APK_URL, slim <head> icons
   assert(!indexHtml.includes("drive.google.com"),"no drive.google.com left in index.html");
   assert(!indexHtml.includes("drive.usercontent.google.com"),"no drive.usercontent.google.com left in index.html");
-  assert(indexHtml.includes('"versionCode": 51, "versionName": "5.19.0"'),"versionCode 51 / 5.19.0");
+  assert(indexHtml.includes('"versionCode": 52, "versionName": "5.20.0"'),"versionCode 52 / 5.20.0");
   assert(indexHtml.includes("ChristianChas323/eldoria-velhos-tempos"),"GitHub repo linked in index.html");
   assert(indexHtml.includes("releases/latest/download/Eldoria_Velhos_Tempos.apk"),"GitHub Release APK linked");
   const headSlice=indexHtml.slice(0,indexHtml.indexOf("</head>"));
   assert(!headSlice.includes("data:image/png;base64,"),"inline base64 icon bloat removed from <head>");
-  assert(headSlice.includes('./icon-192.png?v=5.19.0'),"head links new icon-192.png");
-  assert(headSlice.includes('./apple-touch-icon.png?v=5.19.0'),"head links new apple-touch-icon.png");
+  assert(headSlice.includes('./icon-192.png?v=5.20.0'),"head links new icon-192.png");
+  assert(headSlice.includes('./apple-touch-icon.png?v=5.20.0'),"head links new apple-touch-icon.png");
   assert(!indexHtml.includes('id="install-help"'),"old install-help dialog removed");
 
-  // 3. app_update.json matches v5.19.0 & spot-checked SHA-256 hashes match disk
-  assert.equal(updateObj.versionCode,51,"app_update.json versionCode");
-  assert.equal(updateObj.versionName,"5.19.0","app_update.json versionName");
+  // 3. app_update.json matches v5.20.0 & spot-checked SHA-256 hashes match disk
+  assert.equal(updateObj.versionCode,52,"app_update.json versionCode");
+  assert.equal(updateObj.versionName,"5.20.0","app_update.json versionName");
   assert(updateObj.totalFiles>=60,"app_update.json tracks full runtime file set");
   for(const rel of ["index.html","manifest.webmanifest","icon-512.png","media/ui_chrome.webp"]){
     const entry=updateObj.files[rel];
@@ -5137,11 +5137,11 @@ async function mobileAppAndGithubOta5190(){
   }
 
   // 4. manifest.webmanifest & sw.js upgraded cleanly
-  assert.equal(manifest.version,"5.19.0","manifest version 5.19.0");
+  assert.equal(manifest.version,"5.20.0","manifest version 5.20.0");
   assert(Array.isArray(manifest.display_override)&&manifest.display_override.includes("fullscreen"),"manifest display_override present");
   assert(Array.isArray(manifest.shortcuts)&&manifest.shortcuts.length>=2,"manifest shortcuts present");
-  assert(manifest.icons.every(ic=>ic.src.includes("?v=5.19.0")),"manifest icons versioned to 5.19.0");
-  assert(swTxt.includes("eldoria-pwa-v5.19.0"),"sw.js cache version 5.19.0");
+  assert(manifest.icons.every(ic=>ic.src.includes("?v=5.20.0")),"manifest icons versioned to 5.20.0");
+  assert(swTxt.includes("eldoria-pwa-v5.20.0"),"sw.js cache version 5.20.0");
   assert(swTxt.includes("SKIP_WAITING")&&swTxt.includes("CLEAR_CACHES"),"sw.js message handlers present");
   assert(swTxt.includes("app_update\\.json"),"sw.js bypasses cache for app_update.json");
   const coreMatch=swTxt.match(/const CORE_ASSETS = \[([\s\S]*?)\];/);
@@ -5161,7 +5161,7 @@ async function mobileAppAndGithubOta5190(){
   // 6. Runtime UI checks: App Hub modal, Settings controls, padOpacity, dynamic NetCoop share text
   const ctx=start(),{g,w,modal}=ctx;
   g.modals.open("app");
-  assert(modal.innerHTML.includes('./icon-192.png?v=5.19.0'),"App Hub renders new icon");
+  assert(modal.innerHTML.includes('./icon-192.png?v=5.20.0'),"App Hub renders new icon");
   assert(modal.innerHTML.includes("releases/latest/download/Eldoria_Velhos_Tempos.apk"),"App Hub links GitHub APK download");
   assert(modal.innerHTML.includes("Chrome / Edge / PC")&&modal.innerHTML.includes("iPhone / iPad"),"App Hub includes PWA & iOS guides");
   assert(modal.innerHTML.includes('data-ui-act="mp-check-ota"'),"App Hub exposes GitHub update check button");
@@ -5172,7 +5172,7 @@ async function mobileAppAndGithubOta5190(){
   g.modals.close();
 
   const shareTxt=g.netCoop.getShareText();
-  assert(shareTxt.includes("5.19.0")&&!shareTxt.includes("5.18.0"),"NetCoop.getShareText() emits dynamic 5.19.0");
+  assert(shareTxt.includes("5.20.0")&&!shareTxt.includes("5.19.0"),"NetCoop.getShareText() emits dynamic 5.20.0");
 
   const shellCls=new Set();
   const origGetEl=w.document.getElementById;
@@ -5185,19 +5185,19 @@ async function mobileAppAndGithubOta5190(){
   assert(!shellCls.has("pad-opacity-light"),"padOpacity=full removes .pad-opacity-light");
   w.document.getElementById=origGetEl;
 
-  // 7. Real __eldoriaCheckWebUpdate detects newer app_update.json (5.20.0) & calls __eldoriaOtaReady
+  // 7. Real __eldoriaCheckWebUpdate detects newer app_update.json (5.21.0) & calls __eldoriaOtaReady
   const fnStart=indexHtml.indexOf("let lastWebCheckAt = 0;");
   const fnEnd=indexHtml.indexOf("if (otaApplyBtn) {");
   assert(fnStart>0&&fnEnd>fnStart,"located __eldoriaCheckWebUpdate block");
   const readyCalls=[];
   const updEnv={
-    ELDORIA_BUILD:{versionCode:51,versionName:"5.19.0"},
+    ELDORIA_BUILD:{versionCode:52,versionName:"5.20.0"},
     location:{protocol:"https:"},
     document:{querySelector:sel=>sel==='link[rel="manifest"]'?{}:null},
     navigator:{},
     AbortController:undefined,
     setTimeout,clearTimeout,Date,Math,String,parseInt,Promise,
-    fetch:async()=>({ok:true,json:async()=>({versionCode:52,versionName:"5.20.0",notes:"Teste GitHub OTA"})}),
+    fetch:async()=>({ok:true,json:async()=>({versionCode:53,versionName:"5.21.0",notes:"Teste GitHub OTA"})}),
     __eldoriaOtaStatus:()=>{},
     __eldoriaOtaReady:(v,n,auto)=>readyCalls.push({v,n,auto}),
   };
@@ -5205,16 +5205,121 @@ async function mobileAppAndGithubOta5190(){
   vm.runInNewContext(indexHtml.slice(fnStart,fnEnd),updEnv,{filename:"web-update-check.js"});
   const res=await updEnv.__eldoriaCheckWebUpdate(true);
   assert.equal(res.status,"update","__eldoriaCheckWebUpdate reports update");
-  assert.equal(res.versionName,"5.20.0","detected 5.20.0");
+  assert.equal(res.versionName,"5.21.0","detected 5.21.0");
   assert.equal(readyCalls.length,1,"__eldoriaOtaReady called once");
-  assert.equal(readyCalls[0].v,"5.20.0","__eldoriaOtaReady received 5.20.0");
+  assert.equal(readyCalls[0].v,"5.21.0","__eldoriaOtaReady received 5.21.0");
   assert.equal(readyCalls[0].auto,true,"autoApply enabled safely");
 
   g.netCoop?.stopDiscovery?.();
-  console.log("OK | 5.19.0: novo ícone (4 PNGs), App Android + OTA delta GitHub, manifest/SW, Central do App, controles mobile e detecção automática");
+  console.log("OK | 5.20.0: novo ícone (4 PNGs), App Android + OTA delta GitHub, manifest/SW, Central do App, controles mobile e detecção automática");
 }
 
+function kingdra520(){
+  const {w,g,h,key,step,spawn}=arena460("kingdra"),K=w.Kingdra;
+  const sw=fs.readFileSync("sw.js","utf8"),ota=JSON.parse(fs.readFileSync("app_update.json","utf8"));
+  const sprites={kingdraPoses:{},kingdraFaces:{},kirk:{},kingdra:{}};
+  const calls=[],n=()=>K.frame(h,g.time,w.SoulArts.pose(h));
+  g.ctx.drawImage=(...a)=>calls.push(a);
+  const paint=()=>{
+    calls.length=0;
+    h.draw(g.ctx,0,sprites,g.time,true,false);
+    return calls.filter(a=>a[0]===sprites.kingdraPoses);
+  };
+  for(const id of ["kingdraPoses","kingdraFaces"]){
+    const url=w.ELDORIA_ASSETS[id],path=url.split("?")[0];
+    assert(sw.includes("./"+url));assert.equal(fs.statSync(path).size,ota.files[path].size);
+    const bytes=fs.readFileSync(path);
+    assert.equal(bytes.toString("ascii",8,12),"WEBP");
+    assert.equal(require("node:crypto").createHash("sha256").update(bytes).digest("hex"),ota.files[path].sha256);
+  }
+  g.currentZoneIdx=g.zones.length;
+  g.dhampirSpawnTimer=g.dhampiraSpawnTimer=100;
+  const advance=count=>step(count,1/60);
+  key("KeyD");const walk=new Set();
+  for(let j=0;j<47;j++){advance(1);walk.add(n());}
+  assert.deepEqual([...walk].sort(),[0,1,2,3,4,5,6,7]);
+  key("KeyD",false);advance(3);
+  const stop=[h.x,h.y,h.hp,h.energy,g.heroes.length,g.enemies.length,g.gold];
+  const frames=new Set(),heroP=new Set();
+  for(let j=0;j<1340;j++){
+    advance(1);
+    const idle=K.rest(h);
+    if(j<290)assert(!idle);
+    if(!idle)continue;
+    const f=n();frames.add(f);
+    const painted=paint();
+    assert.equal(h.displayFrame,f);
+    assert(painted.length>=1&&painted.length<=2);
+    for(const [,x,y,w,h] of painted)assert(x>=0&&x+w<=1536&&y>=0&&y+h<=1920);
+    if(f>=48&&f<=53){
+      assert.equal(painted.length,2);
+      assert(painted.every(a=>a[3]===96&&a[7]===K.size/2));
+    }
+    if([46,53,57,62,79].includes(f)&&!heroP.has(f)){
+      heroP.add(f);
+      const guest=gameContext().g;
+      guest.onlineRole="guest";guest.netCoop.mySlotIdx=0;
+      guest.applyOnlineSnapshot(JSON.parse(JSON.stringify(g.buildOnlineSnapshot([]))));
+      const p=guest.heroes[0];
+      assert.equal(K.frame(p,g.time,null),f,"repouso do convidado "+f);
+      const before=p.gelIdle;K.guest(p,.016);assert(p.gelIdle>before);
+    }
+  }
+  for(let j=32;j<64;j++)assert(frames.has(j),"repouso "+j);
+  assert.equal(heroP.size,5);
+  assert.deepEqual([h.x,h.y,h.hp,h.energy,g.heroes.length,g.enemies.length,g.gold],stop);
+  assert(!K.rest(h));
+  console.log("OK | Kingdra · oito passadas, poça, disputa entre metades, fusão, sincronização e nenhuma entidade ou recompensa extra");
+  h.gelIdle=h.still=15;
+  key("KeyA");advance(1);assert(!K.rest(h)&&n()<8);key("KeyA",false);advance(1);
+  assert.equal(h.gelIdle,0);
+  h.gelIdle=h.still=8;
+  const enemy=spawn(46);
+  advance(1);assert(!K.rest(h));assert.equal(h.gelIdle,0);
+  for(let j=1;j<=4;j++){
+    Object.assign(h,{x:enemy.x-46,y:enemy.y,facing:1,attackCooldown:0,gelIdle:16,still:16});
+    assert(h.tryAttack(g));assert.equal(h.basicStrike.step,j);
+    assert.equal(h.stateTimer,j===4 ? .34 : .26);
+    const strikes=new Set(),hp=enemy.hp;
+    for(let i=0;i<26;i++){
+      assert(!K.rest(h));
+      strikes.add(n());
+      if(i===4){
+        const p=gameContext().g;
+        p.onlineRole="guest";p.netCoop.mySlotIdx=0;
+        p.applyOnlineSnapshot(JSON.parse(JSON.stringify(g.buildOnlineSnapshot([]))));
+        const clone=p.heroes[0];
+        assert.equal(K.frame(clone,g.time,w.SoulArts.pose(clone)),n());
+      }
+      advance(1);
+    }
+    for(let f=0;f<4;f++)assert(strikes.has(16+(j-1)*4+f),"golpe "+j+" pose "+f);
+    assert(enemy.hp<hp);
+  }
+  assert(enemy.slowTimer>0);
+  console.log("OK | Kingdra · quatro sequências de ataque, interrupção imediata, duração, dano e lentidão do combo");
+  h.state="idle";h.lightSwing=h.comboPose=0;h.gelIdle=15;
+  for(const k of ["emoteTimer","hitFlash","downed","curseHalfBody","curseHeadless","hidingInAlcove","z","dopplerMorphTimer","mimicTimer"]){
+    h[k]=1;assert(!K.rest(h),k);h[k]=0;
+  }
+  h.mimicId="kirk";h.mimicTimer=9;
+  assert.equal(paint().length,0);assert(calls.some(a=>a[0]===sprites.kirk));
+  h.mimicTimer=0;h.mimicId=null;h.dopplerMorphType="skeleton";h.dopplerMorphTimer=4;
+  const monster={};sprites[w.ENEMY_DEFS.skeleton.sheet]=monster;
+  assert.equal(paint().length,0);assert(calls.some(a=>a[0]===monster));
+  h.dopplerMorphTimer=0;h.dopplerMorphType=null;
+  g.loadFloor(2);assert(!K.rest(h));
+  const mouths=new Set();
+  for(let i=0;i<4;i++){
+    K.portrait(g.ctx,sprites,i,0,0,40,40);mouths.add(calls.at(-1)[1]);
+  }
+  assert.equal(mouths.size,4);
+  console.log("OK | Kingdra · retratos, pausas, troca de andar, imitação de aliado e forma de criatura");
+}
+
+
 async function run(){
+  kingdra520();
   await mobileAppAndGithubOta5190();
   await uiAndOnlineOverhaul5180();
   await loadingScreen5170();

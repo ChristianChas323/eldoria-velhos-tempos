@@ -1,14 +1,14 @@
 {
   "repo": "ChristianChas323/eldoria-velhos-tempos",
-  "versionCode": 51,
-  "versionName": "5.19.0",
+  "versionCode": 52,
+  "versionName": "5.20.0",
   "minNativeVersionCode": 51,
-  "notes": "Eldoria 5.19.0: novo ícone oficial, App Android + PWA instalável, atualizações automáticas via GitHub (delta SHA-256) e controles mobile otimizados.",
+  "notes": "Kingdra tem novos gestos nos quatro golpes, caminhada fluida e duas cenas em repouso. Veja o slime derreter, se dividir, brigar consigo mesmo e se recompor.",
   "pagesBaseUrl": "https://christianchas323.github.io/eldoria-velhos-tempos/",
   "rawBaseUrl": "https://raw.githubusercontent.com/ChristianChas323/eldoria-velhos-tempos/main/",
   "apkUrl": "https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk",
-  "totalFiles": 72,
-  "totalBytes": 37683059,
+  "totalFiles": 74,
+  "totalBytes": 39012862,
   "files": {
     "apple-touch-icon.png": {
       "sha256": "ffad737b56adfcd526b9be913ae19d9ac962f13a40d681b413544bc76ec6d067",
@@ -55,11 +55,11 @@
       "size": 299240
     },
     "index.html": {
-      "sha256": "e5bc75a2a8cfaddc73efe9d4fbe0448ceaab4ae531a6472d5437bf5f35dfb74b",
-      "size": 7440316
+      "sha256": "fc87bc81c55ba11b2fd75f0496219e5f574578eb546607a7866f53adf3a7fca0",
+      "size": 7451123
     },
     "manifest.webmanifest": {
-      "sha256": "be8aa779b8410a2711533bef7759a11693b12cdd6c589ef7bef08a578bb71b15",
+      "sha256": "00fe9280e8fd1a532e4e546d6d8dddb9ee470f91beb5ecfded2bc02eafb73daf",
       "size": 1637
     },
     "media/abismo.mp3": {
@@ -157,6 +157,14 @@
     "media/insignia.webp": {
       "sha256": "ef2c9c19bcefffbc2a964cba04e4a98261a888210bd26210d9d19160ed2eb31d",
       "size": 89226
+    },
+    "media/kingdra-poses.webp": {
+      "sha256": "8b419b15a1ec6cf1bbbf6165a13ea2bf5678545c0e6213294cea47ba9cbd97bb",
+      "size": 1262572
+    },
+    "media/kingdra-rostos.webp": {
+      "sha256": "8fa330aaceff8412340d4c118bbbe5afa1d20e18f70d7b8d782889d07bd0a6f3",
+      "size": 56424
     },
     "media/kirk-poses.webp": {
       "sha256": "af68d3ac3fda1e8f5f4ce19fa3cd4731ea39c139ea00379646b2c4b012a58839",

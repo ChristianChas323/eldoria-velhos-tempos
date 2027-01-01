@@ -55,8 +55,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public class MainActivity extends Activity {
 
-    private static final int BUNDLED_VERSION_CODE = 51;
-    private static final String BUNDLED_VERSION_NAME = "5.19.0";
+    private static final int BUNDLED_VERSION_CODE = 52;
+    private static final String BUNDLED_VERSION_NAME = "5.20.0";
 
     private static final String GITHUB_PAGES_BASE =
             "https://christianchas323.github.io/eldoria-velhos-tempos/";
