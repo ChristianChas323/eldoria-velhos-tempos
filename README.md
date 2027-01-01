@@ -1,13 +1,21 @@
-# Eldoria • Velhos Tempos 5.14.0
+# Eldoria • Velhos Tempos 5.15.0
 
-## [▶ Jogar Eldoria 5.14.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.14.0)
+## [▶ Jogar Eldoria 5.15.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.15.0)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem quatro setores com dez andares cada (40/100 andares).
 
 - Para instalar, toque em **Instalar** no topo da página. No iPhone ou iPad, abra o Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v5.14.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v5.15.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## Olho do Remoinho e Cerco do Corsário · 5.15.0
+
+- **Andar 35.** Ao perder a primeira barra, o Kraken, conhecido como Leviatã das Portas, arrasta o grupo para o Olho do Remoinho. O corpo gigante permanece atrás da plataforma. A arena fica fechada até a vitória ou a derrota.
+- **Como feri-lo.** Saia da área do esmagamento, troque de faixa durante a varredura e salte a onda da âncora. Ataque o tentáculo marcado enquanto a barra dourada estiver visível. Quando ele se recolhe, a vida do chefe fica protegida até a próxima abertura.
+- **Andar 40.** Depois da terceira barra do Corsário Distorcido, dois Corsários cercam o grupo. O da esquerda dispara o canhão e o da direita puxa com o gancho. Eles também combinam fogo cruzado e golpes de espada. Durante o preparo, tire 7,5% da vida máxima de quem inicia o ataque para interrompê-lo.
+- **Último sobrevivente.** O Corsário restante age mais depressa e passa a usar as duas armas. O grupo recebe a recompensa do chefe uma única vez, depois de vencer os dois.
+- **Retomada.** Um salvamento feito na arena conserva a vida dos chefes e quem já caiu. O próximo ataque começa com um novo aviso. No cooperativo, o anfitrião calcula os acertos e sincroniza os alvos com o grupo.
 
 ## Tesouros da Dungeon · 5.14.0
 

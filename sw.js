@@ -1,7 +1,7 @@
-// Eldoria: Velhos Tempos — PWA Service Worker v5.14.0
+// Eldoria: Velhos Tempos — PWA Service Worker v5.15.0
 // Network-first for same-origin GET so updates apply automatically on reload;
 // cross-origin & WSS MQTT multiplayer traffic always bypasses the cache.
-const CACHE_NAME = "eldoria-pwa-v5.14.0";
+const CACHE_NAME = "eldoria-pwa-v5.15.0";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -9,27 +9,28 @@ const CORE_ASSETS = [
   "./icon-192.png",
   "./icon-512.png",
   "./icon-maskable-512.png",
-  "./assets/impact.webp?v=5.14.0",
-  "./assets/cast1.webp?v=5.14.0", "./assets/cast2.webp?v=5.14.0", "./assets/cast3.webp?v=5.14.0",
-  "./assets/inn1.webp?v=5.14.0", "./assets/inn2.webp?v=5.14.0", "./assets/loot.webp",
-  "./media/dhampira.webp?v=5.14.0",
-  "./media/tesouros.webp?v=5.14.0", "./media/tesouros-fx.webp?v=5.14.0",
-  "./media/triades.webp?v=5.14.0", "./media/triades-fx.webp?v=5.14.0",
-  "./media/constelacoes-atributos.webp?v=5.14.0", "./media/constelacoes.webp?v=5.14.0", "./media/constelacoes-fx.webp?v=5.14.0",
-  "./media/kirk-poses.webp?v=5.14.0", "./media/kirk-rostos.webp?v=5.14.0",
-  "./media/nayel-poses.webp?v=5.14.0", "./media/nayel-rostos.webp?v=5.14.0", "./media/nayel-gravidade.webp?v=5.14.0",
+  "./assets/impact.webp?v=5.15.0",
+  "./assets/cast1.webp?v=5.15.0", "./assets/cast2.webp?v=5.15.0", "./assets/cast3.webp?v=5.15.0",
+  "./assets/inn1.webp?v=5.15.0", "./assets/inn2.webp?v=5.15.0", "./assets/loot.webp",
+  "./media/dhampira.webp?v=5.15.0",
+  "./media/tesouros.webp?v=5.15.0", "./media/tesouros-fx.webp?v=5.15.0",
+  "./media/triades.webp?v=5.15.0", "./media/triades-fx.webp?v=5.15.0",
+  "./media/constelacoes-atributos.webp?v=5.15.0", "./media/constelacoes.webp?v=5.15.0", "./media/constelacoes-fx.webp?v=5.15.0",
+  "./media/kirk-poses.webp?v=5.15.0", "./media/kirk-rostos.webp?v=5.15.0",
+  "./media/nayel-poses.webp?v=5.15.0", "./media/nayel-rostos.webp?v=5.15.0", "./media/nayel-gravidade.webp?v=5.15.0",
   "./media/emilia-susto.webp", "./media/emilia-mestre.webp",
   "./media/emilia-gestos.webp", "./media/emilia-leitura.webp", "./media/emilia-expressoes.webp",
   "./media/emilia-itens.webp", "./media/emilia.webp", "./media/emilia-normal.webp", "./media/emilia-mala.webp",
   "./media/emilia-arrepiada.webp", "./media/emilia-medo.webp",
-  "./media/armory.webp?v=5.14.0", "./media/insignia.webp?v=5.14.0", "./media/armory_ui.webp?v=5.14.0", "./media/hud_frames.webp?v=5.14.0", "./media/impostor_ui.webp?v=5.14.0", "./media/impostor_cinematics.webp?v=5.14.0",
-  "./media/adm.webp?v=5.14.0", "./media/sombras.webp?v=5.14.0", "./media/prisioneiros.webp?v=5.14.0",
-  "./media/s4_bg_pirate.webp?v=5.14.0", "./media/s4_bg_distorted.webp?v=5.14.0",
-  "./media/s4_vale.webp?v=5.14.0", "./media/s4_ground.webp?v=5.14.0",
-  "./media/s4_beasts.webp?v=5.14.0", "./media/s4_objects.webp?v=5.14.0",
-  "./media/s4_maritime_bgs.webp?v=5.14.0", "./media/s4_floors.webp?v=5.14.0",
-  "./media/s4_enemies.webp?v=5.14.0", "./media/s4_kraken.webp?v=5.14.0",
-  "./media/s4_corsair.webp?v=5.14.0", "./media/s4_doors_props.webp?v=5.14.0",
+  "./media/armory.webp?v=5.15.0", "./media/insignia.webp?v=5.15.0", "./media/armory_ui.webp?v=5.15.0", "./media/hud_frames.webp?v=5.15.0", "./media/impostor_ui.webp?v=5.15.0", "./media/impostor_cinematics.webp?v=5.15.0",
+  "./media/adm.webp?v=5.15.0", "./media/sombras.webp?v=5.15.0", "./media/prisioneiros.webp?v=5.15.0",
+  "./media/s4_bg_pirate.webp?v=5.15.0", "./media/s4_bg_distorted.webp?v=5.15.0",
+  "./media/s4_vale.webp?v=5.15.0", "./media/s4_ground.webp?v=5.15.0",
+  "./media/s4_beasts.webp?v=5.15.0", "./media/s4_objects.webp?v=5.15.0",
+  "./media/s4_maritime_bgs.webp?v=5.15.0", "./media/s4_floors.webp?v=5.15.0",
+  "./media/s4_abismo.webp?v=5.15.0", "./media/s4_bracos.webp?v=5.15.0", "./media/s4_remoinho.webp?v=5.15.0",
+  "./media/s4_enemies.webp?v=5.15.0", "./media/s4_kraken.webp?v=5.15.0",
+  "./media/s4_corsair.webp?v=5.15.0", "./media/s4_doors_props.webp?v=5.15.0",
   "./media/abismo.mp3", "./media/rato.mp3",
 ];
 
