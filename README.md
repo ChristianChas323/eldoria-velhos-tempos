@@ -1,13 +1,39 @@
-# Eldoria • Velhos Tempos 5.15.0
+# Eldoria • Velhos Tempos 5.16.0
 
-## [▶ Jogar Eldoria 5.15.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.15.0)
+## [▶ Jogar Eldoria 5.16.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.16.0)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem quatro setores com dez andares cada (40/100 andares).
 
 - Para instalar, toque em **Instalar** no topo da página. No iPhone ou iPad, abra o Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v5.15.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v5.16.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## Espólios do Abismo · 5.16.0
+
+- **Andar 35** — O Kraken gigante abre a **Garganta do Abismo** para arrastar o grupo ao centro. Ative a Âncora viva para deter a sucção. A **Chuva de Tinta** deixa três poças em sequência. Desvie e ataque o tentáculo enquanto ele estiver no convés.
+- **Andar 40** — Os dois Corsários fecham os **Grilhões do Cais** pelas laterais e disparam três cargas de **Morteiro**. Na **Tesoura do Tempo**, saia da faixa marcada ou tire 7,5% da vida máxima de um dos dois durante a preparação. O sobrevivente mantém as correntes e o morteiro.
+- Os cinco golpes têm 20 novos quadros de animação e sinais de perigo sincronizados com a área atingida.
+
+### Relíquias de chefe
+
+Cada jogador recebe uma relíquia pessoal ao vencer o encontro completo. Cada chefe da campanha tem um orbe, uma armadura e um acessório próprios. O sorteio prioriza peças que o jogador ainda não possui. As estrelas abaixo indicam a qualidade inicial, antes da forja.
+
+| Setor | Andar | Chefe | Estrelas | Passiva da coleção |
+| --- | --- | --- | --- | --- |
+| 1 | 5 | Irk | 2 | **Emboscada** aumenta o dano contra alvos com pelo menos 80% de vida. |
+| 1 | 10 | Malakor | 3 | **Incêndio** ateia fogo ao alvo. |
+| 2 | 15 | Capitão Corrupto | 3 | **Formação** reduz o dano de um golpe recebido. |
+| 2 | 20 | Barão Sanguinário | 4 | **Dízimo** carrega a suprema ao sofrer dano. |
+| 3 | 25 | Tirano Glacial | 4 | **Degelo** prolonga a invulnerabilidade após um golpe. |
+| 3 | 30 | Rendall X | 5 | **Ruptura** aumenta o dano contra elites e chefes. |
+| 4 | 35 | Kraken | 5 | **Pressão abissal** expõe o alvo para o grupo causar 20% mais dano. |
+| 4 | 40 | Corsário Distorcido | 6 | **Roubo de tempo** recupera mana e reduz recargas. |
+
+- Uma peça ativa a passiva. Equipar outras do mesmo chefe soma os atributos e mantém uma única cópia do efeito. O inventário mostra a origem, os valores e os intervalos de ativação.
+- Além das 24 peças da campanha, há duas para cada encontro especial com o Dragão da Água e O Condenado. O catálogo também reserva duas para o Conde Dampiro e duas para Ignis-Cryo, que continuam fora da rota normal.
+- O grupo ainda recebe um tomo elemental e um orbe de sabedoria. Cada jogador tem 35% de chance de ganhar um item adicional quando houver uma peça histórica ou de personagem compatível.
+- O espólio dos Corsários aparece na tela de vitória. O andar 40 encerra a campanha atual e os equipamentos da partida ficam fora da próxima expedição.
 
 ## Olho do Remoinho e Cerco do Corsário · 5.15.0
 

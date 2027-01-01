@@ -3827,7 +3827,7 @@ function rose590(){
 }
 
 async function impostorMinigame5100(){
-  // 1. Exclusive WebP assets, SW precache & version bump (v5.15.0 / versionCode 47)
+  // 1. Exclusive WebP assets, SW precache & version bump (v5.16.0 / versionCode 48)
   const indexHtml=fs.readFileSync("index.html","utf8");
   const swTxt=fs.readFileSync("sw.js","utf8");
   const manifestTxt=fs.readFileSync("manifest.webmanifest","utf8");
@@ -3837,11 +3837,11 @@ async function impostorMinigame5100(){
     assert.equal(buf.slice(0,4).toString("ascii"),"RIFF",`${wp} RIFF header`);
     assert.equal(buf.slice(8,12).toString("ascii"),"WEBP",`${wp} WEBP header`);
   }
-  assert(swTxt.includes("impostor_ui.webp?v=5.15.0"),"sw.js precaches impostor_ui.webp?v=5.15.0");
-  assert(swTxt.includes("impostor_cinematics.webp?v=5.15.0"),"sw.js precaches impostor_cinematics.webp?v=5.15.0");
-  assert(swTxt.includes("eldoria-pwa-v5.15.0"),"sw.js cache version 5.15.0");
-  assert(indexHtml.includes('"versionCode": 47, "versionName": "5.15.0"'),"versionCode 47 / 5.15.0");
-  assert(manifestTxt.includes('"version": "5.15.0"'),"manifest version 5.15.0");
+  assert(swTxt.includes("impostor_ui.webp?v=5.16.0"),"sw.js precaches impostor_ui.webp?v=5.16.0");
+  assert(swTxt.includes("impostor_cinematics.webp?v=5.16.0"),"sw.js precaches impostor_cinematics.webp?v=5.16.0");
+  assert(swTxt.includes("eldoria-pwa-v5.16.0"),"sw.js cache version 5.16.0");
+  assert(indexHtml.includes('"versionCode": 48, "versionName": "5.16.0"'),"versionCode 48 / 5.16.0");
+  assert(manifestTxt.includes('"version": "5.16.0"'),"manifest version 5.16.0");
   assert(indexHtml.includes('id="btn-minigames"'),"header btn-minigames present");
 
   // 2. TITLE pill opens Minigames hub & campaign isolation on start/exit (+ owner ADM option)
@@ -4579,6 +4579,9 @@ function abyss515(){
     assert(g.abyss.ended&&!g.abyss.paid);assert.equal(finish.length,0);
     step(g,95);assert(g.abyss.paid&&!g.stairsOpen);assert.equal(finish.length,1);
     step(g,32);assert.equal(finish.length,1);
+    const prize=g.lootDrops.map(d=>d.item).concat(g.heroes.flatMap(h=>[...h.bag,...Object.values(h.equip).flat()])).filter(it=>it?.templateId?.startsWith("trophy_"));
+    assert.equal(prize.length,1);
+    if(g.floor===40)assert.equal(g.finalSpoils[0],prize[0].templateId);
     finish[0]();assert(!g.abyss);
     if(g.floor===35){
       assert(g.stairsOpen&&g.tavernDoor()&&g.state==="PLAYING");
@@ -4603,16 +4606,16 @@ function abyss515(){
     const kept=u.hp;g.damageEnemy(arm,1e6,h);g.damageEnemy(boss,1e6,h);
     assert.equal(u.hp,kept);assert(!g.stairsOpen);
     const seen=new Set();
-    for(let i=0;i<600;i++){
+    for(let i=0;i<1650;i++){
       step(g);
       if(u.uid){
         seen.add(g.abyss.move.kind);
         if(g.abyss.move.kind==="tide")break;
       }
     }
-    assert(seen.has("sweep")&&seen.has("tide"));assert.equal(u.hp,kept);
+    assert(["undertow","sweep","ink","tide"].every(kind=>seen.has(kind)));assert.equal(u.hp,kept);
     g.damageEnemy(g.enemies.find(e=>e.uid===u.uid),1e6,h);victory(g,finish);
-    console.log("OK | Andar 35 · arena fechada, imunidade, três janelas, flecha, rede, retomada e taverna");
+    console.log("OK | Andar 35 · arena fechada, imunidade, cinco janelas, flecha, rede, retomada e taverna");
   }
   {
     const {g,h}=fight(35),ally=g.heroes[1];
@@ -4620,6 +4623,44 @@ function abyss515(){
     step(g,155);
     assert(g.abyss.move.x<h.x&&Math.abs(g.abyss.move.x-ally.x)>40);
   }
+  // Um golpe por conjuração. Confira tanto o espaço seguro quanto a região anunciada.
+  for(const [floor,turn,kind,inside,outside] of [
+    [35,1,"undertow",[620,208],[420,215]],
+    [35,3,"ink",[658,204],[440,240]],
+    [40,1,"chains",[497,214],[620,209]],
+    [40,2,"mortar",[660,207],[489,210]],
+    [40,4,"scissors",[620,204],[620,244]]
+  ]){
+    for(const vulnerable of [false,true]){
+      const {g,w,h}=fight(floor),s=g.abyss;
+      g.enemies=[];s.turn=turn;s.wait=0;s.t=2.25;
+      w.Abyss.tick(g,1/60);assert.equal(s.move.kind,kind);
+      mirror(g);
+      [h.x,h.y]=vulnerable?inside:outside;
+      let count=0;h.takeDamage=()=>count++;
+      for(let i=0;i<310&&s.move;i++){
+        w.Abyss.tick(g,1/60);
+        if(s.move?.t<0)assert.equal(count,0);
+      }
+      assert.equal(count,+vulnerable,kind);
+      if(s.pair)assert(s.units[0].x===435&&s.units[1].x===805);
+      else assert.equal(s.units[0].uid,0);
+    }
+  }
+  for(const side of [0,1]){
+    const {g,w,h}=fight(40),s=g.abyss;s.turn=4;s.t=2.3;s.wait=0;
+    w.Abyss.tick(g,1/60);
+    const caster=g.enemies[side];g.damageEnemy(caster,Math.ceil(caster.maxHp*.1),h);
+    assert(s.move.broken);mirror(g);
+  }
+  {
+    const {g,w,h}=fight(35),s=g.abyss;g.enemies=[];s.turn=1;s.t=2.3;s.wait=0;
+    h.x=g.s4.fixture.x;h.y=g.s4.fixture.y;
+    assert(w.Vale.interact(g,h,g.input));const before=h.x;
+    for(let i=0;i<126;i++)w.Abyss.tick(g,1/60);
+    assert.equal(h.x,before);assert(g.s4.rest>0);
+  }
+  console.log("OK | Cinco golpes · impacto e área segura, sincronização, interrupção por qualquer flanco e proteção da âncora");
   // A ground hit connects only once, and the same warned area can be jumped.
   for(const evade of [false,true]){
     const {g,h}=fight(35);step(g,183);
@@ -4636,8 +4677,8 @@ function abyss515(){
     assert.equal(g.abyss.move.kind,"salvo");
     g.damageEnemy(left,Math.ceil(left.maxHp*.1),h);assert(g.abyss.move.broken);
     const moves=new Set();
-    for(let i=0;i<650;i++){step(g);if(g.abyss.move)moves.add(g.abyss.move.kind);}
-    for(const kind of ["hook","cross","cut"])assert(moves.has(kind));
+    for(let i=0;i<1480;i++){step(g);if(g.abyss.move)moves.add(g.abyss.move.kind);}
+    for(const kind of ["hook","cross","cut","mortar","chains","scissors"])assert(moves.has(kind),kind);
     g.damageEnemy(side===-1?left:right,1e6,h);
     assert(!g.abyss.ended&&!g.stairsOpen);assert.equal(finish.length,0);assert.equal(g.enemies.length,1);
     const saved=reload(g);step(saved,100);
@@ -4646,7 +4687,7 @@ function abyss515(){
     assert.equal(a[g.abyss.move.owner].side,-side);assert.equal(g.state,"PLAYING");
     g.damageEnemy(g.enemies[0],1e6,h);victory(g,finish);
   }
-  console.log("OK | Andar 40 · dois flancos, interrupção, quatro ataques, ambos os sobreviventes e vitória única");
+  console.log("OK | Andar 40 · dois flancos, interrupção, sete ataques, ambos os sobreviventes e vitória única");
   {
     const {g}=fight(35);g.floorRestartTimer=.01;step(g);
     assert(!g.abyss&&g.floor===35&&!g.stairsOpen);
@@ -4656,7 +4697,105 @@ function abyss515(){
   }
 }
 
+function relics516(){
+  const {w,g}=start(5),I=w.ItemSystem,T=w.Trophies;
+  const bosses=["irkBoss","boss","guardBoss","baronBoss","iceBoss","dwarfBoss","krakenBoss","corsairBoss"];
+  const gears=Object.values(I.ITEM_CATALOG).filter(T.info);
+  assert.equal(gears.length,32);assert.equal(new Set(gears.map(it=>it.icon)).size,32);
+  const make=id=>I.createItemInstance(id,1);
+  let lastPrice=0,lastPower=0;
+  for(const [index,type] of bosses.entries()){
+    const f=5*index+5,t=1+(index>>1),b=T.tables.get(type);
+    assert.equal(w.SectorSystem.generateFloorConfig(f).zones[0].waves[0][0].type,type);
+    assert.equal(b.floor,f);assert.equal(b.tier,t);assert.equal(b.ids.length,3);
+    const own=[];
+    for(let n=0;n<3;n++){
+      const drops=I.rollBossLootFountain(f,type,[],{allowedHeroIds:["kirk"],owned:own});
+      const item=drops[0];
+      assert.equal(T.info(item),b);
+      assert.equal(drops.filter(T.info).length,1);
+      assert.equal(drops.filter(it=>it.slot==="tome").length,1);
+      assert.equal(drops.filter(it=>it.slot==="skillPoint").length,1);
+      assert.equal(item.rarity,"chefe");assert.equal(item.tier,t);
+      assert.equal(w.Astral.stars(item),t+1+Number(f%10===0));
+      assert(!own.includes(item.templateId));own.push(item.templateId);
+      assert(T.origin(item).includes("Andar "+f));assert(I.itemFunctionText(item).includes(b.spell));
+      assert(I.canForge(item)&&w.Astral.isIcon(item.icon));
+      for(const id of ["kirk","emilia","nayel","dravok","irk","kingdra","noctoris","tyler"])assert(I.canHeroEquipItem(id,item));
+      if(item.slot==="armor"){
+        const power=I.itemScaledStats(item).maxHp;
+        assert(power>lastPower&&item.price>lastPrice);
+        lastPower=power;lastPrice=item.price;
+      }
+    }
+    assert(!T.roll(f===40?35:f+5,type,{}));
+    assert.equal(T.marks(b.ids.map(make)),1<<index);
+    assert(!w.SectorSystem.getTavernStock(t).some(T.info));
+    for(let i=0;i<60;i++){
+      const it=I.rollEnemyLoot(f,!!(i%2),i%3===0,{dropBonusPct:500}).item;
+      assert(!T.info(it));
+      if(it)assert.notEqual(I.ITEM_CATALOG[it.templateId].source,"boss");
+    }
+  }
+  for(const [type,f] of [["dhampirBoss",7],["waterDragon",13],["titanBoss",24],["condemnedBoss",21],["condemnedBoss",23],["condemnedBoss",28]]){
+    const it=I.rollBossLootFountain(f,type,[],{allowedHeroIds:["emilia"]})[0];
+    assert.equal(T.info(it).type,type);assert.equal(it.tier,Math.ceil(f/10));
+    assert.equal(it.bossFloor,f);assert(T.origin(it).includes("Andar "+f));
+  }
+  assert(!I.rollBossLootFountain(40,"corsairEcho",[]).some(T.info));
+  console.log("OK | 32 relíquias · oito andares, doze origens, progressão, forja, três peças distintas e exclusão de fontes comuns");
+  const h=g.heroes[0],e=g.spawnEnemy("skeleton",180,201);
+  h.isAI=false;h.id="kirk";e.maxHp=e.hp=20000;
+  const arm=(type,dup=false)=>{
+    const b=T.tables.get(type);
+    h.equip.armor=make(b.ids[1]);h.equip.orbs=dup?[make(b.ids[0])]:[];
+    h.equip.accessories=[];h.recalcStats();
+    assert.equal(h.stats.trophies,1<<b.i);
+    g.time+=20;
+  };
+  arm("irkBoss",true);
+  assert.equal(T.strike(g,h,e,100,{}),120);
+  arm("boss");g.damageEnemy(e,18,h);assert(e.burnTimer>2.5);
+  arm("guardBoss");assert.equal(T.guard(g,h,100),65);assert.equal(T.guard(g,h,100),100);
+  arm("baronBoss");h.rage=0;T.guard(g,h,100);assert(h.rage>0&&h.rage<=9);
+  arm("iceBoss");h.invuln=0;h.shieldOrbs=0;h.stats.dodgePct=0;
+  h.takeDamage(5,h.x-20,g,false);assert(h.invuln>1);
+  arm("dwarfBoss");e.isElite=true;assert.equal(T.strike(g,h,e,100,{}),118);
+  arm("krakenBoss",true);g.damageEnemy(e,12,h);assert(e.weakenTimer>2);
+  e.weakenTimer=0;g.damageEnemy(e,12,h);assert.equal(e.weakenTimer,0);
+  arm("corsairBoss");h.energy=0;h.elemSpellCd=7;h.artSkillCds=[8,1,4];
+  g.damageEnemy(e,12,h);assert.equal(h.energy,12);assert.equal(h.elemSpellCd,5);
+  assert.deepEqual(Array.from(h.artSkillCds),[6,0,2]);
+  arm("dhampirBoss");e.hp=100;assert.equal(T.strike(g,h,e,100,{}),122);
+  arm("waterDragon");h.energy=0;T.guard(g,h,10);assert.equal(h.energy,15);
+  arm("titanBoss");e.burnTimer=e.slowTimer=0;g.damageEnemy(e,10,h);assert(e.burnTimer>0&&e.slowTimer>0);
+  arm("condemnedBoss");h.hp=10;assert.equal(T.guard(g,h,100),75);
+  console.log("OK | Passivas de chefe · doze efeitos, tempos de recarga e proteção contra acúmulo de efeitos iguais");
+  for(const online of [false,true]){
+    const {g,w}=start(10),scheduled=[];
+    w.setTimeout=(cb,t)=>{if(t===2100)scheduled.push(cb);};
+    g.coopEnabled=true;g.heroes.forEach((p,i)=>{p.isAI=p.hidden=false;p.onlineSlotIdx=i;});
+    if(online)g.onlineRole="host";
+    const boss=g.spawnEnemy("boss",700,210);
+    boss.duel.change=0;boss.duel.bar=boss.duel.total;g.damageEnemy(boss,1e6,g.heroes[0]);
+    const relics=g.lootDrops.filter(d=>w.Trophies.info(d.item));
+    assert.equal(relics.length,2);assert.equal(scheduled.length,1);
+    assert.deepEqual(Array.from(relics,d=>d.ownerHeroIdx).sort(),[0,1]);
+    assert.equal(g.lootDrops.filter(d=>d.item.slot==="tome").length,1);
+    assert.equal(g.lootDrops.filter(d=>d.item.slot==="skillPoint").length,1);
+    g._collectAllFloorLoot();
+    for(const d of relics){
+      const h=g.heroes[d.ownerHeroIdx];
+      assert([...h.bag,...w.ItemSystem.getEquippedList(h.equip)].some(it=>it.uid===d.item.uid));
+    }
+    const c=gameContext();assert(c.g.loadSavedRun(JSON.parse(JSON.stringify(g._buildSaveDataObject()))));
+    const a=c.g.heroes[0];assert([...a.bag,...c.w.ItemSystem.getEquippedList(a.equip)].some(it=>c.w.Trophies.info(it)?.owner==="Malakor"));
+  }
+  console.log("OK | Espólios · saque pessoal local e online, tomo e sabedoria únicos, salvamento e retomada");
+}
+
 async function run(){
+  relics516();
   abyss515();
   await tesouros514();
   await triades513();
