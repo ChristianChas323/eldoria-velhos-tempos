@@ -1,14 +1,22 @@
-# Eldoria • Velhos Tempos 5.20.0
+# Eldoria • Velhos Tempos 5.21.0
 
-## [▶ Jogar Eldoria 5.20.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.20.0) · [📲 Baixar App Android (.APK)](https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk)
+## [▶ Jogar Eldoria 5.21.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.21.0) · [📲 Baixar App Android (.APK)](https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem quatro setores com dez andares cada (40/100 andares).
 
 - **App Android oficial (.APK):** baixe direto pelo [GitHub Releases](https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk) — atualizações futuras chegam automaticamente pelo GitHub sem precisar reinstalar o aplicativo (sincronização delta por SHA-256 + modo offline completo).
 - **iPhone / iPad ou PWA no navegador:** toque em **📲 Instalar** no topo da página para abrir a **Central do App**. No Safari (iOS), escolha **Compartilhar → Adicionar à Tela de Início**; no Chrome/Edge (Android/PC), use **Instalar Agora**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v5.20.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v5.21.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## Barreiras Progressivas & Compensação de Atributos Excedentes · 5.21.0
+
+**1 de janeiro de 2027** · Investir demais no mesmo atributo não estraga mais a build nem desperdiça equipamentos/talentos (mantém intactas todas as novidades de Kingdra da `v5.20.0`):
+
+- **Barreiras Progressivas (`2× → 4× → 8× → 16×`):** ao passar do limite inicial, atributos como *Contra pesados* (`25% → 60%`), *Execução* (`25% → 60%`), *Combo* (`20% → 55%`), *Poder elemental* (`60% → 115%` e multiplicador combinado `1,85× → 2,35×`), *Fogo* (`40% → 80%`), *Costas* (`3,4× → 4,8×`), *Carga da suprema* (`1,5× → 2,0×`), *Chance de item* (`45% → 100%`), *Experiência* (`15% → 45%`) e *Ouro* (`+5 → +15` inteiro) continuam crescendo, exigindo cada vez mais pontos brutos a cada degrau.
+- **Compensação de Excedente (como Armadura → Vida):** atributos com teto fixo de equilíbrio convertem todo excedente em bônus complementares — *Armadura* (`55% → +3 PV/1%`), *Crítico* (`40% → +1,5% Dano Crítico/1%` com barreiras até `+60%` + `+1 ATQ/2%` marcial), *Esquiva* (`25% → +2,2 Vel. e +0,8% Combo`), *Resist. elemental* (`40% → +2,5 PV e +0,6% Poder Elem.`), *Janela de aparo* (`180 ms → +2,5 PV e +0,8 ATQ por 10 ms`), *Recarga elemental* (`35% → +0,15 MP/s e +0,75% Poder Elem.`), *Economia de mana* (`30% → +3 MP e +0,12 MP/s`) e *Furtividade* (`3 s → +8 Vel., +15% Costas e +2,5 ATQ por +1 s`).
+- **Armaria, Talentos & Codex atualizados:** o cabeçalho da Armaria exibe **Dano Crítico** e selos ativos das compensações/barreiras, os avisos explicam o custo da barreira ou o bônus gerado no excedente, a comparação mostra ganhos de Dano Crítico ao passar de 40%, a árvore de talentos alerta todos os atributos afetados e o Codex (`Atributos`) documenta todas as faixas.
 
 ## Kingdra, o Soberano Slime · 5.20.0
 

@@ -1,14 +1,14 @@
 {
   "repo": "ChristianChas323/eldoria-velhos-tempos",
-  "versionCode": 52,
-  "versionName": "5.20.0",
+  "versionCode": 53,
+  "versionName": "5.21.0",
   "minNativeVersionCode": 51,
-  "notes": "Kingdra tem novos gestos nos quatro golpes, caminhada fluida e duas cenas em repouso. Veja o slime derreter, se dividir, brigar consigo mesmo e se recompor.",
+  "notes": "Eldoria 5.21.0: barreiras progressivas (2x/4x/8x/16x) e compensação de atributos excedentes para todas as builds (inclui Kingdra 5.20.0).",
   "pagesBaseUrl": "https://christianchas323.github.io/eldoria-velhos-tempos/",
   "rawBaseUrl": "https://raw.githubusercontent.com/ChristianChas323/eldoria-velhos-tempos/main/",
   "apkUrl": "https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk",
   "totalFiles": 74,
-  "totalBytes": 39012862,
+  "totalBytes": 39028733,
   "files": {
     "apple-touch-icon.png": {
       "sha256": "ffad737b56adfcd526b9be913ae19d9ac962f13a40d681b413544bc76ec6d067",
@@ -55,11 +55,11 @@
       "size": 299240
     },
     "index.html": {
-      "sha256": "fc87bc81c55ba11b2fd75f0496219e5f574578eb546607a7866f53adf3a7fca0",
-      "size": 7451123
+      "sha256": "0e16c5338f93e39cfc11de5984b7322dabb1cd1b2438ff388cf3a8142fbc2705",
+      "size": 7466994
     },
     "manifest.webmanifest": {
-      "sha256": "00fe9280e8fd1a532e4e546d6d8dddb9ee470f91beb5ecfded2bc02eafb73daf",
+      "sha256": "68d68dceaf2b4a6e7da67b7c94f0b9b8effbf2410b459b11e420d5758bf8edbc",
       "size": 1637
     },
     "media/abismo.mp3": {

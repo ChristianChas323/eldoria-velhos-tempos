@@ -5114,20 +5114,22 @@ async function mobileAppAndGithubOta5190(){
   }
 
   // 2. Zero Google Drive URLs, GitHub-linked ELDORIA_BUILD & PUBLIC_APK_URL, slim <head> icons
+  const ctx=start(),{g,w,modal}=ctx;
+  const curCode=w.ELDORIA_BUILD.versionCode, curVer=w.ELDORIA_BUILD.versionName;
   assert(!indexHtml.includes("drive.google.com"),"no drive.google.com left in index.html");
   assert(!indexHtml.includes("drive.usercontent.google.com"),"no drive.usercontent.google.com left in index.html");
-  assert(indexHtml.includes('"versionCode": 52, "versionName": "5.20.0"'),"versionCode 52 / 5.20.0");
+  assert(new RegExp(`"versionCode":\\s*${curCode},\\s*"versionName":\\s*"${curVer.replaceAll(".","\\.")}"`).test(indexHtml),"ELDORIA_BUILD matches current version");
   assert(indexHtml.includes("ChristianChas323/eldoria-velhos-tempos"),"GitHub repo linked in index.html");
   assert(indexHtml.includes("releases/latest/download/Eldoria_Velhos_Tempos.apk"),"GitHub Release APK linked");
   const headSlice=indexHtml.slice(0,indexHtml.indexOf("</head>"));
   assert(!headSlice.includes("data:image/png;base64,"),"inline base64 icon bloat removed from <head>");
-  assert(headSlice.includes('./icon-192.png?v=5.20.0'),"head links new icon-192.png");
-  assert(headSlice.includes('./apple-touch-icon.png?v=5.20.0'),"head links new apple-touch-icon.png");
+  assert(headSlice.includes(`./icon-192.png?v=${curVer}`),"head links new icon-192.png");
+  assert(headSlice.includes(`./apple-touch-icon.png?v=${curVer}`),"head links new apple-touch-icon.png");
   assert(!indexHtml.includes('id="install-help"'),"old install-help dialog removed");
 
-  // 3. app_update.json matches v5.20.0 & spot-checked SHA-256 hashes match disk
-  assert.equal(updateObj.versionCode,52,"app_update.json versionCode");
-  assert.equal(updateObj.versionName,"5.20.0","app_update.json versionName");
+  // 3. app_update.json matches current ELDORIA_BUILD & spot-checked SHA-256 hashes match disk
+  assert.equal(updateObj.versionCode,curCode,"app_update.json versionCode");
+  assert.equal(updateObj.versionName,curVer,"app_update.json versionName");
   assert(updateObj.totalFiles>=60,"app_update.json tracks full runtime file set");
   for(const rel of ["index.html","manifest.webmanifest","icon-512.png","media/ui_chrome.webp"]){
     const entry=updateObj.files[rel];
@@ -5137,11 +5139,11 @@ async function mobileAppAndGithubOta5190(){
   }
 
   // 4. manifest.webmanifest & sw.js upgraded cleanly
-  assert.equal(manifest.version,"5.20.0","manifest version 5.20.0");
+  assert.equal(manifest.version,curVer,"manifest version matches ELDORIA_BUILD");
   assert(Array.isArray(manifest.display_override)&&manifest.display_override.includes("fullscreen"),"manifest display_override present");
   assert(Array.isArray(manifest.shortcuts)&&manifest.shortcuts.length>=2,"manifest shortcuts present");
-  assert(manifest.icons.every(ic=>ic.src.includes("?v=5.20.0")),"manifest icons versioned to 5.20.0");
-  assert(swTxt.includes("eldoria-pwa-v5.20.0"),"sw.js cache version 5.20.0");
+  assert(manifest.icons.every(ic=>ic.src.includes(`?v=${curVer}`)),"manifest icons versioned");
+  assert(swTxt.includes(`eldoria-pwa-v${curVer}`),"sw.js cache version matches");
   assert(swTxt.includes("SKIP_WAITING")&&swTxt.includes("CLEAR_CACHES"),"sw.js message handlers present");
   assert(swTxt.includes("app_update\\.json"),"sw.js bypasses cache for app_update.json");
   const coreMatch=swTxt.match(/const CORE_ASSETS = \[([\s\S]*?)\];/);
@@ -5159,9 +5161,8 @@ async function mobileAppAndGithubOta5190(){
   assert(fs.existsSync(".github/workflows/android-release.yml"),"Android release workflow present");
 
   // 6. Runtime UI checks: App Hub modal, Settings controls, padOpacity, dynamic NetCoop share text
-  const ctx=start(),{g,w,modal}=ctx;
   g.modals.open("app");
-  assert(modal.innerHTML.includes('./icon-192.png?v=5.20.0'),"App Hub renders new icon");
+  assert(modal.innerHTML.includes(`./icon-192.png?v=${curVer}`),"App Hub renders new icon");
   assert(modal.innerHTML.includes("releases/latest/download/Eldoria_Velhos_Tempos.apk"),"App Hub links GitHub APK download");
   assert(modal.innerHTML.includes("Chrome / Edge / PC")&&modal.innerHTML.includes("iPhone / iPad"),"App Hub includes PWA & iOS guides");
   assert(modal.innerHTML.includes('data-ui-act="mp-check-ota"'),"App Hub exposes GitHub update check button");
@@ -5172,7 +5173,7 @@ async function mobileAppAndGithubOta5190(){
   g.modals.close();
 
   const shareTxt=g.netCoop.getShareText();
-  assert(shareTxt.includes("5.20.0")&&!shareTxt.includes("5.19.0"),"NetCoop.getShareText() emits dynamic 5.20.0");
+  assert(shareTxt.includes(curVer),"NetCoop.getShareText() emits dynamic version");
 
   const shellCls=new Set();
   const origGetEl=w.document.getElementById;
@@ -5185,19 +5186,19 @@ async function mobileAppAndGithubOta5190(){
   assert(!shellCls.has("pad-opacity-light"),"padOpacity=full removes .pad-opacity-light");
   w.document.getElementById=origGetEl;
 
-  // 7. Real __eldoriaCheckWebUpdate detects newer app_update.json (5.21.0) & calls __eldoriaOtaReady
+  // 7. Real __eldoriaCheckWebUpdate detects newer app_update.json (9.99.0) & calls __eldoriaOtaReady
   const fnStart=indexHtml.indexOf("let lastWebCheckAt = 0;");
   const fnEnd=indexHtml.indexOf("if (otaApplyBtn) {");
   assert(fnStart>0&&fnEnd>fnStart,"located __eldoriaCheckWebUpdate block");
   const readyCalls=[];
   const updEnv={
-    ELDORIA_BUILD:{versionCode:52,versionName:"5.20.0"},
+    ELDORIA_BUILD:{versionCode:curCode,versionName:curVer},
     location:{protocol:"https:"},
     document:{querySelector:sel=>sel==='link[rel="manifest"]'?{}:null},
     navigator:{},
     AbortController:undefined,
     setTimeout,clearTimeout,Date,Math,String,parseInt,Promise,
-    fetch:async()=>({ok:true,json:async()=>({versionCode:53,versionName:"5.21.0",notes:"Teste GitHub OTA"})}),
+    fetch:async()=>({ok:true,json:async()=>({versionCode:curCode+1,versionName:"9.99.0",notes:"Teste GitHub OTA"})}),
     __eldoriaOtaStatus:()=>{},
     __eldoriaOtaReady:(v,n,auto)=>readyCalls.push({v,n,auto}),
   };
@@ -5205,14 +5206,119 @@ async function mobileAppAndGithubOta5190(){
   vm.runInNewContext(indexHtml.slice(fnStart,fnEnd),updEnv,{filename:"web-update-check.js"});
   const res=await updEnv.__eldoriaCheckWebUpdate(true);
   assert.equal(res.status,"update","__eldoriaCheckWebUpdate reports update");
-  assert.equal(res.versionName,"5.21.0","detected 5.21.0");
+  assert.equal(res.versionName,"9.99.0","detected 9.99.0");
   assert.equal(readyCalls.length,1,"__eldoriaOtaReady called once");
-  assert.equal(readyCalls[0].v,"5.21.0","__eldoriaOtaReady received 5.21.0");
+  assert.equal(readyCalls[0].v,"9.99.0","__eldoriaOtaReady received 9.99.0");
   assert.equal(readyCalls[0].auto,true,"autoApply enabled safely");
 
   g.netCoop?.stopDiscovery?.();
-  console.log("OK | 5.20.0: novo ícone (4 PNGs), App Android + OTA delta GitHub, manifest/SW, Central do App, controles mobile e detecção automática");
+  console.log("OK | 5.19.0: novo ícone (4 PNGs), App Android + OTA delta GitHub, manifest/SW, Central do App, controles mobile e detecção automática");
 }
+
+async function attributeScaling5210(){
+  const ctx=start(),{g,w,modal}=ctx;
+  const SS=w.StatScaling, I=w.ItemSystem, A=w.Arsenal, S=w.SkillSystem;
+  assert(SS&&typeof SS.applyBarriers==="function","StatScaling exposed");
+
+  // 1. Unit-test piecewise barriers (1x -> 2x -> 4x -> 8x -> 16x -> cap)
+  const b0=SS.applyBarriers(20,25,10,60);
+  assert.equal(b0.effective,20);assert.equal(b0.tier,0);assert.equal(b0.cost,1);assert.equal(b0.capped,false);
+  const b1=SS.applyBarriers(35,25,10,60); // +10 raw at 2x = +5 eff -> 30
+  assert.equal(b1.effective,30);assert.equal(b1.tier,1);assert.equal(b1.cost,2);
+  const b2=SS.applyBarriers(65,25,10,60); // 20 raw -> +10 (B1,35), 20 raw -> +5 (B2,40)
+  assert.equal(b2.effective,40);assert.equal(b2.tier,2);assert.equal(b2.cost,4);
+  const b3=SS.applyBarriers(125,25,10,60); // +40 B2 -> 45, +40 B3 -> 50
+  assert.equal(b3.effective,50);assert.equal(b3.tier,3);assert.equal(b3.cost,8);
+  const b4=SS.applyBarriers(245,25,10,60); // +40 B3 -> 55, +80 B4 -> 60
+  assert.equal(b4.effective,60);assert.equal(b4.tier,4);
+  const bCap=SS.applyBarriers(500,25,10,60);
+  assert.equal(bCap.effective,60);assert.equal(bCap.capped,true);
+  // Strict monotonicity before cap
+  let prevEff=0;
+  for(const raw of [10,25,35,45,65,85,125,165,245]){
+    const r=SS.applyBarriers(raw,25,10,60).effective;
+    assert(r>prevEff,`expected ${raw} -> ${r} > ${prevEff}`);
+    prevEff=r;
+  }
+
+  // 2. All 10 barrier attributes grow past old hard caps with escalating cost
+  const mkHero=(id="kirk")=>{
+    const h=new w.Hero(id,160,200,false);
+    h.equip=I.createEmptyEquipment(id);h.bag=[];h.skills.unlocked=[];h.recalcStats();
+    return h;
+  };
+  const hBar=mkHero("kirk");
+  const acc=I.createItemInstance("acc_anel_rubi");
+  acc.stats={heavyDmgPct:55,executeDmgPct:55,comboDmgPct:50,elemPowerPct:100,fireBonus:80,backstabPct:260,dragonChargeMult:0.9,dropBonusPct:85,xpBonusPct:45,goldBonus:15};
+  hBar.equip.accessories[0]=acc;hBar.recalcStats();
+  assert(hBar.stats.heavyDmgPct>25&&hBar.stats.heavyDmgPct<=60,"heavyDmgPct barrier");
+  assert(hBar.stats.executeDmgPct>25&&hBar.stats.executeDmgPct<=60,"executeDmgPct barrier");
+  assert(hBar.stats.comboDmgPct>20&&hBar.stats.comboDmgPct<=55,"comboDmgPct barrier");
+  assert(hBar.stats.elemPowerPct>60&&hBar.stats.elemPowerPct<=115,"elemPowerPct barrier");
+  assert(hBar.stats.fireBonus>40&&hBar.stats.fireBonus<=80,"fireBonus barrier");
+  assert(hBar.stats.backstabMult>3.4&&hBar.stats.backstabMult<=4.8,"backstabMult barrier");
+  assert(hBar.stats.dragonChargeMult>1.5&&hBar.stats.dragonChargeMult<=2.0,"dragonChargeMult barrier");
+  assert(hBar.stats.dropBonusPct>45&&hBar.stats.dropBonusPct<=100,"dropBonusPct barrier");
+  assert(hBar.stats.xpBonusPct>15&&hBar.stats.xpBonusPct<=45,"xpBonusPct barrier");
+  assert(hBar.stats.goldBonus>5&&hBar.stats.goldBonus<=15&&Number.isInteger(hBar.stats.goldBonus),"goldBonus integer barrier");
+  assert(Object.keys(hBar.stats.barriers).length===10,"all 10 barriers recorded");
+
+  // 3. All 8 overflow compensation attributes stay capped while granting complementary rewards
+  const hBase=mkHero("kirk");
+  const hOv=mkHero("kirk");
+  const ovItem=I.createItemInstance("acc_anel_rubi");
+  ovItem.stats={armorPct:65,critChance:60,dodgePct:35,elemResistPct:50,parryWindowBonus:0.28,cdReductionPct:45,manaCostRedPct:40,stealthBonus:4.0};
+  hOv.equip.accessories[0]=ovItem;hOv.recalcStats();
+  assert.equal(hOv.stats.armorPct,55);assert(hOv.stats.armorLife>=30,"armorLife >= 30");
+  assert.equal(hOv.stats.critChance,40);assert(hOv.stats.critDmgBonusPct>25,"critDmgBonusPct > 25");
+  assert.equal(hOv.stats.dodgePct,25);assert(hOv.stats.dodgeSpeed>=22&&hOv.stats.dodgeCombo>=8,"dodgeSpeed/Combo");
+  assert.equal(hOv.stats.elemResistPct,40);assert(hOv.stats.elemResLife>=25&&hOv.stats.elemResPower>=6,"elemResLife/Power");
+  assert.equal(hOv.stats.parryWindowBonus,0.18);assert(hOv.stats.parryLife>=25&&hOv.stats.parryAtk>=8,"parryLife/Atk");
+  assert.equal(hOv.stats.cdReductionPct,35);assert(hOv.stats.cdrRegen>=1.5&&hOv.stats.cdrPower>=7.5,"cdrRegen/Power");
+  assert.equal(hOv.stats.manaCostRedPct,30);assert(hOv.stats.manaRedPool>=30&&hOv.stats.manaRedRegen>=1.2,"manaRedPool/Regen");
+  assert.equal(hOv.stats.stealthBonus,3);assert(hOv.stats.stealthSpeed>=8&&hOv.stats.stealthBackstab>=0.15&&hOv.stats.stealthAtk>=2,"stealthSpeed/Backstab/Atk");
+  assert(hOv.stats.maxHp>hBase.stats.maxHp,"overflow boosts maxHp");
+  assert(hOv.stats.speed>hBase.stats.speed,"overflow boosts speed");
+  assert(hOv.stats.maxMana>hBase.stats.maxMana,"overflow boosts maxMana");
+  assert(Object.keys(hOv.stats.overflow).length===8,"all 8 overflows recorded");
+
+  // 4. Combat verification: excess Crit Chance boosts actual crit damage (>1.45x), elemMult breaks 1.85x with barrier
+  const foe=g.spawnEnemy("skeleton",260,200);foe.hp=foe.maxHp=10000;
+  hOv.stats.critChance=100;hOv.stats.critDmgBonusPct=40;hOv.assassin=0;hOv.stats.orbPower=0;
+  const origRand=Math.random;Math.random=()=>0.01;
+  g.damageEnemy(foe,100,hOv,{});
+  const dealtCrit=10000-foe.hp;
+  Math.random=origRand;
+  assert(dealtCrit>170,`expected boosted crit damage >170 (1.85x minus armor), got ${dealtCrit}`);
+  const elemScaled=SS.applyElemMultBarrier(2.6);
+  assert(elemScaled>1.85&&elemScaled<=2.35,`elemMult barrier expected (1.85..2.35], got ${elemScaled}`);
+
+  // 5. UI verification: Arsenal.header, Arsenal.warn, Arsenal.diffGrid, SkillSystem.advice, Codex -> Atributos
+  g.heroes=[hOv];g.activeIdx=0;
+  g.modals.open("equip");g.modals.equipHeroIdx=0;g.modals.render();
+  assert(modal.innerHTML.includes("ar-ov-strip"),"Arsenal.header renders overflow/barrier strip");
+  assert(modal.innerHTML.includes("Dano Crít.")||modal.innerHTML.includes("% · +"),"Arsenal.header displays Crit Damage");
+  const warnTxt=A.warn(hOv,ovItem).join(" ");
+  assert(warnTxt.includes("Dano Crítico")&&warnTxt.includes("Velocidade"),"Arsenal.warn describes overflow compensations");
+  const warnBar=A.warn(hBar,acc).join(" ");
+  assert(warnBar.includes("Barreira"),"Arsenal.warn describes progressive barrier");
+  const hCritTest=mkHero("nayel");
+  const c1=I.createItemInstance("acc_anel_rubi");c1.stats={critChance:45};
+  const c2=I.createItemInstance("acc_anel_rubi");c2.templateId="acc_anel_extra";c2.stats={critChance:60};
+  hCritTest.equip.accessories[0]=c1;hCritTest.recalcStats();
+  const plan=A.preview(hCritTest,[c2],{mode:"offense"});
+  const diffHtml=A.diffGrid(plan,hCritTest);
+  assert(diffHtml.includes("Dano crítico"),"Arsenal.diffGrid highlights Dano crítico gain past 40%");
+  const adv=S.advice(hOv,S.NODE_BY_ID["c_precisao"]);
+  assert(adv.includes("Crítico no limite")&&adv.includes("Dano Crítico"),"SkillSystem.advice reports crit overflow");
+  g.modals.open("codex");g.modals.codexTab="attributes";g.modals.render();
+  assert(modal.innerHTML.includes("3 de vida máxima"),"Codex preserves Armor overflow copy");
+  assert(modal.innerHTML.includes("Barreiras progressivas")&&modal.innerHTML.includes("Compensação de excedente"),"Codex documents both v5.21.0 systems");
+  g.modals.close();
+
+  console.log("OK | 5.21.0: barreiras progressivas (10 atributos, 2×/4×/8×/16×), compensação de excedentes (8 atributos), combate, Armaria, talentos e Codex");
+}
+
 
 function kingdra520(){
   const {w,g,h,key,step,spawn}=arena460("kingdra"),K=w.Kingdra;
@@ -5319,6 +5425,7 @@ function kingdra520(){
 
 
 async function run(){
+  await attributeScaling5210();
   kingdra520();
   await mobileAppAndGithubOta5190();
   await uiAndOnlineOverhaul5180();
