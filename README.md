@@ -1,13 +1,33 @@
-# Eldoria • Velhos Tempos 5.12.0
+# Eldoria • Velhos Tempos 5.13.0
 
-## [▶ Jogar Eldoria 5.12.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.12.0)
+## [▶ Jogar Eldoria 5.13.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.13.0)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem quatro setores com dez andares cada (40/100 andares).
 
 - Para instalar, toque em **Instalar** no topo da página. No iPhone ou iPad, abra o Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v5.12.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v5.13.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## Tríades · 5.13.0
+
+**1º de janeiro de 2027** · Chegaram **72 equipamentos inéditos**, cada um com sua ilustração. São 24 armaduras de torso, 12 adagas, 12 armas pesadas e 24 orbes. As armaduras mostram um escudo ao receber dano, as armas deixam um arco de luz no acerto básico e os orbes giram com um rastro luminoso. Os heróis mantêm seus trajes e golpes.
+
+### Como montar uma tríade
+
+1. Abra a **Armaria** e selecione **Tríades** na categoria da mochila. Também há filtros específicos para **Armaduras** e **Orbes**. Toque na peça para ver o que está equipado, o que está guardado e onde procurar o restante.
+2. Equipe duas peças diferentes da mesma tríade para ativar o primeiro bônus. A terceira soma um segundo bônus. As três posições também contam para o conjunto de Constelações correspondente. Duas armas da mesma família continuam ocupando uma única posição na contagem do conjunto.
+3. Cada setor oferece seis peças novas na taverna. As outras 48 peças da expansão entram no saque de criaturas e baús. Ao sortear uma peça de tríade, o jogo dá preferência às que faltam para o herói que vai recebê-la.
+4. Com duas peças diferentes em uso ou na mochila do mesmo herói, procure a terceira na taverna a partir do setor indicado, enquanto houver estoque. **Bram** vende armas e armaduras. **Morgana** vende orbes. A compra usa ouro comum e o estoque da partida. A forja permite reforçar todas as peças até +5.
+
+| Setor de compra | Tríades |
+| --- | --- |
+| 1 | Salamandra, Taiga, Beija-flor, Náutilo, Gralha e Lótus |
+| 2 | Cidadela, Trovoada, Trevo, Presa, Espiral e Cometa |
+| 3 | Fênix, Geleira, Dragão de Jade, Recife, Morcego e Serafim |
+| 4 | Fundição, Falcão, Leão de Ouro, Alcateia, Vigia e Órbita |
+
+**Exemplo para Kirk** · Combine o Gibão da Gralha com o Bico da Meia-noite para receber +4 de velocidade. O Orbe da Revoada completa a tríade e acrescenta +12% de dano pelas costas e +2 pontos percentuais de crítico, além dos atributos de cada peça e dos bônus de Eclipse.
 
 ## Constelações · 5.12.0
 

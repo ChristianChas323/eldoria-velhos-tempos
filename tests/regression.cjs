@@ -3822,7 +3822,7 @@ function rose590(){
 }
 
 async function impostorMinigame5100(){
-  // 1. Exclusive WebP assets, SW precache & version bump (v5.12.0 / versionCode 44)
+  // 1. Exclusive WebP assets, SW precache & version bump (v5.13.0 / versionCode 45)
   const indexHtml=fs.readFileSync("index.html","utf8");
   const swTxt=fs.readFileSync("sw.js","utf8");
   const manifestTxt=fs.readFileSync("manifest.webmanifest","utf8");
@@ -3832,11 +3832,11 @@ async function impostorMinigame5100(){
     assert.equal(buf.slice(0,4).toString("ascii"),"RIFF",`${wp} RIFF header`);
     assert.equal(buf.slice(8,12).toString("ascii"),"WEBP",`${wp} WEBP header`);
   }
-  assert(swTxt.includes("impostor_ui.webp?v=5.12.0"),"sw.js precaches impostor_ui.webp?v=5.12.0");
-  assert(swTxt.includes("impostor_cinematics.webp?v=5.12.0"),"sw.js precaches impostor_cinematics.webp?v=5.12.0");
-  assert(swTxt.includes("eldoria-pwa-v5.12.0"),"sw.js cache version 5.12.0");
-  assert(indexHtml.includes('"versionCode": 44, "versionName": "5.12.0"'),"versionCode 44 / 5.12.0");
-  assert(manifestTxt.includes('"version": "5.12.0"'),"manifest version 5.12.0");
+  assert(swTxt.includes("impostor_ui.webp?v=5.13.0"),"sw.js precaches impostor_ui.webp?v=5.13.0");
+  assert(swTxt.includes("impostor_cinematics.webp?v=5.13.0"),"sw.js precaches impostor_cinematics.webp?v=5.13.0");
+  assert(swTxt.includes("eldoria-pwa-v5.13.0"),"sw.js cache version 5.13.0");
+  assert(indexHtml.includes('"versionCode": 45, "versionName": "5.13.0"'),"versionCode 45 / 5.13.0");
+  assert(manifestTxt.includes('"version": "5.13.0"'),"manifest version 5.13.0");
   assert(indexHtml.includes('id="btn-minigames"'),"header btn-minigames present");
 
   // 2. TITLE pill opens Minigames hub & campaign isolation on start/exit (+ owner ADM option)
@@ -4150,7 +4150,7 @@ async function kirk511(){
 }
 
 async function astral512(){
-  const {w,g}=start(),A=w.Astral,I=w.ItemSystem,catalog=Object.values(I.ITEM_CATALOG).filter(A.info);
+  const {w,g}=start(),A=w.Astral,I=w.ItemSystem,catalog=Object.values(I.ITEM_CATALOG).filter(it=>A.info(it)&&!A.info(it).trio);
   const sw=fs.readFileSync("sw.js","utf8");
   for(const key of ["astral","astralFx","astralStats"]){
     const url=w.ELDORIA_ASSETS[key];assert(sw.includes("./"+url)&&fs.existsSync(url.split("?")[0]));
@@ -4174,7 +4174,7 @@ async function astral512(){
     assert(!I.canForge(it));assert(!I.statSummary(it).includes("NaN"));
   }
   for(let tier=1;tier<=4;tier++){
-    const stock=w.SectorSystem.getTavernStock(tier).filter(A.info);
+    const stock=w.SectorSystem.getTavernStock(tier).filter(it=>A.info(it)&&!A.info(it).trio);
     assert.equal(stock.length,24);assert(stock.every(it=>it.tier===tier&&it.source==="shop"));
     assert.equal(new Set(stock.map(it=>A.info(it).f.name)).size,12);
     assert.equal(A.bosses[tier-1].length,3);
@@ -4286,7 +4286,122 @@ async function astral512(){
   console.log("OK | Constelações online · equipamento, mochila, poder e bônus da dupla no convidado");
 }
 
+async function triades513(){
+  const {w,g,h,spawn,step}=arena460("kirk"),A=w.Astral,I=w.ItemSystem;
+  const sw=fs.readFileSync("sw.js","utf8");
+  for(const key of ["triads","triadsFx"]){
+    const file=w.ELDORIA_ASSETS[key];assert(sw.includes("./"+file)&&fs.existsSync(file.split("?")[0]));
+  }
+  const catalog=Object.values(I.ITEM_CATALOG),all=catalog.filter(it=>A.info(it)?.trio);
+  assert.equal(all.length,72);assert.equal(A.trios.length,24);
+  for(const k of ["name","icon","id"])assert.equal(new Set(all.map(it=>it[k])).size,72);
+  for(const [k,n] of Object.entries({armor:24,heavyWeapon:12,dagger:12,orb:24}))assert.equal(all.filter(it=>it.slot===k).length,n);
+  assert.equal(all.filter(it=>it.source==="shop").length,24);
+  assert.equal(all.filter(it=>it.source==="drop").length,48);
+  for(const it of all){
+    assert.equal(catalog.filter(other=>other.name===it.name).length,1,it.name);
+    assert.equal(catalog.filter(other=>other.icon===it.icon).length,1,it.icon);
+    assert(A.trioIcon(it.icon)&&A.isIcon(it.icon));assert(I.renderItemIconHtml(it.icon,42).includes("tr-tile"));
+    const item=I.createItemInstance(it.id);
+    assert(I.canForge(item)&&I.canHeroEquipItem(h.id,item));assert.equal(A.stars(item),it.tier);
+    for(let i=0;i<5;i++)I.upgradeItem(item);
+    assert(!I.canForge(item));assert.equal(A.stars(item),it.tier+2);
+    assert(!I.statSummary(item).match(/NaN|undefined/));
+    if(it.slot==="orb")assert(I.itemScaledStats(item).orbPower>=9);
+  }
+  console.log("OK | 72 ilustrações únicas, 24 armaduras, 12 armas pesadas, 12 adagas, 24 orbes e forja até +5");
+  const make=(t,k,rank=0)=>I.createItemInstance(A.trios[t].ids[k],rank);
+  for(const t of A.trios){
+    const pieces=[0,1,2].map(part=>make(t.i,part));
+    const first=pieces.findIndex(it=>it.source==="shop");
+    assert.equal(first,t.i%3);assert.equal(pieces.filter(it=>it.source==="shop").length,1);
+    const stock=w.SectorSystem.getTavernStock(t.tier);
+    assert.equal(stock.filter(it=>A.info(it)?.trio).length,6);
+    assert(stock.some(it=>it.templateId===pieces[first].templateId));
+    const partial={bag:[pieces[first],make(t.i,first)],equip:I.createEmptyEquipment("kirk")};
+    assert.equal(A.orders(partial,t.tier,[]).length,0);
+    const leftover=pieces.filter(it=>it.source==="drop");
+    partial.bag.push(leftover[0]);
+    if(t.tier>1)assert.equal(A.orders(partial,t.tier-1,[]).length,0);
+    const order=A.orders(partial,t.tier,stock).filter(it=>it.trioOrder);
+    assert.equal(order.length,1);assert.equal(order[0].templateId,leftover[1].templateId);
+    assert(A.lootPool(leftover,partial,false).every(it=>it.templateId===leftover[1].templateId));
+    for(const seq of [[0,1,2],[0,2,1],[1,2,0]]){
+      h.equip=I.createEmptyEquipment("kirk");h.bag=seq.map(j=>pieces[j]);
+      for(let count=1;count<=3;count++){
+        assert(I.equipBagItem(h,h.bag,0));const worn=I.getEquippedList(h.equip);
+        assert.equal(A.groups(worn).get(t.f).size,count);
+        assert.equal(A.trioPieces(worn).get(t).size,count);
+        const expect={},actual={};
+        const add=obj=>{for(let [k,v] of Object.entries(obj)){
+          if(k==="backstabPct"){k="backstabMult";v/=100;}
+          expect[k]=(expect[k]||0)+v;
+        }};
+        if(count>=2){add(t.f.bonus[0]);add(t.bonus[0]);}
+        if(count>=3)add(t.bonus[1]);
+        for(const key of Object.keys(expect))actual[key]=0;
+        A.bonuses([...worn,worn[0]],h,actual);
+        assert.deepEqual(actual,expect,t.name);
+        assert(Object.values(h.stats).every(v=>typeof v!=="number"||Number.isFinite(v)));
+      }
+    }
+    const same=I.createItemInstance("ceu_"+t.f.i+"_0_6");h.equip.orbs[1]=same;
+    assert.equal(A.groups(I.getEquippedList(h.equip)).get(t.f).size,3);
+    h.equip.armor=null;h.recalcStats();
+    assert.equal(A.trioPieces(I.getEquippedList(h.equip)).get(t).size,2);
+    assert.equal(A.orders(h,t.tier,[])[0].templateId,t.ids[0]);
+  }
+  console.log("OK | 24 tríades · todas as duplas e trios, posições sem repetição, estoque por setor e saques complementares");
+  h.equip=I.createEmptyEquipment(h.id);h.equip.armor=make(4,0);h.equip.weapons[0]=make(4,1);
+  h.recalcStats();const pair=h.stats.backstabMult;
+  h.equip.orbs[0]=make(4,2);h.recalcStats();assert(Math.abs(h.stats.backstabMult-pair-.12)<.001);
+  h.equip.orbs[0]=null;h.recalcStats();assert.equal(h.stats.backstabMult,pair);
+  const e=spawn(33);h.facing=1;h.attackCooldown=0;h.state="idle";g.vfx.reset();
+  assert(h.tryAttack(g));step(9);
+  const seen=row=>g.vfx.spriteAnims.some(a=>a.sheetKey==="triadsFx"&&a.row===row&&a.frameCount===8);
+  assert(seen(16));h.invuln=0;h.stats.dodgePct=0;h.takeDamage(15,e.x,g,false);assert(seen(4));
+  const shop=start(1),sg=shop.g;sg._setState("TAVERN");sg.gold=900;
+  const buyer=sg.heroes[0],target="trio_0_orbe";buyer.bag=[make(0,0),make(0,1)];buyer.skills.armoryManual=true;
+  assert(!sg.shopStock(1,sg.heroes[1]).some(it=>it.templateId===target));
+  const offered=sg.shopStock(1).find(it=>it.templateId===target);
+  assert(offered?.trioOrder);const gold=sg.gold;
+  sg.applyTrade(1,"buy",{id:target});assert.equal(sg.gold,gold);
+  sg.applyTrade(0,"buy",{id:target});assert.equal(sg.gold,gold-offered.price);
+  assert.equal(buyer.bag.filter(it=>it.templateId===target).length,1);
+  sg.applyTrade(0,"buy",{id:target});assert.equal(sg.gold,gold-offered.price);
+  const restored=gameContext().g;
+  assert(restored.loadSavedRun(JSON.parse(JSON.stringify(sg._buildSaveDataObject()))));
+  assert(restored.heroes[0].bag.some(it=>it.templateId===target));
+  assert(!restored.shopStock(1).some(it=>it.templateId===target));
+  console.log("OK | Tríades · oito quadros no ataque e na armadura, oferta da peça que falta, preço único e campanha recarregada");
+  const host=gameContext(),guest=gameContext(),a=host.g.netCoop,b=guest.g.netCoop;
+  try{
+    host.g.selectedHeroId="kirk";host.g.startNewRun();await a.createRoom({isPublic:false});await until(()=>a.status==="playing","sala das tríades");
+    b.setMyHero("kirk");await b.joinRoom(a.roomCode);await until(()=>b.status==="playing","convidado das tríades");
+    const p=host.g.heroes[1],owner=host.g.heroes[0],mk=key=>host.w.ItemSystem.createItemInstance("trio_0_"+key,3);
+    p.equip.armor=mk("arm");p.equip.weapons[0]=mk("arma");p.equip.orbs[0]=null;p.recalcStats();
+    a.rpgDirty=true;a.tick(.1);
+    await until(()=>guest.g.heroes[1]?.equip?.armor?.templateId===p.equip.armor.templateId,"armadura de P2");
+    assert(!host.g.shopStock(1,owner).some(it=>it.templateId===target));
+    assert(guest.g.shopStock(1,guest.g.heroes[1]).some(it=>it.templateId===target));
+    host.g._setState("TAVERN");host.g.purse(p).gold=900;
+    const g1=host.g.purse(owner).gold;
+    host.g.applyTrade(0,"buy",{id:target});assert.equal(host.g.purse(owner).gold,g1);
+    const stock=host.g.shopStock(1,p).find(it=>it.templateId===target);
+    host.g.applyTrade(1,"buy",{id:target});assert.equal(host.g.purse(p).gold,900-stock.price);
+    assert.equal(host.g.purse(owner).gold,g1);
+    const slot=p.bag.findIndex(it=>it.templateId===target);
+    if(slot>=0)assert(host.w.ItemSystem.equipBagItem(p,p.bag,slot,0));
+    a.rpgDirty=true;a.tick(.1);
+    await until(()=>guest.g.heroes[1]?.equip?.orbs?.[0]?.templateId===target,"orbe de P2");
+    const copy=guest.g.heroes[1];assert.equal(copy.stats.executeDmgPct,p.stats.executeDmgPct);
+    assert.equal(copy.equip.armor.upgradeLevel,3);
+  }finally{b.leaveRoom(true,true);a.leaveRoom(true,true);}
+  console.log("OK | Tríades online · compra de P2 com a carteira correta, equipamento, reforço e efeitos no convidado");
+}
+
 async function run(){
+  await triades513();
   await astral512();
   await kirk511();
   await impostorMinigame5100();
