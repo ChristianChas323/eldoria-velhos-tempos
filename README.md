@@ -1,13 +1,21 @@
-# Eldoria • Velhos Tempos 5.16.0
+# Eldoria • Velhos Tempos 5.17.0
 
-## [▶ Jogar Eldoria 5.16.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.16.0)
+## [▶ Jogar Eldoria 5.17.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.17.0)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem quatro setores com dez andares cada (40/100 andares).
 
 - Para instalar, toque em **Instalar** no topo da página. No iPhone ou iPad, abra o Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v5.16.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v5.17.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## Tela de Carregamento Animada & Fim do Carregamento Infinito · 5.17.0
+
+**1 de janeiro de 2027** · Nova abertura totalmente ilustrada e animada desde o primeiro instante, além da correção definitiva para travamentos no carregamento em celulares e PC:
+
+- **Arte e frames exclusivos:** `media/loading_scenes.webp` (4 cenários de Eldoria em transição suave com movimento), `media/loading_frames.webp` (molduras douradas de canto, anéis arcanos girando em sentidos opostos, 4 quadros de portal mágico e 4 quadros de braseiros acesos) e `media/loading_hero_walk.webp` (aventureiro correndo com lanterna e pequeno dragão espiritual voando sobre a barra de progresso).
+- **Animações ao vivo desde 0 ms:** fagulhas e partículas em canvas dedicado (`#loading-fx-canvas`), trilha luminosa do herói, porcentagem em tempo real, dicas rotativas de Eldoria e transição suave ao abrir o menu.
+- **Fim do carregamento infinito:** o carregador não trava mais em `Promise.all` de todos os 154 recursos. Agora há **fila com concorrência limitada**, **prioridade por camadas** (recursos essenciais primeiro e expansões pesadas em segundo plano), **tempo limite com 1 nova tentativa por imagem**, **limite máximo de espera** com botão **⚡ Entrar Agora** após 5s, **timeout no Service Worker (`AbortController`) + Cache-First para mídia**, registro adiado do SW para não disputar banda no início e botão **🔄 Recarregar (Limpar Cache)** caso a conexão caia.
 
 ## Espólios do Abismo · 5.16.0
 

@@ -3837,11 +3837,11 @@ async function impostorMinigame5100(){
     assert.equal(buf.slice(0,4).toString("ascii"),"RIFF",`${wp} RIFF header`);
     assert.equal(buf.slice(8,12).toString("ascii"),"WEBP",`${wp} WEBP header`);
   }
-  assert(swTxt.includes("impostor_ui.webp?v=5.16.0"),"sw.js precaches impostor_ui.webp?v=5.16.0");
-  assert(swTxt.includes("impostor_cinematics.webp?v=5.16.0"),"sw.js precaches impostor_cinematics.webp?v=5.16.0");
-  assert(swTxt.includes("eldoria-pwa-v5.16.0"),"sw.js cache version 5.16.0");
-  assert(indexHtml.includes('"versionCode": 48, "versionName": "5.16.0"'),"versionCode 48 / 5.16.0");
-  assert(manifestTxt.includes('"version": "5.16.0"'),"manifest version 5.16.0");
+  assert(/impostor_ui\.webp\?v=\d+\.\d+\.\d+/.test(swTxt),"sw.js lists impostor_ui.webp");
+  assert(/impostor_cinematics\.webp\?v=\d+\.\d+\.\d+/.test(swTxt),"sw.js lists impostor_cinematics.webp");
+  assert(/eldoria-pwa-v\d+\.\d+\.\d+/.test(swTxt),"sw.js cache version tag present");
+  assert(/"versionCode":\s*\d+,\s*"versionName":\s*"\d+\.\d+\.\d+"/.test(indexHtml),"versionCode / versionName present");
+  assert(/"version":\s*"\d+\.\d+\.\d+"/.test(manifestTxt),"manifest version present");
   assert(indexHtml.includes('id="btn-minigames"'),"header btn-minigames present");
 
   // 2. TITLE pill opens Minigames hub & campaign isolation on start/exit (+ owner ADM option)
@@ -4794,7 +4794,167 @@ function relics516(){
   console.log("OK | Espólios · saque pessoal local e online, tomo e sabedoria únicos, salvamento e retomada");
 }
 
+async function loadingScreen5170(){
+  const indexHtml=fs.readFileSync("index.html","utf8");
+  const swTxt=fs.readFileSync("sw.js","utf8");
+  const manifestTxt=fs.readFileSync("manifest.webmanifest","utf8");
+
+  // Helper to read dimensions from VP8X, VP8, or VP8L WebP buffers
+  function webpDims(buf){
+    assert.equal(buf.slice(0,4).toString("ascii"),"RIFF");
+    assert.equal(buf.slice(8,12).toString("ascii"),"WEBP");
+    const chunk=buf.slice(12,16).toString("ascii");
+    if(chunk==="VP8X") return [buf.readUIntLE(24,3)+1, buf.readUIntLE(27,3)+1];
+    if(chunk==="VP8 ") return [buf.readUInt16LE(26)&0x3fff, buf.readUInt16LE(28)&0x3fff];
+    if(chunk==="VP8L"){
+      const b=buf.readUInt32LE(21);
+      return [(b&0x3fff)+1, ((b>>14)&0x3fff)+1];
+    }
+    throw new Error("Unknown WebP chunk: "+chunk);
+  }
+
+  // 1. Exclusive loading WebPs exist, valid RIFF/WEBP, exact dimensions, preloaded & versioned
+  for(const [wp,dims] of [
+    ["media/loading_scenes.webp",[1024,576]],
+    ["media/loading_frames.webp",[512,384]],
+    ["media/loading_hero_walk.webp",[512,256]],
+  ]){
+    assert(fs.existsSync(wp),`${wp} must exist`);
+    const buf=fs.readFileSync(wp);
+    assert.deepEqual(webpDims(buf),dims,`${wp} dimensions`);
+    assert(indexHtml.includes(`rel="preload" as="image" href="${wp}?v=5.17.0"`),`${wp} preloaded in head`);
+    assert(swTxt.includes(`${wp}?v=5.17.0`),`${wp} listed in sw.js`);
+  }
+  assert(swTxt.includes("eldoria-pwa-v5.17.0"),"sw.js bumped to 5.17.0");
+  assert(indexHtml.includes('"versionCode": 49, "versionName": "5.17.0"'),"versionCode 49 / 5.17.0");
+  assert(manifestTxt.includes('"version": "5.17.0"'),"manifest version 5.17.0");
+
+  // 2. Animated loading markup & pre-bundle script appear BEFORE ELDORIA_BUNDLE_START
+  const prePos=indexHtml.indexOf('id="eldoria-preloader"');
+  const bundlePos=indexHtml.indexOf("/*ELDORIA_BUNDLE_START*/");
+  assert(prePos>0&&prePos<bundlePos,"preloader script must run BEFORE ELDORIA_BUNDLE_START");
+  for(const marker of [
+    'eld-load-scene-0','eld-load-scene-3','eld-load-corner','eld-load-brazier',
+    'eld-load-ring-outer','eld-load-ring-inner','eld-load-portal',
+    'id="ld-runner"','id="ld-familiar"','id="loading-fx-canvas"',
+    'id="ld-skip-btn"','id="ld-retry-btn"','id="ld-reload-btn"',
+  ]){
+    assert(indexHtml.includes(marker),`loading markup missing ${marker}`);
+  }
+
+  // 3. Execute pre-bundle controller in synthetic DOM
+  const preMatch=indexHtml.match(/<script id="eldoria-preloader">([\s\S]*?)<\/script>/);
+  assert(preMatch,"preloader script tag matched");
+  const verBadge={textContent:""};
+  const mkNode=()=>{
+    const cls=new Set();
+    return {
+      textContent:"",style:{},hidden:false,width:640,height:360,
+      classList:{add:c=>cls.add(c),remove:c=>cls.delete(c),toggle:(c,on)=>on?cls.add(c):cls.delete(c),has:c=>cls.has(c)},
+      addEventListener(){},querySelectorAll:()=>[],getContext:()=>new Proxy({},{get:()=>()=>{}}),
+    };
+  };
+  const nodes={
+    "loading-overlay":mkNode(),"ld-fill":mkNode(),"ld-runner":mkNode(),"ld-familiar":mkNode(),
+    "ld-phase":mkNode(),"ld-pct":mkNode(),"ld-tip":mkNode(),"ld-actions":mkNode(),
+    "ld-skip-btn":mkNode(),"ld-retry-btn":mkNode(),"ld-reload-btn":mkNode(),"loading-fx-canvas":mkNode(),
+  };
+  const preEnv={
+    console,setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,clearInterval(){},
+    requestAnimationFrame:()=>1,cancelAnimationFrame(){},performance:{now:()=>0},
+    matchMedia:()=>({matches:true}),location:{href:"https://christianchas323.github.io/eldoria-velhos-tempos/",reload(){},replace(){}},
+    addEventListener(){},removeEventListener(){},
+    document:{
+      getElementById:id=>nodes[id]||null,
+      querySelectorAll:sel=>sel==="[data-build-version]"?[verBadge]:[],
+      addEventListener(){},
+    },
+  };
+  preEnv.window=preEnv;
+  vm.runInNewContext(preMatch[1],preEnv,{filename:"eldoria-preloader.js"});
+  assert.equal(verBadge.textContent,"v5.17.0","preloader stamps header version immediately");
+  assert(preEnv.EldoriaLoader,"window.EldoriaLoader exposed");
+  preEnv.EldoriaLoader.markBundleReady();
+  preEnv.EldoriaLoader.setPhase("Teste de progresso",64);
+  assert(preEnv.EldoriaLoader.getProgress()>=25,"progress advances on setPhase");
+  assert.equal(nodes["ld-phase"].textContent,"Teste de progresso");
+  let skipped=false;
+  preEnv.EldoriaLoader.enableSkip(()=>skipped=true);
+  assert.equal(nodes["ld-skip-btn"].hidden,false,"skip button revealed");
+  preEnv.EldoriaLoader.showRecovery("Rede lenta",{onRetry:()=>{}});
+  assert.equal(nodes["ld-reload-btn"].hidden,false,"reload button revealed");
+  assert.equal(nodes["ld-retry-btn"].hidden,false,"retry button revealed");
+  preEnv.EldoriaLoader.finish();
+  assert.equal(preEnv.EldoriaLoader.isDone(),true,"finish marks loader done");
+  assert.equal(nodes["loading-overlay"].style.display,"none","finish hides overlay");
+
+  // 4. Service Worker split & AbortController timeout checks
+  const coreMatch=swTxt.match(/const CORE_ASSETS = \[([\s\S]*?)\];/);
+  assert(coreMatch,"sw.js CORE_ASSETS array present");
+  const coreEntries=(coreMatch[1].match(/"\.\/[^"]+"/g)||[]);
+  assert(coreEntries.length>0&&coreEntries.length<=12,`CORE_ASSETS must stay tiny (got ${coreEntries.length})`);
+  assert(swTxt.includes("const MEDIA_ASSETS = ["),"sw.js MEDIA_ASSETS catalog present");
+  assert(swTxt.includes("AbortController"),"sw.js uses AbortController timeouts");
+  assert(swTxt.includes("Cache-First"),"sw.js uses Cache-First for static media");
+  assert(swTxt.includes("Promise.allSettled"),"sw.js install uses resilient Promise.allSettled");
+
+  // 5. Anti-infinite-loading test: hung image + erroring image + delayed Tier-2 hydration + null-safe sheets
+  const {g,w}=gameContext();
+  // Null-safe sheet builders must NEVER throw
+  assert(w.Trinity.sheet(null),"Trinity.sheet(null) safe");
+  assert(w.Trinity.sheet({naturalWidth:0}),"Trinity.sheet broken img safe");
+  assert(w.Emilia.sheet(null,null,null,null,null),"Emilia.sheet(null) safe");
+
+  let delayedCalls=0;
+  w.Image=class MockImg {
+    constructor(){this.naturalWidth=128;this.complete=false;this._src="";}
+    set src(v){
+      this._src=v;
+      if(!v)return;
+      if(v.includes("hud_frames.webp")) return; // Hangs forever (never fires onload or onerror)!
+      if(v.includes("armory_ui.webp")){
+        setTimeout(()=>{if(this.onerror)this.onerror(new Error("fail"));},5);
+        return;
+      }
+      if(v.includes("s4_beasts.webp")){
+        delayedCalls++;
+        setTimeout(()=>{
+          if(this.onload)this.onload();
+        },140);
+        return;
+      }
+      setTimeout(()=>{
+        this.complete=true;
+        if(this.onload)this.onload();
+      },1);
+    }
+    get src(){return this._src;}
+  };
+
+  let maxPct=0;
+  const t0=Date.now();
+  await g.loadAssets({
+    imgTimeoutMs:40,
+    bgTimeoutMs:400,
+    maxBootWaitMs:110,
+    retryDelayMs:5,
+    concurrency:8,
+    onProgress:(info)=>{if(info.pct>maxPct)maxPct=info.pct;},
+  });
+  const elapsed=Date.now()-t0;
+  assert.equal(g.loaded,true,"game enters loaded state despite hung/erroring images");
+  assert.equal(maxPct,100,"progress reaches 100%");
+  assert(elapsed<1200,`boot did not hang (took ${elapsed}ms)`);
+  assert(g._failedAssets.includes("hudFrames")||!g.sprites.hudFrames,"hung hudFrames safely skipped");
+  assert(!g.sprites.s4Beasts,"slow Tier-2 s4Beasts did not block initial boot");
+  // Wait for background streaming to hydrate delayed s4Beasts
+  await until(()=>!!g.sprites.s4Beasts,"background hydration attaches delayed s4Beasts");
+  assert(delayedCalls>=1,"s4Beasts loaded in background");
+  console.log("OK | 5.17.0: tela de carregamento animada (3 WebP, preloader, SW leve com timeout), sheets null-safe e fim do travamento infinito");
+}
+
 async function run(){
+  await loadingScreen5170();
   relics516();
   abyss515();
   await tesouros514();
