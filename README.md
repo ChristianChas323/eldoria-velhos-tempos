@@ -1,13 +1,24 @@
-# Eldoria • Velhos Tempos 5.18.0
+# Eldoria • Velhos Tempos 5.19.0
 
-## [▶ Jogar Eldoria 5.18.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.18.0)
+## [▶ Jogar Eldoria 5.19.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.19.0) · [📲 Baixar App Android (.APK)](https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem quatro setores com dez andares cada (40/100 andares).
 
-- Para instalar, toque em **Instalar** no topo da página. No iPhone ou iPad, abra o Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
+- **App Android oficial (.APK):** baixe direto pelo [GitHub Releases](https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk) — atualizações futuras chegam automaticamente pelo GitHub sem precisar reinstalar o aplicativo (sincronização delta por SHA-256 + modo offline completo).
+- **iPhone / iPad ou PWA no navegador:** toque em **📲 Instalar** no topo da página para abrir a **Central do App**. No Safari (iOS), escolha **Compartilhar → Adicionar à Tela de Início**; no Chrome/Edge (Android/PC), use **Instalar Agora**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v5.18.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v5.19.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## App Instalável para Celular, Novo Ícone & Atualizações Automáticas via GitHub · 5.19.0
+
+**1 de janeiro de 2027** · Novo aplicativo mobile completo (Android APK assinado + PWA iOS/Android/PC) com atualizações automáticas diretamente do GitHub:
+
+- **Novo ícone exclusivo:** brasão dracônico dourado com monograma **E**, espada rúnica e portal esmeralda-ciano sobre pedra obsidiana, gerado em alta nitidez (`icon-512.png`, `icon-192.png`, `apple-touch-icon.png` 180×180 e `icon-maskable-512.png` com margem segura para círculo/squircle Android) + tela de abertura nativa.
+- **App Android Oficial (.APK vinculado ao GitHub):** código nativo versionado em `android_app/` e construtor `scripts/build_android_app.py`, assinado com a mesma chave oficial para atualizar instalações antigas sem perder o progresso. Inclui **atualização delta automática via GitHub** (`app_update.json` + SHA-256 + fallback automático por `manifest.webmanifest`), splash nativa, modo imersivo com recorte de tela (*notch*), compartilhamento nativo, deep links (`eldoria://`) e funcionamento 100% offline.
+- **PWA Otimizado & Central do App:** `manifest.webmanifest` com `display_override` e atalhos rápidos (*Online* e *Minigames*), `sw.js` com `app_update.json` sempre ao vivo e reparo de cache (`CLEAR_CACHES`), atualização automática segura ao abrir no menu (com banner em partida), **Screen Wake Lock** no celular e nova **Central do App** dentro do jogo substituindo o diálogo antigo de instalação.
+- **Controles & Ergonomia Mobile:** ajuste de **opacidade dos controles** (*Alta*, *Média*, *Suave*), opção de **travar modo horizontal**, aviso sutil para girar a tela no modo retrato durante a partida, barra `#fs-bar` contextual (oculta botões de combate no menu) e deck tátil com acabamento obsidiana-dourado.
+- **Automação de Releases no GitHub:** workflow `.github/workflows/android-release.yml` para gerar e anexar o `.apk` automaticamente em tags `v*` ou disparo manual.
 
 ## Novo Visual Principal, HUD Polida & Modo Online Redesenhado · 5.18.0
 

@@ -4980,16 +4980,16 @@ async function uiAndOnlineOverhaul5180(){
     assert(fs.existsSync(wp),`${wp} must exist`);
     const buf=fs.readFileSync(wp);
     assert.deepEqual(webpDims(buf),dims,`${wp} dimensions`);
-    assert(indexHtml.includes(`${wp}?v=5.18.0`),`${wp} referenced at v5.18.0 in index.html`);
-    assert(swTxt.includes(`${wp}?v=5.18.0`),`${wp} listed in sw.js`);
+    assert(new RegExp(`${wp.replace(".","\\.")}\\?v=\\d+\\.\\d+\\.\\d+`).test(indexHtml),`${wp} referenced in index.html`);
+    assert(new RegExp(`${wp.replace(".","\\.")}\\?v=\\d+\\.\\d+\\.\\d+`).test(swTxt),`${wp} listed in sw.js`);
   }
   const coreMatch=swTxt.match(/const CORE_ASSETS = \[([\s\S]*?)\];/);
   assert(coreMatch,"sw.js CORE_ASSETS present");
   const coreN=(coreMatch[1].match(/"\.\/[^"]+"/g)||[]).length;
   assert(coreN<=12,`CORE_ASSETS must remain <=12 (got ${coreN})`);
-  assert(swTxt.includes("eldoria-pwa-v5.18.0"),"sw.js cache version 5.18.0");
-  assert(indexHtml.includes('"versionCode": 50, "versionName": "5.18.0"'),"versionCode 50 / 5.18.0");
-  assert(manifestTxt.includes('"version": "5.18.0"'),"manifest version 5.18.0");
+  assert(/eldoria-pwa-v\d+\.\d+\.\d+/.test(swTxt),"sw.js cache version tag present");
+  assert(/"versionCode":\s*\d+,\s*"versionName":\s*"\d+\.\d+\.\d+"/.test(indexHtml),"versionCode / versionName present");
+  assert(/"version":\s*"\d+\.\d+\.\d+"/.test(manifestTxt),"manifest version present");
 
   // 2. Header, stage frame, corner filigree, transition curtain & modal shell CSS/markup
   for(const marker of [
@@ -5000,7 +5000,7 @@ async function uiAndOnlineOverhaul5180(){
   ]){
     assert(indexHtml.includes(marker),`missing v5.18.0 UI marker: ${marker}`);
   }
-  assert(indexHtml.includes('rel="preload" as="image" href="media/ui_chrome.webp?v=5.18.0"'),"ui_chrome.webp preloaded");
+  assert(/rel="preload" as="image" href="media\/ui_chrome\.webp\?v=\d+\.\d+\.\d+"/.test(indexHtml),"ui_chrome.webp preloaded");
 
   // 3. Context-aware _updateHeaderButtons() hides combat buttons on TITLE and unhides on PLAYING
   const ctx=start(),{g,w,modal}=ctx;
@@ -5090,7 +5090,132 @@ async function uiAndOnlineOverhaul5180(){
   console.log("OK | 5.18.0: visual principal, placas/ícones exclusivos, header contextual, HUD online, Salão da Guilda com retratos e transições fluidas");
 }
 
+async function mobileAppAndGithubOta5190(){
+  const crypto=require("node:crypto");
+  const indexHtml=fs.readFileSync("index.html","utf8");
+  const swTxt=fs.readFileSync("sw.js","utf8");
+  const manifestTxt=fs.readFileSync("manifest.webmanifest","utf8");
+  const manifest=JSON.parse(manifestTxt);
+  const updateTxt=fs.readFileSync("app_update.json","utf8");
+  const updateObj=JSON.parse(updateTxt);
+  const javaTxt=fs.readFileSync("android_app/src/com/eldoria/velhostempos/MainActivity.java","utf8");
+
+  // 1. New PNG icons exist, valid PNG signature, exact dimensions
+  for(const [fn,dims] of [
+    ["icon-512.png",[512,512]],
+    ["icon-192.png",[192,192]],
+    ["icon-maskable-512.png",[512,512]],
+    ["apple-touch-icon.png",[180,180]],
+  ]){
+    assert(fs.existsSync(fn),`${fn} must exist`);
+    const buf=fs.readFileSync(fn);
+    assert.deepEqual([...buf.slice(0,4)],[0x89,0x50,0x4e,0x47],`${fn} PNG signature`);
+    assert.deepEqual([buf.readUInt32BE(16),buf.readUInt32BE(20)],dims,`${fn} dimensions`);
+  }
+
+  // 2. Zero Google Drive URLs, GitHub-linked ELDORIA_BUILD & PUBLIC_APK_URL, slim <head> icons
+  assert(!indexHtml.includes("drive.google.com"),"no drive.google.com left in index.html");
+  assert(!indexHtml.includes("drive.usercontent.google.com"),"no drive.usercontent.google.com left in index.html");
+  assert(indexHtml.includes('"versionCode": 51, "versionName": "5.19.0"'),"versionCode 51 / 5.19.0");
+  assert(indexHtml.includes("ChristianChas323/eldoria-velhos-tempos"),"GitHub repo linked in index.html");
+  assert(indexHtml.includes("releases/latest/download/Eldoria_Velhos_Tempos.apk"),"GitHub Release APK linked");
+  const headSlice=indexHtml.slice(0,indexHtml.indexOf("</head>"));
+  assert(!headSlice.includes("data:image/png;base64,"),"inline base64 icon bloat removed from <head>");
+  assert(headSlice.includes('./icon-192.png?v=5.19.0'),"head links new icon-192.png");
+  assert(headSlice.includes('./apple-touch-icon.png?v=5.19.0'),"head links new apple-touch-icon.png");
+  assert(!indexHtml.includes('id="install-help"'),"old install-help dialog removed");
+
+  // 3. app_update.json matches v5.19.0 & spot-checked SHA-256 hashes match disk
+  assert.equal(updateObj.versionCode,51,"app_update.json versionCode");
+  assert.equal(updateObj.versionName,"5.19.0","app_update.json versionName");
+  assert(updateObj.totalFiles>=60,"app_update.json tracks full runtime file set");
+  for(const rel of ["index.html","manifest.webmanifest","icon-512.png","media/ui_chrome.webp"]){
+    const entry=updateObj.files[rel];
+    assert(entry&&entry.sha256&&entry.sha256.length===64,`app_update.json hash present for ${rel}`);
+    const got=crypto.createHash("sha256").update(fs.readFileSync(rel)).digest("hex");
+    assert.equal(got,entry.sha256,`app_update.json SHA-256 mismatch for ${rel}`);
+  }
+
+  // 4. manifest.webmanifest & sw.js upgraded cleanly
+  assert.equal(manifest.version,"5.19.0","manifest version 5.19.0");
+  assert(Array.isArray(manifest.display_override)&&manifest.display_override.includes("fullscreen"),"manifest display_override present");
+  assert(Array.isArray(manifest.shortcuts)&&manifest.shortcuts.length>=2,"manifest shortcuts present");
+  assert(manifest.icons.every(ic=>ic.src.includes("?v=5.19.0")),"manifest icons versioned to 5.19.0");
+  assert(swTxt.includes("eldoria-pwa-v5.19.0"),"sw.js cache version 5.19.0");
+  assert(swTxt.includes("SKIP_WAITING")&&swTxt.includes("CLEAR_CACHES"),"sw.js message handlers present");
+  assert(swTxt.includes("app_update\\.json"),"sw.js bypasses cache for app_update.json");
+  const coreMatch=swTxt.match(/const CORE_ASSETS = \[([\s\S]*?)\];/);
+  assert(coreMatch,"sw.js CORE_ASSETS present");
+  const coreN=(coreMatch[1].match(/"\.\/[^"]+"/g)||[]).length;
+  assert(coreN<=12,`CORE_ASSETS must remain <=12 (got ${coreN})`);
+
+  // 5. Android MainActivity.java GitHub delta OTA integrity
+  assert(!javaTxt.includes("drive.google.com")&&!javaTxt.includes("drive.usercontent.google.com"),"no Google Drive URLs in MainActivity.java");
+  assert(javaTxt.includes("christianchas323.github.io/eldoria-velhos-tempos/"),"MainActivity uses GitHub Pages base");
+  assert(javaTxt.includes("raw.githubusercontent.com/ChristianChas323/eldoria-velhos-tempos/main/"),"MainActivity uses Raw GitHub fallback");
+  assert(javaTxt.includes("app_update.json")&&javaTxt.includes("manifest.webmanifest"),"MainActivity checks app_update.json with manifest fallback");
+  assert(javaTxt.includes("SHA-256"),"MainActivity verifies SHA-256");
+  assert(javaTxt.includes("setPreferredOrientation"),"MainActivity exposes setPreferredOrientation");
+  assert(fs.existsSync(".github/workflows/android-release.yml"),"Android release workflow present");
+
+  // 6. Runtime UI checks: App Hub modal, Settings controls, padOpacity, dynamic NetCoop share text
+  const ctx=start(),{g,w,modal}=ctx;
+  g.modals.open("app");
+  assert(modal.innerHTML.includes('./icon-192.png?v=5.19.0'),"App Hub renders new icon");
+  assert(modal.innerHTML.includes("releases/latest/download/Eldoria_Velhos_Tempos.apk"),"App Hub links GitHub APK download");
+  assert(modal.innerHTML.includes("Chrome / Edge / PC")&&modal.innerHTML.includes("iPhone / iPad"),"App Hub includes PWA & iOS guides");
+  assert(modal.innerHTML.includes('data-ui-act="mp-check-ota"'),"App Hub exposes GitHub update check button");
+  g.modals.open("settings");
+  assert(modal.innerHTML.includes("padOpacity"),"Settings exposes padOpacity");
+  assert(modal.innerHTML.includes("lockLandscape"),"Settings exposes lockLandscape");
+  assert(modal.innerHTML.includes('data-ui-act="open-app-hub"'),"Settings exposes Central do App button");
+  g.modals.close();
+
+  const shareTxt=g.netCoop.getShareText();
+  assert(shareTxt.includes("5.19.0")&&!shareTxt.includes("5.18.0"),"NetCoop.getShareText() emits dynamic 5.19.0");
+
+  const shellCls=new Set();
+  const origGetEl=w.document.getElementById;
+  w.document.getElementById=(id)=>id==="game-shell"?{classList:{toggle:(c,on)=>on?shellCls.add(c):shellCls.delete(c)}}:origGetEl(id);
+  w.EldoriaSettings.set("padOpacity","light");
+  w.EldoriaSettings.applyToGame(g);
+  assert(shellCls.has("pad-opacity-light"),"padOpacity=light toggles .pad-opacity-light");
+  w.EldoriaSettings.set("padOpacity","full");
+  w.EldoriaSettings.applyToGame(g);
+  assert(!shellCls.has("pad-opacity-light"),"padOpacity=full removes .pad-opacity-light");
+  w.document.getElementById=origGetEl;
+
+  // 7. Real __eldoriaCheckWebUpdate detects newer app_update.json (5.20.0) & calls __eldoriaOtaReady
+  const fnStart=indexHtml.indexOf("let lastWebCheckAt = 0;");
+  const fnEnd=indexHtml.indexOf("if (otaApplyBtn) {");
+  assert(fnStart>0&&fnEnd>fnStart,"located __eldoriaCheckWebUpdate block");
+  const readyCalls=[];
+  const updEnv={
+    ELDORIA_BUILD:{versionCode:51,versionName:"5.19.0"},
+    location:{protocol:"https:"},
+    document:{querySelector:sel=>sel==='link[rel="manifest"]'?{}:null},
+    navigator:{},
+    AbortController:undefined,
+    setTimeout,clearTimeout,Date,Math,String,parseInt,Promise,
+    fetch:async()=>({ok:true,json:async()=>({versionCode:52,versionName:"5.20.0",notes:"Teste GitHub OTA"})}),
+    __eldoriaOtaStatus:()=>{},
+    __eldoriaOtaReady:(v,n,auto)=>readyCalls.push({v,n,auto}),
+  };
+  updEnv.window=updEnv;
+  vm.runInNewContext(indexHtml.slice(fnStart,fnEnd),updEnv,{filename:"web-update-check.js"});
+  const res=await updEnv.__eldoriaCheckWebUpdate(true);
+  assert.equal(res.status,"update","__eldoriaCheckWebUpdate reports update");
+  assert.equal(res.versionName,"5.20.0","detected 5.20.0");
+  assert.equal(readyCalls.length,1,"__eldoriaOtaReady called once");
+  assert.equal(readyCalls[0].v,"5.20.0","__eldoriaOtaReady received 5.20.0");
+  assert.equal(readyCalls[0].auto,true,"autoApply enabled safely");
+
+  g.netCoop?.stopDiscovery?.();
+  console.log("OK | 5.19.0: novo ícone (4 PNGs), App Android + OTA delta GitHub, manifest/SW, Central do App, controles mobile e detecção automática");
+}
+
 async function run(){
+  await mobileAppAndGithubOta5190();
   await uiAndOnlineOverhaul5180();
   await loadingScreen5170();
   relics516();

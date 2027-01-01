@@ -1,0 +1,10 @@
+android_app/build/
+android_app/assets/
+dist/
+*.apk
+*.idsig
+*.jks
+*.keystore
+__pycache__/
+*.pyc
+.DS_Store

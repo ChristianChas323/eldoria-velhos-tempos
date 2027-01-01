@@ -1,0 +1,302 @@
+{
+  "repo": "ChristianChas323/eldoria-velhos-tempos",
+  "versionCode": 51,
+  "versionName": "5.19.0",
+  "minNativeVersionCode": 51,
+  "notes": "Eldoria 5.19.0: novo ícone oficial, App Android + PWA instalável, atualizações automáticas via GitHub (delta SHA-256) e controles mobile otimizados.",
+  "pagesBaseUrl": "https://christianchas323.github.io/eldoria-velhos-tempos/",
+  "rawBaseUrl": "https://raw.githubusercontent.com/ChristianChas323/eldoria-velhos-tempos/main/",
+  "apkUrl": "https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk",
+  "totalFiles": 72,
+  "totalBytes": 37683059,
+  "files": {
+    "apple-touch-icon.png": {
+      "sha256": "ffad737b56adfcd526b9be913ae19d9ac962f13a40d681b413544bc76ec6d067",
+      "size": 65952
+    },
+    "assets/cast1.webp": {
+      "sha256": "4ee90a6b40843917b283ed3a34e6a887f78fabfb8da34ca29ebc2b37cb31ea57",
+      "size": 332494
+    },
+    "assets/cast2.webp": {
+      "sha256": "bf6e276ea93be44cca48af06df85ad45c85e9ff566dc92ac1e8b3f786cc27370",
+      "size": 311342
+    },
+    "assets/cast3.webp": {
+      "sha256": "f47e3deb43cbbf10ce38b0e4ed7609ab6405a3f905a849f947da2ad104b3eee4",
+      "size": 397742
+    },
+    "assets/impact.webp": {
+      "sha256": "c10a7804b91f9e138f60334dc24f6a2bcda8616c03d65e4212ea69967774b5ed",
+      "size": 404960
+    },
+    "assets/inn1.webp": {
+      "sha256": "def3d6e5b2a7c9fe76c76cf6bd2f394ed35d987fd3f97b24b702825796d58a6b",
+      "size": 550668
+    },
+    "assets/inn2.webp": {
+      "sha256": "bbdfd7d758a593bcac36008cf2bbebc0d8bac7c59a4ef6b1fbbbbd841f103884",
+      "size": 603640
+    },
+    "assets/loot.webp": {
+      "sha256": "65ebc395d48d81d25c39ed17d2149a01550bce57093f012ae488e2805fdc8913",
+      "size": 136818
+    },
+    "icon-192.png": {
+      "sha256": "2d6daed42f8abdc76b03d023ba48b2cc2e4dbeaa588029041d93cb5b0710ebd9",
+      "size": 74384
+    },
+    "icon-512.png": {
+      "sha256": "adad3b267adcea106edb8e51e5c2edbcb035813e9a233b38db2fb2196ec83f43",
+      "size": 452134
+    },
+    "icon-maskable-512.png": {
+      "sha256": "27f0c043e87d8ff0187e470c6e178e88dd38637915841e463bd3e12097c81a79",
+      "size": 299240
+    },
+    "index.html": {
+      "sha256": "e5bc75a2a8cfaddc73efe9d4fbe0448ceaab4ae531a6472d5437bf5f35dfb74b",
+      "size": 7440316
+    },
+    "manifest.webmanifest": {
+      "sha256": "be8aa779b8410a2711533bef7759a11693b12cdd6c589ef7bef08a578bb71b15",
+      "size": 1637
+    },
+    "media/abismo.mp3": {
+      "sha256": "307b5b49f80cc00387746f6dbc96c2d43e634a7af8bc071c29f6490b6e8b7690",
+      "size": 953094
+    },
+    "media/adm.webp": {
+      "sha256": "421fdb44d1b5fecf37f9f83f065db170848ccbe6c1274b2a3f7956ea5601ed03",
+      "size": 589926
+    },
+    "media/armory.webp": {
+      "sha256": "23cdab6a06536863c2fd71f0454c7196cea251a2aee7e4d03b5a8b431697dfc2",
+      "size": 169698
+    },
+    "media/armory_ui.webp": {
+      "sha256": "8196616cd1d5dd3c8319f1a3b10eb25b3c20ef43659c8c80bbc717331751789f",
+      "size": 55842
+    },
+    "media/constelacoes-atributos.webp": {
+      "sha256": "ebfbb74fe6f8d8bc2f52d066017171749fd258139eb1d72ec29b687d15dfc4c8",
+      "size": 538534
+    },
+    "media/constelacoes-fx.webp": {
+      "sha256": "ab31588e1789b28e6c6465f18072974140ce5147af68a5643e9b3e55456a8421",
+      "size": 710162
+    },
+    "media/constelacoes.webp": {
+      "sha256": "eec7a29388a4f81a57ded20e77f635fbdb305936b1a76c0d711efe2586675ce5",
+      "size": 1804952
+    },
+    "media/dhampira.webp": {
+      "sha256": "703b7d960e5d2bb2865fc1fb6ffdf653fe7496ead4be50e7ba8bebc1891703de",
+      "size": 297626
+    },
+    "media/emilia-arrepiada.webp": {
+      "sha256": "8f4920abde1bbccce9c1356cfa957327a626948a636ab71ffde6d53192212cd1",
+      "size": 138910
+    },
+    "media/emilia-expressoes.webp": {
+      "sha256": "6963d73c6ee5345586b506eb18ce0b2c9c726416f4c2a4aae0d6594443c333c6",
+      "size": 462412
+    },
+    "media/emilia-gestos.webp": {
+      "sha256": "0b9787b526353c4e8fd7315a6a04f7b365c1534c2c4465cbb6b5c33ba26890e6",
+      "size": 541174
+    },
+    "media/emilia-itens.webp": {
+      "sha256": "ecad5aee85a8bda0758558a64b5e5e7a884c21dacdadd0b3158131a2d6017843",
+      "size": 93042
+    },
+    "media/emilia-leitura.webp": {
+      "sha256": "f870d20b79309c01ca5ec84011ec1bed66533ae7bfbb6fafb7f4a23d8e358593",
+      "size": 555368
+    },
+    "media/emilia-mala.webp": {
+      "sha256": "802d9dc4351d550c9af0b571aae633f54b2ef0c40dbc65ff09a04851b73cf362",
+      "size": 124216
+    },
+    "media/emilia-medo.webp": {
+      "sha256": "ee247673d6f8784aca9f3b9a322d7d921ad6c3b2bcff7b88451a1fe8e96371e8",
+      "size": 111424
+    },
+    "media/emilia-mestre.webp": {
+      "sha256": "bcb7553b25f915002a079016a3c01d90e9bb5280d25ca874e9656653b69d448d",
+      "size": 776576
+    },
+    "media/emilia-normal.webp": {
+      "sha256": "e5f4140910bc7c163fb2d2c63d56817a7fbe8179cfdafffc34933cfee4958c86",
+      "size": 120470
+    },
+    "media/emilia-susto.webp": {
+      "sha256": "b5116b9a63999b5ddc8316a6703157cf6da3b8766dba417239406dd71b5a8977",
+      "size": 374124
+    },
+    "media/emilia.webp": {
+      "sha256": "2752f88d9bfbdaa5089b835657bdd4768b9bf8467dc5537c1647d128f8edc759",
+      "size": 721556
+    },
+    "media/espolios.webp": {
+      "sha256": "8956f984ad196f826e4852ce268f44aedc816f471869ed5988676281ef66ded6",
+      "size": 429198
+    },
+    "media/hud_frames.webp": {
+      "sha256": "bc87ac45727766d8b88cb7e57b4b175fa5bc6308a17833479e25a8df6212c0cc",
+      "size": 66030
+    },
+    "media/impostor_cinematics.webp": {
+      "sha256": "abb7a2fa0b3e4f28db236f436fa36b8d251307ca2c65700c66bd91d85c2f0f2b",
+      "size": 81636
+    },
+    "media/impostor_ui.webp": {
+      "sha256": "d6fc41f2a4dfe6580f7af108e0bafec68dba25e3471a1658a0d14ab6ac20506c",
+      "size": 63578
+    },
+    "media/insignia.webp": {
+      "sha256": "ef2c9c19bcefffbc2a964cba04e4a98261a888210bd26210d9d19160ed2eb31d",
+      "size": 89226
+    },
+    "media/kirk-poses.webp": {
+      "sha256": "af68d3ac3fda1e8f5f4ce19fa3cd4731ea39c139ea00379646b2c4b012a58839",
+      "size": 751766
+    },
+    "media/kirk-rostos.webp": {
+      "sha256": "3216575c5fa9235943bd742ae7bbaffb4fa249af4765b9b46c8751913448602a",
+      "size": 113992
+    },
+    "media/loading_frames.webp": {
+      "sha256": "d733ff4744e3644b981a85214520f22030e5df5629e9ea53b640b8448e269500",
+      "size": 67576
+    },
+    "media/loading_hero_walk.webp": {
+      "sha256": "0e874e8f3b0b4c72a20ba9ec9cc196572bf2fc5a2eb058bdd41f52ad87624a91",
+      "size": 31428
+    },
+    "media/loading_scenes.webp": {
+      "sha256": "ca6cf43a42b95319c2670582db22d3c802cf8150880538990546f9c5e2c820f9",
+      "size": 94692
+    },
+    "media/nayel-gravidade.webp": {
+      "sha256": "2f92ef3fca0ee33016e103e74af1cc382d0743468a53ae8b680244647cd4abf4",
+      "size": 416204
+    },
+    "media/nayel-poses.webp": {
+      "sha256": "0b7289216ccc62717672ff945e1de41ac5f7214b7d3c6925f953fe52d9997167",
+      "size": 682664
+    },
+    "media/nayel-rostos.webp": {
+      "sha256": "0445c51fcee02884ae4c8c981916b01693a4409950b2ef6e3cacfc770d291e12",
+      "size": 124650
+    },
+    "media/online_banners.webp": {
+      "sha256": "d028591c3f3acd3628fdf095753a2a676536c56eb502cd6dfd180d968bdb39cc",
+      "size": 98294
+    },
+    "media/prisioneiros.webp": {
+      "sha256": "cc27e39677c7be0e86aa11768ba9f08a85ebde7d3fdc92af6a75e77a120a0dff",
+      "size": 182962
+    },
+    "media/rato.mp3": {
+      "sha256": "ea9667e49d4af354c350177e0ac0106310aabf9fa7e6025c861651b1623ec93a",
+      "size": 29510
+    },
+    "media/s4_abismo.webp": {
+      "sha256": "4b7f3c872d0502f319863c90e7e3fc367464346e49d91ecd0eae6bddb56290a1",
+      "size": 584736
+    },
+    "media/s4_beasts.webp": {
+      "sha256": "298f618189320ae37754811ab32169911b54bd43974dc37b26c20af7f1ebdb16",
+      "size": 2777776
+    },
+    "media/s4_bg_distorted.webp": {
+      "sha256": "8b7c55c47ed6098f05bbf77071561671b181cee2e4c506e8ea73f37b74cf2665",
+      "size": 297844
+    },
+    "media/s4_bg_pirate.webp": {
+      "sha256": "cd10dc89c1e6955c74c36b996fdd651c61605fe51cce08c16e2380ab9a3105e4",
+      "size": 81544
+    },
+    "media/s4_bracos.webp": {
+      "sha256": "ffee171145b96c8907e66224601f5b89db93c53a5caf2797361eee280712b3cd",
+      "size": 193044
+    },
+    "media/s4_cerco.webp": {
+      "sha256": "770e463dba9921b1332d8c4c6d59fb1eae877887d6a7863ceb40015732193f36",
+      "size": 502244
+    },
+    "media/s4_corsair.webp": {
+      "sha256": "3c5076b7c2bc124b07b49b7e024a0a5354774d4ea863323df98852438937d289",
+      "size": 547860
+    },
+    "media/s4_doors_props.webp": {
+      "sha256": "7e2514ef2be4c197f68a99817d4961ad072d22d9a9be6d7b7d50070b1bbbb886",
+      "size": 123720
+    },
+    "media/s4_enemies.webp": {
+      "sha256": "294aa84b532025ca5d19eb4bbc03adee8d8872d92d0184e8f1b6e153e506c312",
+      "size": 319340
+    },
+    "media/s4_fauces.webp": {
+      "sha256": "4ed8f0a8e69dee632822096448b7a0c6aac130fbc61d36bf478eaa22e11ff8bb",
+      "size": 852536
+    },
+    "media/s4_floors.webp": {
+      "sha256": "8616831f7bbde030ca2d16a7edc8a1c9658d4762a2b5ff68180e962cd7335b56",
+      "size": 369472
+    },
+    "media/s4_ground.webp": {
+      "sha256": "778651a4de02a168eed631d115c2a87a79c98a7a8b153fbb6db58fab9005d9af",
+      "size": 518844
+    },
+    "media/s4_kraken.webp": {
+      "sha256": "b0f140293c1ad67db7fb8e94f7b573022c0ed3101714b670acc68706ba4ecdbb",
+      "size": 604906
+    },
+    "media/s4_maritime_bgs.webp": {
+      "sha256": "c68aac7c2aa6885c1f355ce6ec1c30f9a596315df72c5968cf9a680e0a97b368",
+      "size": 209354
+    },
+    "media/s4_objects.webp": {
+      "sha256": "5f86f6438923faee7a1bd8b9bcc00dd40209403b6591de7a3ddce440014cce39",
+      "size": 1398962
+    },
+    "media/s4_remoinho.webp": {
+      "sha256": "b527d0953706d1bbd94dfe2ae6631fd45b0e0bd8a773860eeabcb382bc51b53d",
+      "size": 423174
+    },
+    "media/s4_vale.webp": {
+      "sha256": "c0c22b6334ae23815d92793b0d0ff4dac76a11d9cc2e6383f109db914f1a3845",
+      "size": 1294502
+    },
+    "media/sombras.webp": {
+      "sha256": "0e24709ff0a549236733540179b5b6010e9d3a8f40bb04a59ec33832a769c61c",
+      "size": 472022
+    },
+    "media/tesouros-fx.webp": {
+      "sha256": "96d5c247fa17d710afe7a51cdf34b506dbcb4898b04350bcb49c48dbd3dfe0b8",
+      "size": 89862
+    },
+    "media/tesouros.webp": {
+      "sha256": "39f86689afb2b664f28ccbeca6bf5ea1ee0cf92136612935ab985a6ee2a77446",
+      "size": 660518
+    },
+    "media/title_plates.webp": {
+      "sha256": "936b08237a781cfa108d7c6aab3500001fb6d33aba0a712d5e5905e071ca3dcd",
+      "size": 127792
+    },
+    "media/triades-fx.webp": {
+      "sha256": "0ca9fd2e4556b32165b80bc56e3cc747ebd1a073f3268850f394724179957fc7",
+      "size": 851980
+    },
+    "media/triades.webp": {
+      "sha256": "11ef7f82dfafe960138e3c32a183886ec60b167a080f7859238f5d00d4cd5d09",
+      "size": 784366
+    },
+    "media/ui_chrome.webp": {
+      "sha256": "f53bfe8296cda78887a720a5c014fb6c82919f8e1407769dfa4b9525e9d4e232",
+      "size": 62822
+    }
+  }
+}

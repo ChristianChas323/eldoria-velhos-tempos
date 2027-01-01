@@ -2,14 +2,19 @@
   "id": "./?source=pwa",
   "name": "Eldoria: Velhos Tempos",
   "short_name": "Eldoria",
-  "description": "Explore 40 andares com 12 heróis, 22 técnicas especiais na taverna e quatro tavernas. Jogue sozinho ou em grupo de até 4 jogadores.",
-  "version": "5.18.0",
-  "start_url": "./?v=5.18.0",
+  "description": "Explore 40 andares com 12 heróis, 22 técnicas especiais na taverna e quatro tavernas. Jogue sozinho ou em grupo de até 4 jogadores, com atualizações automáticas pelo GitHub.",
+  "version": "5.19.0",
+  "start_url": "./?source=pwa",
   "scope": "./",
+  "display_override": [
+    "fullscreen",
+    "standalone",
+    "minimal-ui"
+  ],
   "display": "standalone",
   "orientation": "landscape",
-  "background_color": "#0e0c12",
-  "theme_color": "#0e0c12",
+  "background_color": "#0b0913",
+  "theme_color": "#0b0913",
   "lang": "pt-BR",
   "categories": [
     "games",
@@ -17,22 +22,48 @@
   ],
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "./icon-192.png?v=5.19.0",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "./icon-512.png?v=5.19.0",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-maskable-512.png",
+      "src": "./icon-maskable-512.png?v=5.19.0",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Salão Online (Co-op)",
+      "short_name": "Online",
+      "url": "./?open=online&source=shortcut",
+      "icons": [
+        {
+          "src": "./icon-192.png?v=5.19.0",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Minigames (Impostor)",
+      "short_name": "Minigames",
+      "url": "./?open=minigames&source=shortcut",
+      "icons": [
+        {
+          "src": "./icon-192.png?v=5.19.0",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }
