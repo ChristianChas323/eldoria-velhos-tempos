@@ -265,7 +265,7 @@ function expansion(){
   g._setState("TAVERN");
   for(let i=0;i<4;i++)g.visit(h,"learn","power");
   assert.equal(h.skills.master.power,3);assert.equal(g.specialCoins,2);assert.equal(g.gold,before);
-  for(const kind of Object.keys(w.brews)){g.visit(h,"brew",kind);assert.equal(h.bag.at(-1).consumableKind,kind);g.drink(h,h.bag,h.bag.length-1);}
+  for(const kind of ["azure","ember","jade","mist"]){g.visit(h,"brew",kind);assert.equal(h.bag.at(-1).consumableKind,kind);g.drink(h,h.bag,h.bag.length-1);}
   assert.equal(g.gold,before-140);
   g._setState("PLAYING");
   g.roomScene.enter("s3_frost_manor",{});
@@ -3822,7 +3822,7 @@ function rose590(){
 }
 
 async function impostorMinigame5100(){
-  // 1. Exclusive WebP assets, SW precache & version bump (v5.13.0 / versionCode 45)
+  // 1. Exclusive WebP assets, SW precache & version bump (v5.14.0 / versionCode 46)
   const indexHtml=fs.readFileSync("index.html","utf8");
   const swTxt=fs.readFileSync("sw.js","utf8");
   const manifestTxt=fs.readFileSync("manifest.webmanifest","utf8");
@@ -3832,11 +3832,11 @@ async function impostorMinigame5100(){
     assert.equal(buf.slice(0,4).toString("ascii"),"RIFF",`${wp} RIFF header`);
     assert.equal(buf.slice(8,12).toString("ascii"),"WEBP",`${wp} WEBP header`);
   }
-  assert(swTxt.includes("impostor_ui.webp?v=5.13.0"),"sw.js precaches impostor_ui.webp?v=5.13.0");
-  assert(swTxt.includes("impostor_cinematics.webp?v=5.13.0"),"sw.js precaches impostor_cinematics.webp?v=5.13.0");
-  assert(swTxt.includes("eldoria-pwa-v5.13.0"),"sw.js cache version 5.13.0");
-  assert(indexHtml.includes('"versionCode": 45, "versionName": "5.13.0"'),"versionCode 45 / 5.13.0");
-  assert(manifestTxt.includes('"version": "5.13.0"'),"manifest version 5.13.0");
+  assert(swTxt.includes("impostor_ui.webp?v=5.14.0"),"sw.js precaches impostor_ui.webp?v=5.14.0");
+  assert(swTxt.includes("impostor_cinematics.webp?v=5.14.0"),"sw.js precaches impostor_cinematics.webp?v=5.14.0");
+  assert(swTxt.includes("eldoria-pwa-v5.14.0"),"sw.js cache version 5.14.0");
+  assert(indexHtml.includes('"versionCode": 46, "versionName": "5.14.0"'),"versionCode 46 / 5.14.0");
+  assert(manifestTxt.includes('"version": "5.14.0"'),"manifest version 5.14.0");
   assert(indexHtml.includes('id="btn-minigames"'),"header btn-minigames present");
 
   // 2. TITLE pill opens Minigames hub & campaign isolation on start/exit (+ owner ADM option)
@@ -4400,7 +4400,132 @@ async function triades513(){
   console.log("OK | Tríades online · compra de P2 com a carteira correta, equipamento, reforço e efeitos no convidado");
 }
 
+async function tesouros514(){
+  const {g,w}=start(),I=w.ItemSystem,T=w.Treasure,h=g.heroes[0];
+  const list=Object.values(I.ITEM_CATALOG),gear=list.filter(T.meta);
+  const before=JSON.stringify(list);
+  for(const key of ["treasures","tradeFx"]){
+    const file=w.ELDORIA_ASSETS[key];
+    assert(fs.readFileSync("sw.js","utf8").includes("./"+file)&&fs.existsSync(file.split("?")[0]));
+  }
+  assert.equal(gear.length,64);
+  assert.equal(list.filter(it=>T.isIcon(it.icon)).length,68);
+  for(const it of list.filter(o=>T.isIcon(o.icon))){
+    assert.equal(list.filter(o=>o.name===it.name||o.icon===it.icon).length,1);
+    assert(I.renderItemIconHtml(it.icon,34).includes("ts-fx"));
+  }
+  // Mesma sequência em cada execução para cobrir todas as peças e todos os limites de setor.
+  vm.runInContext("Math.random=(()=>{let seed=514;return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)})()",w);
+  let previous=0;
+  for(let t=1;t<=4;t++){
+    const local=gear.filter(it=>T.meta(it)===t),seen=new Set();
+    assert.equal(local.length,16);
+    const stock=g.shopStock(t);
+    assert(stock.every(it=>it.tier===t&&[t-1,t].includes(I.RARITY_RANK[it.rarity])));
+    const plate=stock.find(it=>it.templateId==="arm_ferro");
+    if(t===1){
+      assert.equal(plate.stats.armorPct,11);assert.equal(plate.stats.maxHp,43);
+      assert.equal(T.description(plate),I.statSummary(plate));assert(!I.itemFunctionText(plate).includes("+14%"));
+    }
+    g.tavern._refreshStock(t);
+    for(const s of [g.tavern.bramStock,g.tavern.morganaStock]){
+      assert.equal(s.filter(T.meta).length,4);
+      assert(s.filter(T.meta).every(it=>T.meta(it)===t&&it.source==="shop"));
+    }
+    let price=0;
+    for(let f=10*t-9;f<=10*t;f++){
+      const rewards=I.rollBossLootFountain(f,"boss",[],{allowedHeroIds:["kirk"]});
+      assert.equal(rewards[0].tier,t);assert(rewards.some(it=>it.slot==="tome")&&rewards.some(it=>it.slot==="skillPoint"));
+      for(let i=0;i<80;i++){
+        const isElite=i%2===0;
+        const {item}=I.rollEnemyLoot(f,i%3===0,false,{isElite,allowedHeroIds:["kirk"],dropBonusPct:600});
+        assert(item&&item.tier===t&&I.acceptsDrop("kirk",item));
+        assert(!["boss","signature","anomaly","starter","fauno"].includes(item.source));
+        if(!item.cursed)assert((isElite?[t]:[t-1,t]).includes(I.RARITY_RANK[item.rarity]),item.templateId);
+        if(T.meta(item)){assert.equal(item.source,"drop");assert.equal(T.meta(item),t);seen.add(item.templateId);}
+        price+=item.price;
+      }
+    }
+    assert.equal(seen.size,8);assert(price>previous);previous=price;
+    g.loadFloor(10*t-9);g._setState("TAVERN");g.gold=780;
+    const key=T.recipes[t-1],drug=T.brew(key,t);
+    assert.equal(drug.tier,t);assert.equal(drug.icon,563+t);
+    for(const wrong of T.recipes.filter(v=>v!==key))g.visit(h,"brew",wrong);
+    assert.equal(g.gold,780);g.visit(h,"brew",key);assert.equal(g.gold,780-drug.price);
+    assert.equal(h.bag.at(-1).consumableKind,key);h.energy=h.rage=0;h.hp=12;
+    g.drink(h,h.bag,h.bag.length-1);assert(t===2?h.rage===35&&h.shieldOrbs>=1:h.energy>0&&h.hp>12);
+    if(t===4)assert(h.shieldOrbs>=3);
+    const market=T.market(g,h);
+    assert.equal(market.length,t===2?2:0);
+    const gold=g.gold;
+    g.applyTrade(0,"market-item",{id:"tesouro_4_6"});assert.equal(g.gold,gold);
+    if(t===2){
+      for(let j=0;j<2;j++)g.applyTrade(0,"market-item",{id:market[0].templateId});
+      assert.equal(g.gold,gold-market[0].price);assert.equal(T.market(g,h).length,1);
+    }
+  }
+  assert.equal(JSON.stringify(list),before);
+  console.log("OK | Tesouros · 68 itens, lojas dos quatro setores, 3.200 saques, 40 andares e elixires locais");
+
+  const ctx=start(11),game=ctx.g,W=ctx.w,s=game.heroes[0],other=game.heroes[1],J=W.ItemSystem;
+  const id="tesouro_2_14",make=(key=id,n=0)=>J.createItemInstance(key,n);
+  const mode=(mode,saleId=id)=>W.Arsenal.apply(game,0,{mode,saleId});
+  s.bag=[];game.getOverflowBag(0).length=0;s.skills.armoryManual=true;
+  for(const key of [id,"__proto__","sem_id"])mode("all",key);
+  for(const key of ["pocao_sacrificio","elixir_vida","boss_orbe_sabedoria","tome_fogo","art_grilhao"]){
+    s.bag.push(make(key));mode("all",key);
+  }
+  assert(!s.skills.saleRules);
+  const first=make();s.bag=[first];const money=game.gold;
+  mode("loot");assert.equal(s.skills.saleRules[id],"loot");assert.equal(game.gold,money);
+  const second=make(id,4),credit=J.getSellPrice(second),p2=game.purse(other).gold;
+  for(let i=0;i<2;i++)game._collectLootDrop({item:second,ownerHeroIdx:0},other);
+  assert.equal(game.gold,money+credit);assert.equal(game.purse(other).gold,p2);
+  assert.equal(game.lootToasts[0].item.soldFor,credit);
+  assert(game.vfx.spriteAnims.some(a=>a.sheetKey==="tradeFx"&&a.row===4&&a.frameCount===12));
+  assert.equal(s.bag.length,1);assert.equal(s.bag[0].uid,first.uid);assert(!game.getOverflowBag(0).length);
+  game._collectLootDrop({item:make(),ownerHeroIdx:1},s);assert.equal(game.purse(other).gold,p2);
+  const transfer=()=>{other.bag.push(make());assert(game.transferBagItem(1,other.bag.length-1,0).ok);};
+  transfer();assert.equal(s.bag.length,2);mode("all");transfer();
+  assert.equal(s.bag.length,2);assert.equal(game.gold,money+credit+J.getSellPrice(first));
+  const gift=make();gift.manualReserve=true;
+  assert.equal(W.AutoSell.receive(game,s,gift),0);
+  s.bag=[];const data=JSON.parse(JSON.stringify(game._buildSaveDataObject()));
+  const copy=gameContext();assert(copy.g.loadSavedRun(data));
+  assert.equal(copy.g.heroes[0].skills.saleRules[id],"all");
+  assert(copy.w.AutoSell.manager(copy.g.heroes[0]).includes(first.name));
+  copy.w.Arsenal.apply(copy.g,0,{saleId:id,mode:"off"});assert(!copy.g.heroes[0].skills.saleRules[id]);
+  game._setState("TAVERN");game.gold=1000;
+  for(const [j,m] of [[0,"loot"],[1,"all"]]){
+    const key="tesouro_2_"+j;const it=game.shopStock(2).find(o=>o.templateId===key);
+    s.bag=[make(key)];mode(m,key);
+    const start=game.gold;game.applyTrade(0,"buy",{id:key});
+    assert.equal(game.gold,start-it.price+(j?J.getSellPrice(it):0));assert.equal([...s.bag,...game.getOverflowBag(0)].filter(o=>o.templateId===key).length,j?1:2);
+  }
+  console.log("OK | Venda automática · preço, créditos únicos, regras pessoais, compras, repasses, itens protegidos e retomada");
+
+  const host=gameContext(),guest=gameContext(),a=host.g.netCoop,b=guest.g.netCoop;
+  try{
+    host.g.selectedHeroId="kirk";host.g.startNewRun();await a.createRoom({isPublic:false});await until(()=>a.status==="playing","sala de vendas");
+    b.setMyHero("kirk");await b.joinRoom(a.roomCode);await until(()=>b.status==="playing","visita de P2");
+    const p=host.g.heroes[1],owner=host.g.heroes[0],item=host.w.ItemSystem.createItemInstance("tesouro_1_14");
+    p.bag=[item];a.rpgDirty=true;a.tick(.1);await until(()=>guest.g.heroes[1]?.bag?.some(it=>it.uid===item.uid),"cópia de P2");
+    const saleId=item.templateId,amount=host.w.ItemSystem.getSellPrice(item);
+    guest.w.Arsenal.apply(guest.g,1,{saleId,mode:"loot",gold:2000});
+    await until(()=>p.skills.saleRules?.[saleId]==="loot","regra de P2");
+    const first=host.g.purse(owner).gold,second=host.g.purse(p).gold;
+    host.g._collectLootDrop({item:host.w.ItemSystem.createItemInstance(saleId),ownerHeroIdx:1},owner);
+    a.rpgDirty=true;a.tick(.1);
+    await until(()=>guest.g.heroes[1]?.skills?.saleRules?.[saleId]&&guest.g.gold===second+amount,"moedas do convidado");
+    await until(()=>guest.g.lootToasts.some(o=>o.item.soldFor===amount),"aviso ao convidado");
+    assert.equal(host.g.purse(owner).gold,first);assert.equal(p.bag.length,1);assert.equal(p.bag[0].uid,item.uid);
+    assert(!host.g.lootToasts.some(o=>o.item.soldFor));assert(!owner.skills.saleRules);
+  }finally{b.leaveRoom(true,true);a.leaveRoom(true,true);}
+  console.log("OK | Venda online · regra de P2 no anfitrião, carteira, aviso e animação do convidado");
+}
+
 async function run(){
+  await tesouros514();
   await triades513();
   await astral512();
   await kirk511();

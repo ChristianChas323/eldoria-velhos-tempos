@@ -1,13 +1,37 @@
-# Eldoria • Velhos Tempos 5.13.0
+# Eldoria • Velhos Tempos 5.14.0
 
-## [▶ Jogar Eldoria 5.13.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.13.0)
+## [▶ Jogar Eldoria 5.14.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.14.0)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem quatro setores com dez andares cada (40/100 andares).
 
 - Para instalar, toque em **Instalar** no topo da página. No iPhone ou iPad, abra o Safari e escolha **Compartilhar → Adicionar à Tela de Início**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v5.13.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v5.14.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## Tesouros da Dungeon · 5.14.0
+
+**1º de janeiro de 2027** · São **64 equipamentos e 4 elixires novos**. Em cada setor, Bram recebe quatro peças e Morgana recebe outras quatro. Há oito equipamentos locais para saquear e uma nova receita em **Taverna → Alquimia**. No Mercado 24h da Cidade Subterrânea, a Máscara do Baile e o Estilete da Banca também podem ser comprados uma vez por campanha.
+
+| Andares | Setor | Raridade do equipamento comum de saque | Exemplo de saque | Alquimia |
+| --- | --- | --- | --- | --- |
+| 1–10 | Masmorra das Sombras | Comum a incomum | Presa da Cripta | Tônico da Vigília |
+| 11–20 | Cidade Subterrânea | Incomum a raro | Malho das Engrenagens | Brinde da Banca |
+| 21–30 | Fenda de Gelo e Fogo | Raro a épico | Orbe da Erupção | Gota do Degelo |
+| 31–40 | Vale da Estranheza | Épico a lendário | Arpão do Leviatã | Néctar Abissal |
+
+O grau acompanha o setor nos baús, furtos, lojas e recompensas. Elites entregam a raridade superior da faixa quando soltam um equipamento comum. As peças do saque normal já vêm reforçadas em +1 no setor 3 e +2 no setor 4. As peças de chefe e amaldiçoadas mantêm suas propriedades especiais. A forja continua até +5. As cópias de campanhas salvas conservam seus atributos.
+
+### Venda automática por personagem
+
+1. Abra a **Armaria** com **B** ou pelo ícone da mochila. Toque em um item seu e confira o valor de referência.
+2. Selecione **Vender próximos saques**. A cópia atual fica com você. A regra vale para novas cópias do mesmo item em qualquer nível, incluindo as melhores. O preço usa o nível da cópia recebida. A venda ocorre antes da equipagem automática e do envio de duplicatas ao lixo.
+3. Para incluir aquisições pagas e itens enviados por outros personagens, ative **Incluir compras e repasses**. Uma compra continua custando o preço cheio e a revenda devolve apenas o preço de venda.
+4. Em **Venda automática**, escolha **Desativar** para retirar uma regra, mesmo se a última cópia já saiu do inventário.
+
+Cada herói guarda suas regras na campanha e recebe o ouro na própria carteira. Itens vinculados, reservas manuais, itens iniciais exclusivos, pontos de habilidade, tomos e o Elixir da Vida ficam protegidos. Desequipar ou recuperar um item do lixo preserva a peça.
+
+As quatro coleções têm brilhos animados próprios. A venda exibe uma bolsa recebendo moedas e o valor do crédito. Cada um dos cinco efeitos tem 12 quadros.
 
 ## Tríades · 5.13.0
 
