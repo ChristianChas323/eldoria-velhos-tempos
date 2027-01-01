@@ -1,14 +1,24 @@
-# Eldoria • Velhos Tempos 5.21.0
+# Eldoria • Velhos Tempos 5.22.0
 
-## [▶ Jogar Eldoria 5.21.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.21.0) · [📲 Baixar App Android (.APK)](https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk)
+## [▶ Jogar Eldoria 5.22.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.22.0) · [📲 Baixar App Android (.APK)](https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem quatro setores com dez andares cada (40/100 andares).
 
 - **App Android oficial (.APK):** baixe direto pelo [GitHub Releases](https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk) — atualizações futuras chegam automaticamente pelo GitHub sem precisar reinstalar o aplicativo (sincronização delta por SHA-256 + modo offline completo).
 - **iPhone / iPad ou PWA no navegador:** toque em **📲 Instalar** no topo da página para abrir a **Central do App**. No Safari (iOS), escolha **Compartilhar → Adicionar à Tela de Início**; no Chrome/Edge (Android/PC), use **Instalar Agora**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v5.21.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v5.22.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## Correções em Mapas, Salas & Minigames · 5.22.0
+
+**1 de janeiro de 2027** · Auditoria completa dos mapas, salas 2D, Taverna, Labirinto de Fauno, arenas de chefes e *Eldoria Impostor* com correções de colisão, navegação e transições:
+
+- **Eldoria Impostor:** corrigida a colisão de união dos retângulos caminháveis (`pointWalkable`) que bloqueava os 11 corredores — agora todas as **8/8 salas e 8/8 tarefas** são acessíveis. Bots passam a navegar via rota BFS por corredores em vez de travar em paredes, portas trancadas por Rendall expulsam jogadores presos no batente com saída garantida, e reuniões limpam âncoras (Thalion) e janelas de tarefa/câmera no convidado.
+- **Taverna:** limites externos impedem sair da tela pela borda inferior, a passagem da bigorna de Bram foi ampliada, o aliado IA contorna paredes e mesas sem atravessá-las, clicar no quadro de contratos abre a Prefeitura e a tecla `interact` funciona como `confirm`.
+- **Salas 2D (`rooms_v11.js`), Aliados & Habilidades:** o aliado IA não deriva mais para `y = 250` nem tenta atravessar paredes atrás de inimigos em outra câmara (com coleira de retorno), mascote pinguim e habilidades (*Chuva de Repolhos*, *Chamas do Abismo* com mira 2D, pilares de chefe e dragão aquático) deixam de prender o eixo Y em `FLOOR_MIN_Y / FLOOR_MAX_Y`, `clampEntityPos` faz resgate radial quando não há `prevX/prevY`, `leaveToCorridor` zera `z/vz/vx/vy` e `toggleHide` mantém o aliado dentro da área caminhável.
+- **Labirinto de Fauno & Teleporte ADM:** `Maze.clampEntityPos` ajusta para a célula aberta mais próxima em vez de jogar o personagem de volta ao início, e o teleporte ADM para o Labirinto limpa eventos de Desmoronamento e estado do Setor 4.
+- **Arenas de Chefes, Desmoronamento & Portas:** nos andares de chefe (`5, 10, 15, 20, 25, 30, 35, 40`), todos os objetos destrutíveis e abrigos agora ficam dentro da arena visível (`[380..860]`). No andar `26`, `worldLen` é estendido para cobrir a escada da vitória. Portas de sala (`roomDoor`) e do Setor 4 (`s4Doors`) agora aceitam `[E]` até `y <= 236`.
 
 ## Barreiras Progressivas & Compensação de Atributos Excedentes · 5.21.0
 

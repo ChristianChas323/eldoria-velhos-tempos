@@ -27,12 +27,12 @@ h2{font-size:clamp(26px,4vw,41px);text-shadow:0 1px 7px #000;margin:5px 0}
 #hint{font-weight:600;color:#ffebbb;text-shadow:0 1px 5px #000,0 1px 5px #000}
 .pair,.items{display:grid;grid-template-columns:1fr 1fr;gap:4%}
 .pair{margin-top:22px}
-.sprite{display:block;margin:auto;width:min(100%,224px);aspect-ratio:1;background:url(../media/s4_beasts.webp?v=5.21.0) var(--x) var(--row)/800% 1000% no-repeat;filter:drop-shadow(0 6px 7px #05060ca8)}
+.sprite{display:block;margin:auto;width:min(100%,224px);aspect-ratio:1;background:url(../media/s4_beasts.webp?v=5.22.0) var(--x) var(--row)/800% 1000% no-repeat;filter:drop-shadow(0 6px 7px #05060ca8)}
 h3{font-size:clamp(21px,2.5vw,29px);color:var(--gold);margin:16px 0 7px}
 p{margin:5px auto 12px;color:#dbd8d2;max-width:345px;text-wrap:pretty}
 .items{margin-top:15px;border-top:1px solid var(--edge);text-align:left}
 .obj{padding-top:15px}
-.obj .sprite{flex:0 0 88px;background-image:url(../media/s4_objects.webp?v=5.21.0);background-size:800% 700%;margin:0}
+.obj .sprite{flex:0 0 88px;background-image:url(../media/s4_objects.webp?v=5.22.0);background-size:800% 700%;margin:0}
 b{color:var(--ink)}
 .obj p{margin:0;font-size:15px}
 footer{font-size:14px;text-align:center;margin:16px auto;color:#b6b5bc}
@@ -42,7 +42,7 @@ main{padding-top:16px}header,small{font-size:10px}#place{padding:20px 10px 10px}
 }
 </style>
 <main>
-<header>Eldoria · Setor 4 <a href="../?v=5.21.0">Entrar no jogo ↗</a></header>
+<header>Eldoria · Setor 4 <a href="../?v=5.22.0">Entrar no jogo ↗</a></header>
 <h1>Bestiário do Vale da Estranheza</h1>
 <nav aria-label="Explorar os encontros">
 <button id="prev" aria-label="Encontro anterior">‹</button>
@@ -1338,7 +1338,7 @@ function show(){
  const i=Math.max(0,Math.min(rows.length-1,(parseInt(location.hash.slice(1),10)||1)-1));
  const r=rows[i],style=el("place").style;
  select.value=i;
- style.setProperty("--bg","url(../media/s4_"+r.bg+".webp?v=5.21.0)");
+ style.setProperty("--bg","url(../media/s4_"+r.bg+".webp?v=5.22.0)");
  style.setProperty("--y",r.band/Math.max(1,r.lines-1)*100+"%");
  style.setProperty("--height",r.lines*100+"%");
  el("type").textContent=r.type;

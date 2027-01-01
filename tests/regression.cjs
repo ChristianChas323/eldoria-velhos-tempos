@@ -5424,7 +5424,180 @@ function kingdra520(){
 }
 
 
+async function mapAndRoomFixes5220(){
+  // 1. Eldoria Impostor: 8/8 rooms & 8/8 tasks reachable, bots leave council, door lock ejection & meeting anchor reset
+  {
+    const {g,w}=start(1);
+    const Imp=w.EldoriaImpostor, M=Imp.MAP;
+    assert(M&&M.ROOMS.length===8&&M.TASK_DEFS.length===8,"EldoriaImpostor.MAP exposed");
+    const imp=new Imp(g,{mode:"offline",heroId:"thalion"});
+    imp.phase="PLAY";
+    const STEP=4, gw=Math.ceil(1200/STEP), gh=Math.ceil(760/STEP), vis=new Uint8Array(gw*gh);
+    const p0=imp.players[0];
+    assert(M.pointWalkable(p0.x,p0.y,imp.doors),"Impostor spawn walkable");
+    const sx=Math.round(p0.x/STEP), sy=Math.round(p0.y/STEP);
+    const q=[[sx,sy]]; vis[sy*gw+sx]=1;
+    for(let qi=0;qi<q.length;qi++){
+      const [cx,cy]=q[qi];
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const nx=cx+dx, ny=cy+dy;
+        if(nx<0||nx>=gw||ny<0||ny>=gh)continue;
+        const idx=ny*gw+nx;
+        if(vis[idx])continue;
+        if(M.pointWalkable(nx*STEP,ny*STEP,imp.doors)){vis[idx]=1;q.push([nx,ny]);}
+      }
+    }
+    for(const r of M.ROOMS){
+      let any=false;
+      for(let gy=Math.ceil(r.y/STEP);gy<=Math.floor((r.y+r.h)/STEP)&&!any;gy++)
+        for(let gx=Math.ceil(r.x/STEP);gx<=Math.floor((r.x+r.w)/STEP)&&!any;gx++)
+          if(vis[gy*gw+gx])any=true;
+      assert(any,`Impostor room unreachable: ${r.id}`);
+    }
+    for(const t of M.TASK_DEFS){
+      let best=1e9;
+      for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++)
+        if(vis[gy*gw+gx]){const d=Math.hypot(gx*STEP-t.x,gy*STEP-t.y);if(d<best)best=d;}
+      assert(best<52,`Impostor task unreachable: ${t.id} (dist=${best.toFixed(1)})`);
+    }
+    // Simulate bots for 12s and verify at least 3 bots actually leave council!
+    for(let i=0;i<360;i++)imp.update(1/30,null);
+    const outside=imp.players.slice(1).filter(p=>p.x<455||p.x>745||p.y<260||p.y>490);
+    assert(outside.length>=3,`expected >=3 bots to leave council, got ${outside.length}`);
+    // Rendall door lock ejects player trapped in doorway
+    const imp2=new Imp(g,{mode:"offline",heroId:"rendall"});
+    imp2.phase="PLAY";
+    const rp=imp2.players[0], targetDoor=imp2.doors.find(d=>d.id==="d_engine");
+    const victim=imp2.players[1];
+    victim.x=targetDoor.x+targetDoor.w/2; victim.y=targetDoor.y+targetDoor.h/2;
+    rp.x=targetDoor.x+targetDoor.w+20; rp.y=victim.y; rp.skillCd=0;
+    imp2.trySkill(rp.slotIdx);
+    assert(targetDoor.lockTimer>0,"Rendall locked d_engine");
+    assert(M.pointWalkable(victim.x,victim.y,imp2.doors),"player ejected from locked doorway");
+    // Meeting & recenter clears Thalion anchor
+    imp.players[0].anchor={x:100,y:100,t:10};
+    imp.startMeeting(imp.players[0],"emergency");
+    assert.equal(imp.players[0].anchor,null,"startMeeting clears anchor");
+    imp.players[0].anchor={x:100,y:100,t:10};
+    imp._recenterAlive();
+    assert.equal(imp.players[0].anchor,null,"_recenterAlive clears anchor");
+    g.exitImpostorMinigame();
+  }
+
+  // 2. Taverna: outer bounds block off-screen exit, Bram passage >= 6px, bounty board click
+  {
+    const {g,w}=start(5);
+    g.tavern.enter();
+    const downInp={held:k=>k==="down",justPressed:()=>false};
+    for(let i=0;i<120;i++)g.tavern.update(1/30,downInp);
+    assert(g.tavern.py<=250,`Tavern py escaped bottom bounds: ${g.tavern.py}`);
+    let bramYs=[];
+    for(let y=80;y<=120;y++)if(!g.tavern._collides(90,y))bramYs.push(y);
+    assert(bramYs.length>=6,`Bram anvil passage too narrow: ${bramYs}`);
+    g.tavern.handleClick(118,162);
+    assert.equal(g.modals.openType,"city");
+    assert.equal(g.modals.cityTab,"bounties");
+    g.modals.close();
+  }
+
+  // 3. 2D Mini-Sandbox Rooms: AI partner no north drift, Penguin/Nayel/Thalion Y not clamped, radial rescue, leaveToCorridor reset
+  {
+    const {g}=start(1);
+    g.roomScene.enter("s1_catacomb",{});
+    const rs=g.roomScene, p0=g.heroes[0], p1=g.heroes[1];
+    rs.enemies=[]; p0.x=rs.entryPos.x; p0.y=rs.entryPos.y;
+    p1.x=rs.entryPos.x-20; p1.y=rs.entryPos.y; p1.isAI=true;
+    for(let i=0;i<60;i++)rs.update(1/30);
+    assert(Math.abs(p1.y-p0.y)<60,`AI partner drifted in room: p1.y=${p1.y} p0.y=${p0.y}`);
+    // Penguin pet stays near hero in south of room
+    p0.stats.hasPenguin=true; p0.petX=p0.x; p0.petY=p0.y;
+    p0.update(1/30,null,g,p0);
+    assert(p0.petY>900,`Penguin pet clamped near corridor Y: ${p0.petY}`);
+    // Radial rescue when enemy placed deep inside obstacle with no prevX/prevY
+    const ob=rs.def.obstacles[0];
+    const stuck={x:ob.x+ob.w/2,y:ob.y+ob.h/2,isBoss:false};
+    rs.clampEntityPos(stuck);
+    assert(rs.isWalkable(stuck.x,stuck.y,10),`clampEntityPos failed radial rescue: (${stuck.x},${stuck.y})`);
+    // leaveToCorridor resets z/vz/vx/vy
+    p0.z=24; p0.vz=120; p0.vx=80; p0.vy=-60;
+    rs.leaveToCorridor(false);
+    assert.equal(p0.z,0); assert.equal(p0.vz,0); assert.equal(p0.vx,0); assert.equal(p0.vy,0);
+
+    // Nayel Chuva de Repolhos & Thalion Chamas do Abismo respect ROOM Y (>800)
+    const nCtx=gameContext(); nCtx.g.selectedHeroId="nayel"; nCtx.g.startNewRun(); nCtx.g.loadFloor(1);
+    nCtx.g.roomScene.enter("s1_catacomb",{});
+    const nh=nCtx.g.heroes[0]; nh.energy=nh.stats.maxMana; nh.state="idle"; nh.x=nCtx.g.roomScene.entryPos.x; nh.y=nCtx.g.roomScene.entryPos.y;
+    nh.trySpecial1(nCtx.g);
+    assert(nCtx.g.heroProjectiles.length>0&&nCtx.g.heroProjectiles.every(p=>p.y>800),"Nayel cabbages keep ROOM Y");
+
+    const tCtx=gameContext(); tCtx.g.selectedHeroId="thalion"; tCtx.g.startNewRun(); tCtx.g.loadFloor(1);
+    tCtx.g.roomScene.enter("s1_catacomb",{});
+    const th=tCtx.g.heroes[0]; th.energy=th.stats.maxMana; th.state="idle"; th.x=tCtx.g.roomScene.entryPos.x; th.y=tCtx.g.roomScene.entryPos.y;
+    const foe=tCtx.g.roomScene.enemies[0]; foe.x=th.x+60; foe.y=th.y; foe.hp=foe.maxHp=5000;
+    const fhp=foe.hp;
+    tCtx.g.enemies=tCtx.g.roomScene.enemies;
+    th.trySpecial2(tCtx.g);
+    assert(foe.hp<fhp,"Thalion Chamas do Abismo hits enemy at ROOM Y > 800");
+  }
+
+  // 4. Fauno Labyrinth clamp snaps nearby & ADM teleportRoom('fauno') clears collapse/S4
+  {
+    const {g,w}=start(7);
+    const m=w.Fauno.enter(g); m.intro=0;
+    // Find a walkable cell far from START (row > 20)
+    let farCell=-1;
+    for(let i=55*20;i<55*40;i++)if(m.grid[i]){farCell=i;break;}
+    assert(farCell>0);
+    const fc=w.Fauno.center(farCell);
+    const ent={x:fc.x+30,y:fc.y+30};
+    m.grid[farCell]=0; // simulate invalid tile around entity
+    m.clampEntityPos(ent,ent.x,ent.y);
+    m.grid[farCell]=1;
+    const distFromStart=Math.hypot(ent.x-w.Fauno.center(56).x,ent.y-w.Fauno.center(56).y);
+    assert(distFromStart>500,`Maze clampEntityPos warped back to START (dist=${distFromStart.toFixed(1)})`);
+
+    // ADM teleportRoom('fauno') from F26 Collapse & F32 S4
+    const admCtx=gameContext();
+    admCtx.w.EldoriaAccount._session={mode:"account",username:"Hooster323",hasChosen:true,keyHex:"fixture"};
+    admCtx.g.selectedHeroId="adm"; admCtx.g.startNewRun();
+    admCtx.g.loadFloor(26); assert(admCtx.g.collapseEvent.active);
+    assert(admCtx.w.Trinity.teleportRoom(admCtx.g,"fauno"));
+    assert(!admCtx.g.collapseEvent.active,"teleportRoom(fauno) stops collapseEvent");
+    admCtx.g.loadFloor(32); assert(admCtx.g.s4);
+    assert(admCtx.w.Trinity.teleportRoom(admCtx.g,"fauno"));
+    assert.equal(admCtx.g.s4,null,"teleportRoom(fauno) clears s4");
+  }
+
+  // 5. Boss Arenas props/hidingSpots in [380..860], Floor 26 victory stairsX<=worldLen-60, door Y tolerance y=230
+  {
+    const {g,w,key}=start(1);
+    for(const fl of [5,10,15,20,25,30,35,40]){
+      g.loadFloor(fl);
+      for(const pr of g.floorCfg.props)assert(pr.x>=380&&pr.x<=860,`F${fl} prop#${pr.id} x=${pr.x} outside arena [380..860]`);
+      for(const hs of g.floorCfg.hidingSpots)assert(hs.x>=380&&hs.x<=860,`F${fl} hidingSpot#${hs.id} x=${hs.x} outside arena [380..860]`);
+    }
+    // Collapse victory guarantees worldLen covers stairsX
+    g.loadFloor(26); g.collapseEvent.elapsed=999; g.collapseEvent.passages=3;
+    g.heroes[0].x=g.floorCfg.worldLen-40; g.camX=g.heroes[0].x-120;
+    g.collapseEvent.update(0.05,g);
+    assert(g.stairsOpen&&g.floorCfg.worldLen>=g.floorCfg.stairsX+60,"Collapse victory extends worldLen past stairsX");
+    // roomDoor accepts [E] at y=230
+    g.loadFloor(1); g.enemies=[];
+    g.heroes[0].x=g.floorCfg.roomDoor.x; g.heroes[0].y=230;
+    key("KeyE"); g.update(0.02); key("KeyE",false); g.input.endFrame();
+    assert.equal(g.state,"ROOM","roomDoor accepts [E] at y=230");
+    // s4Doors accept [E] at y=230
+    g.loadFloor(32); g.enemies=[]; g.zones[0].cleared=true;
+    g.heroes[0].x=g.s4.doors[0].x; g.heroes[0].y=230;
+    key("KeyE"); g.update(0.02); key("KeyE",false); g.input.endFrame();
+    assert(g.s4.doors[0].passed,"s4Door accepts [E] at y=230");
+  }
+
+  console.log("OK | 5.22.0: Eldoria Impostor (8/8 salas/tarefas, rotas BFS, ejeção, âncora), Taverna, salas 2D/IA/skills, Labirinto/ADM, arenas de chefes, Desmoronamento e portas");
+}
+
 async function run(){
+  await mapAndRoomFixes5220();
   await attributeScaling5210();
   kingdra520();
   await mobileAppAndGithubOta5190();
