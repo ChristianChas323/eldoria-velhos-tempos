@@ -1,14 +1,31 @@
-# Eldoria • Velhos Tempos 5.27.0
+# Eldoria • Velhos Tempos 5.28.0
 
-## [▶ Jogar Eldoria 5.27.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.27.0) · [📲 Baixar App Android (.APK)](https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk)
+## [▶ Jogar Eldoria 5.28.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.28.0) · [📲 Baixar App Android (.APK)](https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem quatro setores com dez andares cada (40/100 andares).
 
 - **App Android oficial (.APK):** baixe direto pelo [GitHub Releases](https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk) — atualizações futuras chegam automaticamente pelo GitHub sem precisar reinstalar o aplicativo (sincronização delta por SHA-256 + modo offline completo).
 - **iPhone / iPad ou PWA no navegador:** toque em **📲 Instalar** no topo da página para abrir a **Central do App**. No Safari (iOS), escolha **Compartilhar → Adicionar à Tela de Início**; no Chrome/Edge (Android/PC), use **Instalar Agora**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v5.27.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v5.28.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## Classes e atributos · 5.28.0
+
+A classe é definida pelo personagem. Na seleção, veja os valores com o equipamento inicial. Em **Armaria → Atributos → Classe**, compare os perfis de nível 1. A linha pontilhada mostra a média de 5 pontos por eixo. Toque no nome de outra classe para sobrepor a ficha dela e toque novamente para voltar à média. **PA** mostra o investimento pessoal e **Totais** inclui os equipamentos, talentos, limites e conversões.
+
+| Classe | Personagens | Vida | Mana | Armadura inicial | Afinidades |
+|---|---|---:|---:|---:|---|
+| Assassino | Kirk, Irk e Dravok | 180 | 125 | 6% | Força, Precisão e Agilidade |
+| Híbrido | Nayel, Baltazar e Alien Von Tek | 210 | 137 | 8% | Vigor, Força e Magia |
+| Tanque | Rendall, Kingdra e Tyler | 255 | 137 | 12% | Vigor, Força e Defesa |
+| Mago | Noctoris e Thalion | 165 | 185 | 6% | Espírito, Magia e Foco |
+| Suporte | Emília | 177 | 189 | 6,75% | Cura, Proteção e Foco |
+
+- Todos têm 40 pontos de base em oito atributos, com 1 PA livre no nível 1. Os três atributos marcados com ★ rendem 25% a mais por PA antes dos limites. A queda de rendimento começa após 12, 24 e 48 PA aplicados no mesmo eixo. É possível investir em qualquer atributo e redistribuir os PA gratuitamente.
+- As armas iniciais de combate têm o mesmo bônus total de ataque. Emília conserva a mala e os acessórios de suporte. Kingdra mantém a ficha de Tanque durante o mimetismo. O ADM continua separado.
+- Defesa concede 0,4 ponto percentual de armadura por PA no primeiro intervalo, ou 0,5 para Tanques. O bônus de armadura das peças passa a valer um quarto do valor anterior. O teto permanece em 55% e cada ponto percentual excedente rende 3 PV máximos.
+- As partidas salvas mantêm os itens, os níveis e os PA distribuídos. Os valores efetivos são recalculados. Os novos kits são entregues nas partidas novas.
 
 ## Chefes Anti-Burst/Anti-Tanque, Condenado Adaptativo, Tirano Glacial, Minimapa de Fauno, Anomalias e Noctoris · 5.27.0
 

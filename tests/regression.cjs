@@ -91,13 +91,13 @@ function equipment(){
   const it=sys.createItemInstance("helm_ferro",2);
   h.bag.push(it);
   g.modals.open("equip");g.modals.inspectUid=it.uid;g.modals.render();
-  assert.match(modal.innerHTML,/↑ \+5,8%/);
-  assert.match(modal.innerHTML,/10,8%/);
+  assert.match(modal.innerHTML,/↑ \+1,45%/);
+  assert.match(modal.innerHTML,/2,7%/);
   const plan=sys.equipPlan(h,it);
   assert(!sys.equipBagItem(h,h.bag,h.bag.length-1,plan.index,"outdated"));
   assert(sys.equipBagItem(h,h.bag,h.bag.length-1,plan.index,plan.old.uid));
   g.modals.inspectUid=plan.old.uid;g.modals.render();
-  assert.match(modal.innerHTML,/↓ -5,8%/);
+  assert.match(modal.innerHTML,/↓ -1,45%/);
   g.modals.close();g.gold=5000;g.tavernUnlockedThisSector=true;
   g._setState("TAVERN");
   const price=sys.getUpgradeCost(it);
@@ -983,8 +983,8 @@ function tavern420(){
   }
   const {g,w,modal}=start(6),h=g.heroes[0];
   h.equip.armor=w.ItemSystem.createItemInstance("arm_ferro");
-  h.equip.armor.stats={armorPct:60};h.recalcStats();const base=h.stats.maxHp;
-  h.hp=37;h.equip.armor.stats.armorPct+=10;h.recalcStats();
+  h.equip.armor.stats={armorPct:240};h.recalcStats();const base=h.stats.maxHp;
+  h.hp=37;h.equip.armor.stats.armorPct+=40;h.recalcStats();
   assert.equal(h.stats.maxHp,base+30);assert.equal(h.stats.armorPct,55);assert.equal(h.hp,37);
   g.modals.open("codex");g.modals.codexTab="attributes";g.modals.render();assert(modal.innerHTML.includes("3 de vida máxima"));
   console.log("OK | porta após os chefes 5, 15 e 25, quatro serviços, excedente de armadura e Codex");
@@ -2058,18 +2058,18 @@ function allySupport(){
   const amount=Math.min(Math.ceil(a.stats.maxMana*.16),24);
   const mp=h.energy;
   assert(h.trySecondary(g,true));assert.equal(a.energy,22+amount);assert.equal(a.coldChill,0);
-  assert(!h.remedy&&h.energy===mp-24&&h.clinic.cool.mana===12);
+  assert(!h.remedy&&h.energy===mp-24&&h.clinic.cool.mana===12*.97);
   assert.equal(h.clinic.gesture.kind,"love");
   tick(19);assert.equal(E.expression(h),4);assert(E.frame(h,1)[0]>=32);
   assert(!h.trySecondary(g,true));assert(h.trySpecial1(g));
   const size=Math.min(22,Math.round(a.stats.maxHp*.08));
   assert.equal(a.remedy.points,size);assert(!h.remedy);assert.equal(a.remedy.ward,4);
-  assert.equal(h.clinic.cool.ward,12);assert(!h.trySpecial1(g));
+  assert.equal(h.clinic.cool.ward,12*.97);assert(!h.trySpecial1(g));
   const dmg=n=>a.takeDamage(n,120,g,0,{ignoreArmor:true,ignoreInvuln:true,ignoreHide:true});
   const hp=a.hp;dmg(3);assert.equal(a.hp,hp);assert.equal(a.remedy.points,size-3);
   dmg(size);assert.equal(a.hp,hp-3);assert.equal(a.remedy.ward,0);
   tick(24);assert(h.trySpecial2(g));assert.equal(a.remedy.haste,4);
-  assert.equal(h.clinic.cool.haste,10);assert(!h.remedy);
+  assert.equal(h.clinic.cool.haste,10*.97);assert(!h.remedy);
   const step=()=>{
     a.state="idle";a.stateTimer=0;a.invuln=0;a.x=179;
     const input={held:k=>k==="right",justPressed:()=>false,justReleased:()=>false};
@@ -2336,7 +2336,7 @@ function checkStarterClinic(h){
   assert.equal(h.id,"emilia");
   assert.equal(h.hp,177);assert.equal(h.stats.maxHp,h.hp);
   assert.equal(h.energy,189);assert.equal(h.stats.maxMana,h.energy);
-  assert.equal(h.stats.armorPct,22);assert.equal(h.stats.armorLife,0);
+  assert.equal(h.stats.armorPct,6.75);assert.equal(h.stats.armorLife,0);
   assert.equal(h.equip.weapons[0].templateId,"start_emilia");
   assert(!Object.values(h.equip).flat().some(i=>i?.manualReserve));
 }
@@ -2355,7 +2355,7 @@ function initialClinic(){
     checkStarterClinic(g.heroes[1]);
     assert.equal(g.heroes[0].hp,180);
   }
-  console.log("OK | Emília inicia com 177/177 PV, 22% de armadura e mana cheia nas duas contas e após o resgate, sem saque da campanha anterior");
+  console.log("OK | Emília inicia com 177/177 PV, 6,75% de armadura e mana cheia nas duas contas e após o resgate, sem saque da campanha anterior");
 }
 function reserveClinic(){
   const {g,w,modal}=boticaria("Hooster323"),I=w.ItemSystem,h=g.heroes[0];
@@ -2402,7 +2402,7 @@ function onlineClinic(){
   checkStarterClinic(guest.heroes[2]);
   for(const i of [0,3]){
     const h=guest.heroes[i];
-    assert.equal(h.hp,177);assert.equal(h.stats.maxHp,177);assert.equal(h.stats.armorPct,22);
+    assert.equal(h.hp,177);assert.equal(h.stats.maxHp,177);assert.equal(h.stats.armorPct,6.75);
     assert.equal(h.energy,189);assert.equal(h.stats.maxMana,189);
     assert(!h.bag.length&&!Object.values(h.equip).flat().some(Boolean));
   }
@@ -2426,7 +2426,7 @@ function previousClinic(){
   g.modals.open("equip");assert(modal.innerHTML.includes("Usar conjunto inicial"));g.modals.close();
   p.level=2;assert(!E.resetKit(g,p));p.level=1;
   assert(E.resetKit(g,p));assert.equal(p.hp,149);assert.equal(p.stats.maxHp,177);
-  assert.equal(p.energy,188);assert.equal(p.stats.armorPct,22);assert.equal(g.gold,gold);
+  assert.equal(p.energy,188);assert.equal(p.stats.armorPct,6.75);assert.equal(g.gold,gold);
   const after=ids(p);assert(initial.every(uid=>after.includes(uid)));assert.equal(after.length,new Set(after).size);
   assert(!E.resetKit(g,p));
   assert(g.loadSavedRun(JSON.parse(JSON.stringify(g._buildSaveDataObject()))));
@@ -3185,7 +3185,7 @@ function martial540(){
   E.stepBuff(a,2.1);assert(!a.remedy);
   h.clinic.fx=null;h.state="idle";a.energy=0;
   assert(h.trySecondary(g,true));assert.equal(a.energy,Math.min(24,Math.ceil(a.stats.maxMana*.16))+4);
-  assert.equal(h.clinic.cool.mana,12*.85);
+  assert.equal(h.clinic.cool.mana,12*(1-.15-.03));
   h.clinic.fx=null;h.state="idle";assert(h.trySpecial1(g));
   assert.equal(a.remedy.points,Math.min(22,Math.round(a.stats.maxHp*.08))+4);
   h.clinic.fx=null;h.state="idle";a.dressing=0;h.attackCooldown=0;
@@ -5271,7 +5271,7 @@ async function attributeScaling5210(){
   const hBase=mkHero("kirk");
   const hOv=mkHero("kirk");
   const ovItem=I.createItemInstance("acc_anel_rubi");
-  ovItem.stats={armorPct:65,critChance:60,dodgePct:35,elemResistPct:50,parryWindowBonus:0.28,cdReductionPct:45,manaCostRedPct:40,stealthBonus:4.0};
+  ovItem.stats={armorPct:260,critChance:60,dodgePct:35,elemResistPct:50,parryWindowBonus:0.28,cdReductionPct:45,manaCostRedPct:40,stealthBonus:4.0};
   hOv.equip.accessories[0]=ovItem;hOv.recalcStats();
   assert.equal(hOv.stats.armorPct,55);assert(hOv.stats.armorLife>=30,"armorLife >= 30");
   assert.equal(hOv.stats.critChance,40);assert(hOv.stats.critDmgBonusPct>25,"critDmgBonusPct > 25");
@@ -6052,6 +6052,8 @@ async function radar526(){
     }
     assert.equal(P.effect(12),12);assert.equal(P.effect(24),18);assert.equal(P.effect(48),24);assert.equal(P.effect(56),25);
     w.Arsenal.apply(g,0,{training:a,previous:empty});assert.equal(P.points(h),0);
+    assert.equal(h.stats.armorPct,15.3);assert.equal(h.stats.armorLife,0);
+    h.equip.armor.stats.armorPct=200;h.recalcStats();
     assert(h.stats.armorPct===55&&h.stats.armorLife>0&&h.stats.overflow.armorPct);
     assert.equal(h.hp,before);
     assert(w.Arsenal.apply(g,0,{training:blank(),previous:empty}).includes("mudou"));
@@ -6331,7 +6333,103 @@ function bossEvolution5270(){
   console.log("OK | 5.27.0: Tirano Glacial (Chuva Gélida/Granizo 4 fases), 8 chefes 20% IMUNE, anti-burst/anti-tank/nível, Condenado S1-S4, minimapa Fauno 4s, Anomalias S1-S4 e Noctoris 0 MP");
 }
 
+async function classes528(){
+  const ctx=start(),{w,g,modal}=ctx,P=w.Progression,I=w.ItemSystem;
+  const groups={assassin:["kirk","irk","dravok2"],hybrid:["nayel","dravok","alien"],
+    tank:["rendall","kingdra","tyler"],mage:["noctoris","thalion"],support:["emilia"]};
+  const entry={assassin:[180,125,6],hybrid:[210,137,8],tank:[255,137,12],mage:[165,185,6],support:[177,189,6.75]};
+  const blank=()=>Array(8).fill(0);
+  assert(!P.profile({id:"adm"}));assert.equal(P.classes.length,5);
+  for(const [id,members] of Object.entries(groups)){
+    const c=P.classes.find(c=>c.id===id);
+    assert.equal(c.members.join(),members.join());assert.equal(c.base.reduce((s,n)=>s+n,0),40);
+    assert.equal(new Set(c.specialty).size,3);assert(c.base.every(n=>n>0));
+    const reference=I.startingStats(members[0]);
+    for(const name of members){
+      const h=new w.Hero(name,200,200,false),s=h.stats;
+      assert.equal(P.profile(h).id,id);assert.equal(h.def.baseClass,id);
+      assert.deepEqual([h.hp,h.energy,s.armorPct],entry[id],name);
+      assert.equal(P.points(h),1);
+      for(const key of ["maxHp","maxMana","armorPct","speed","atk","critChance","elemPowerPct","manaRegen","cdReductionPct"]){
+        assert.equal(I.startingStats(name)[key],s[key],name+" no seletor · "+key);
+        assert.equal(s[key],reference[key],name+" · "+key);
+      }
+      const b=I.computeHeroStats({id:name,def:h.def,level:1});
+      assert.equal(b.armorPct,c.base[2]);assert.equal(b.maxHp,h.def.maxHp);
+      assert.equal(b.maxMana,h.def.maxEnergy);assert.equal(b.speed,h.def.speed);
+      h.level=12;h.skills.training=blank();h.recalcStats();
+      const neutral=h.stats;
+      for(const [i,[label,key,rate]] of P.keys(h).entries()){
+        const a=blank();a[i]=12;h.skills.training=a;h.recalcStats();
+        const gain=(h.stats[key]||0)-(neutral[key]||0);
+        assert(gain>0,name+" · "+label);
+        assert(Math.abs(gain-12*rate)<.501,name+" · ganho em "+label);
+      }
+      assert.equal(h.hp,entry[id][0]);
+    }
+  }
+  console.log("OK | Cinco classes · 40 pontos por ficha, kit, prévia e oito eixos nos 12 heróis, ADM separado");
+  {
+    const a=new w.Hero("kirk",200,200,false),b=new w.Hero("tyler",200,200,false);
+    for(const h of [a,b]){h.gainXp(5000,null);h.skills.training=[0,0,10,0,0,0,0,0];h.recalcStats();}
+    assert.equal(a.stats.armorPct,10);assert.equal(b.stats.armorPct,17);
+    assert.equal(P.keys(a)[4][2],P.keys(b)[4][2]*1.25);
+    assert.equal(P.keys(a)[4][4],P.keys(b)[4][4]*1.25);
+    const king=new w.Hero("kingdra",100,100,false);
+    king.mimicId="irk";king.mimicTimer=12;king.recalcStats();
+    assert.equal(P.profile(king).name,"Tanque");assert.equal(king.stats.armorPct,12);
+    g.heroes=[a,b];g.activeIdx=0;g.generalBag=[];
+    g.modals.open("equip");click54(ctx,"ar-page",{page:"stats"});
+    assert(modal.innerHTML.includes("Radar de classe Assassino")&&modal.innerHTML.includes("Fichas de classe"));
+    assert.equal((modal.innerHTML.match(/class="rd-boost"/g)||[]).length,3);
+    click54(ctx,"ar-rd-compare",{value:"tank"});assert(modal.innerHTML.includes("9 / 8")||modal.innerHTML.includes("Tanque · 40 pontos"));
+    click54(ctx,"ar-rd-compare",{value:"support"});assert(modal.innerHTML.includes("Força / Cura"));
+    assert.equal(P.profile(a).name,"Assassino");assert.equal(P.points(a),15);
+    click54(ctx,"ar-rd-adjust",{idx:2,dir:1});assert(modal.innerHTML.includes("Radar de investimento"));
+    assert.equal(a.stats.armorPct,10);
+    click54(ctx,"tab-hero",{idx:1});
+    assert(modal.innerHTML.includes("Radar de classe Tanque"));assert.equal(g.modals.rdDraft[2],10);
+    g.modals.close();
+    console.log("OK | Comparação de classe, afinidades de 25%, eixos de suporte, troca de herói e mimetismo");
+  }
+  {
+    const h=new w.Hero("tyler",200,200,false);
+    h.level=100;h.skills.training=[0,0,100,0,0,0,0,0];h.skills.unlocked=["f_pele","f_vigor"];
+    h.recalcStats();assert.equal(h.stats.armorPct,34.25);
+    for(const [slot,id] of Object.entries({helmet:"boss_coroa_barao",armor:"trophy_corsairBoss_armor",boots:"inn_4_boots",vestes:"trophy_dhampirBoss_vestes"})){
+      const it=I.createItemInstance(id,5);assert(I.canHeroEquipItem(h.id,it));h.equip[slot]=it;
+    }
+    const hp=h.hp;
+    h.skills.training[2]=40;h.recalcStats();assert(h.stats.armorPct<55);
+    h.skills.training[2]=48;h.recalcStats();assert.equal(h.stats.armorPct,55);assert(h.stats.armorLife>0);
+    assert.equal(h.hp,hp);
+    const helm=I.createItemInstance("helm_ferro",2),copy=JSON.parse(JSON.stringify(helm));
+    for(let i=0;i<3;i++)assert.equal(I.itemScaledStats(helm).armorPct,2.7);
+    assert(I.itemFunctionText(helm).includes("2,7%"));assert.deepEqual(JSON.parse(JSON.stringify(helm)),copy);
+    console.log("OK | Armadura · teto difícil com equipamento inicial e alcançável com quatro peças avançadas, sem duplicar reduções");
+  }
+  const host=gameContext(),guest=gameContext(),net=host.g.netCoop,client=guest.g.netCoop;
+  try{
+    host.g.selectedHeroId="dravok";host.g.startNewRun();
+    await net.createRoom({isPublic:false});await until(()=>net.status==="playing","sala de classes");
+    client.setMyHero("dravok2");await client.joinRoom(net.roomCode);await until(()=>client.status==="playing","Dravok em P2");
+    const [lead,partner]=host.g.heroes;
+    assert.equal(P.profile(lead).name,"Híbrido");assert.equal(P.profile(partner).name,"Assassino");
+    partner.gainXp(4000,host.g);net.tick(.11);
+    await until(()=>guest.g.heroes[1]?.equip?.weapons?.[1]?.templateId==="start_dravok2_1","kit no convidado");
+    const remote=guest.g.heroes[1];
+    assert.equal(remote.stats.armorPct,6);
+    guest.w.Arsenal.apply(guest.g,1,{training:[0,8,0,0,0,0,0,0],previous:blank().join(),baseClass:"tank"});
+    await until(()=>partner.skills.training?.[1]===8,"PA de classe");
+    net.tick(.11);await until(()=>remote.skills.training?.[1]===8,"sincronizar afinidade");
+    assert.equal(guest.w.Progression.profile(remote).name,"Assassino");
+    assert.equal(remote.stats.atk,partner.stats.atk);assert.equal(remote.stats.speed,partner.stats.speed);
+  }finally{client.leaveRoom(true,true);net.leaveRoom(true,true);}
+  console.log("OK | Classe online · Baltazar e Dravok distintos, kit e afinidades de P2 conforme o personagem");
+}
+
 async function run(){
+  await classes528();
   bossEvolution5270();
   await radar526();
   await baltazar525();
