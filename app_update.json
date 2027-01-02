@@ -1,14 +1,14 @@
 {
   "repo": "ChristianChas323/eldoria-velhos-tempos",
-  "versionCode": 58,
-  "versionName": "5.26.0",
+  "versionCode": 59,
+  "versionName": "5.27.0",
   "minNativeVersionCode": 51,
-  "notes": "Radar de atributos, pontos por nível, conversões e inimigos com progressão pelos quatro setores.",
+  "notes": "Eldoria 5.27.0: App Mobile instalável, novo ícone e atualizações automáticas via GitHub.",
   "pagesBaseUrl": "https://christianchas323.github.io/eldoria-velhos-tempos/",
   "rawBaseUrl": "https://raw.githubusercontent.com/ChristianChas323/eldoria-velhos-tempos/main/",
   "apkUrl": "https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk",
   "totalFiles": 77,
-  "totalBytes": 41321523,
+  "totalBytes": 41356018,
   "files": {
     "apple-touch-icon.png": {
       "sha256": "ffad737b56adfcd526b9be913ae19d9ac962f13a40d681b413544bc76ec6d067",
@@ -55,11 +55,11 @@
       "size": 299240
     },
     "index.html": {
-      "sha256": "25baefcd1593a75fdae338e5df61c9875615a520152f899f6e174cbcad13a359",
-      "size": 7542970
+      "sha256": "1122c13db6dd7da4f170623184721e20dcd56dd24387f7d29ac87432cac07900",
+      "size": 7577465
     },
     "manifest.webmanifest": {
-      "sha256": "0a70a55308d6ed1ebcd7e36f5f4699c023041777fbbdfe9b6c1595b67e26ee5a",
+      "sha256": "2dc32b34256f2513f69550dfa737eaacf6854baffde3843ddc531185b80562c8",
       "size": 1637
     },
     "media/abismo.mp3": {

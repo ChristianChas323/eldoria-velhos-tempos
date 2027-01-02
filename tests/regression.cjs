@@ -1130,8 +1130,8 @@ function duels430(){
     assert(!e.alive&&got.size>=3,name);totals.push(total);
     if(i%2)assert(total>totals[i-1]);
   }
-  assert.equal(kit.size,19);
-  console.log("OK | seis encontros, 14 barras, 19 técnicas, chefes finais mais fortes, avisos sincronizados e recompensa só na vitória");
+  assert.equal(kit.size,20);
+  console.log("OK | seis encontros, 14 barras, 20 técnicas, chefes finais mais fortes, avisos sincronizados e recompensa só na vitória");
 }
 
 function fissures430(){
@@ -1662,8 +1662,8 @@ function admAndMinimap480(){
   assert(T.teleportRoom(g,"city"));assert.equal(g.modals.openType,"city");
   assert(T.teleportRoom(g,"fauno"));assert(g.maze&&g.maze.intro===0);
 
-  // Minimap always renders during Fauno and switches to FARO when rat.scan > 0
-  const checkHud=(labelWanted,heroObj)=>{
+  // Minimap stays hidden during Fauno unless hint (m.hint > 0) or FARO (rat.scan > 0) is active
+  const checkHud=(labelWanted,heroObj,expectSeen=true)=>{
     let seen=false,depth=0;const noop=()=>{},grad=()=>({addColorStop:noop});
     const ctx=new Proxy({
       save(){depth++},restore(){depth--},createRadialGradient:grad,createLinearGradient:grad,
@@ -1672,12 +1672,16 @@ function admAndMinimap480(){
     const prev=g.heroes[0];g.heroes[0]=heroObj;
     F.render(g,ctx);
     g.heroes[0]=prev;
-    assert(seen,`expected HUD label ${labelWanted}`);
+    assert.equal(seen,expectSeen,`expected HUD label ${labelWanted} visible=${expectSeen}`);
     assert.equal(depth,0,"unbalanced canvas save/restore");
   };
-  checkHud("MINIMAPA",h);
+  g.maze.hint=0;
+  checkHud("MINIMAPA",h,false);
+  g.maze.hint=3.5;
+  checkHud("MINIMAPA",h,true);
+  g.maze.hint=0;
   const ratHero=new w.Hero("dravok",h.x,h.y,false);ratHero.rat={hp:100,cd:0,scan:5,under:0,step:0};
-  checkHud("FARO",ratHero);
+  checkHud("FARO",ratHero,true);
 
   // Safe UI rendering for ADM (skills, equip, tavern annex, codex, DragonInn)
   g.maze=null;g.modals.skillTab="personal";g.modals.skillHeroIdx=0;assert(g.modals._renderSkills().includes("ADM"));
@@ -2457,7 +2461,7 @@ function faunoEscalation4100(){
     g.faunFloor=6;g.faunSeed=4242;
     const m=w.Fauno.enter(g);m.intro=0;m.open=0;
     key("KeyF");g.update(.02);g.input.endFrame();key("KeyF",false);
-    assert(m.hint>5.9&&m.hint<=6&&m.cooldown>119.9&&m.cooldown<=120,"hint must be 6s/120s cd");
+    assert(m.hint>3.9&&m.hint<=4&&m.cooldown>119.9&&m.cooldown<=120,"hint must be 4s/120s cd");
     // Cooldown persists across save/restore
     const packed=m.pack(true),reloaded=new F.Maze(m.seed).read(packed);
     assert(reloaded.cooldown>119.8&&reloaded.cooldown<=120,"cooldown must persist on save/restore");
@@ -2471,7 +2475,7 @@ function faunoEscalation4100(){
     w.Fauno.hint(g,61);
     assert.equal(m.cooldown,0);
     key("KeyF");w.Fauno.hint(g,.02);g.input.endFrame();key("KeyF",false);
-    assert(m.hint>5.9&&m.cooldown>119.9,"clue must re-enable after 2 minutes");
+    assert(m.hint>3.9&&m.cooldown>119.9,"clue must re-enable after 2 minutes");
     // Place hero near cage 0 with mock prisoner sheet and verify cage + medallion drawImage
     const pSheet={tag:"prisoners"};
     g.sprites={...g.sprites,prisioneiros:pSheet};
@@ -6115,7 +6119,220 @@ async function radar526(){
   console.log("OK | Atributos online · confirmação no anfitrião, orçamento, privacidade de P1, sincronização de P2 e dos inimigos");
 }
 
+function bossEvolution5270(){
+  const {g,w,key}=start(25);
+  const F=w.Fights;
+  const h=g.heroes[0];
+  g.heroes[1].hidden=true;
+  g.enemies=[];
+
+  // 1. Tirano Glacial (iceBoss, 25F): faster stats, frostRain slows even coldResist, 4 escalating hailstorm thresholds
+  assert.equal(w.ENEMY_DEFS.iceBoss.speed,68);
+  assert.equal(w.ENEMY_DEFS.iceBoss.windup,0.36);
+  assert.equal(w.ENEMY_DEFS.iceBoss.cd,1.18);
+  g._spawnWave(g.zones[0],0);
+  const ice=g.enemies[0];
+  assert.equal(ice.type,"iceBoss");
+  ice.duel.cd=0;ice.state="walk";h.x=ice.x-80;h.y=ice.y;h.invuln=0;h.shieldOrbs=0;h.stats.dodgePct=0;
+  h.stats.coldResist=true;h.stats.maxHp=h.hp=2000;h.stats.armorPct=55;h.stats.elemResistPct=40;h.level=25;
+  F.tick(ice,0.03,g);
+  assert.equal(ice.duel.cast.id,"frostRain","iceBoss opener must be frostRain");
+  for(let k=0;k<45;k++)F.tick(ice,0.04,g);
+  assert(h.coldChill>0&&h.frostSlowTimer>0,"frostRain must apply coldChill and frostSlowTimer even with coldResist");
+  // Reset hero HP and verify 4 escalating hailstorm thresholds (80/60/40/20%)
+  const counts=[],intervals=[],bursts=[];
+  ice.hp=ice.maxHp;ice.duel.cast=null;ice.duel.change=0;ice.duel.nextThresh=0.80;ice.duel.threshTier=0;ice._burstDmg=0;
+  for(let tier=1;tier<=4;tier++){
+    const targetHp=Math.ceil(ice.maxHp*[0.80,0.60,0.40,0.20][tier-1]);
+    // Hit with realistic high burst (below 500k bypass) to clamp at threshold
+    ice.hp=Math.min(ice.maxHp,targetHp+500);
+    ice.duel.cast=null;ice._burstDmg=0;
+    // Deal several capped hits until threshold triggers
+    for(let hit=0;hit<12&&ice.duel.threshTier<tier;hit++){
+      g.damageEnemy(ice,2000,h,{});
+    }
+    assert.equal(ice.duel.threshTier,tier,`iceBoss threshold tier ${tier}`);
+    assert.equal(ice.hp,targetHp,`iceBoss clamped at ${targetHp}`);
+    assert(F.shield(ice),"iceBoss must be IMUNE during hailstorm");
+    assert.equal(ice.duel.cast.id,"hailstorm");
+    assert.equal(ice.duel.cast.invuln,true);
+    assert.equal(ice.duel.cast.tier,tier);
+    counts.push(ice.duel.cast.track.count);
+    intervals.push(ice.duel.cast.track.interval);
+    bursts.push(ice.duel.cast.track.burst||1);
+    const packed=JSON.parse(JSON.stringify(F.pack(ice)));
+    const unpacked=F.unpack(packed);
+    assert.equal(unpacked.cast.invuln,true);
+    assert.equal(unpacked.cast.tier,tier);
+    // Finish hailstorm cast before next threshold
+    ice.duel.cast=null;
+  }
+  for(let i=1;i<4;i++){
+    assert(counts[i]>counts[i-1],`hailstorm count escalates ${counts}`);
+    assert(intervals[i]<intervals[i-1],`hailstorm interval decreases ${intervals}`);
+  }
+  assert(bursts[3]>bursts[0],`hailstorm burst escalates ${bursts}`);
+
+  // 2. All other 7 duel bosses trigger unique invulnerable 20% HP thresholds & escalate on tier 2
+  const otherBosses=[
+    [5,"irkBoss","bloodStorm"],
+    [10,"boss","cinderCataclysm"],
+    [15,"guardBoss","royalBarrage"],
+    [20,"baronBoss","crimsonDeluge"],
+    [30,"dwarfBoss","maskTempest"],
+    [35,"krakenBoss","abyssDeluge"],
+    [40,"corsairBoss","phantomArmada"],
+  ];
+  for(const [fl,type,moveId] of otherBosses){
+    g.loadFloor(fl);g.enemies=[];g._spawnWave(g.zones[0],0);
+    const b=g.enemies[0];
+    assert.equal(b.type,type);
+    b.duel.change=0;b.duel.cast=null;b.hp=Math.ceil(b.maxHp*0.80)+200;b._burstDmg=0;
+    for(let hit=0;hit<10&&b.duel.threshTier<1;hit++)g.damageEnemy(b,2000,h,{});
+    assert.equal(b.duel.threshTier,1,`${type} tier 1`);
+    assert(F.shield(b),`${type} shield active on threshold 1`);
+    assert.equal(b.duel.cast.id,moveId,`${type} move id`);
+    b.duel.cast=null;b.hp=Math.ceil(b.maxHp*0.60)+200;b._burstDmg=0;
+    for(let hit=0;hit<10&&b.duel.threshTier<2;hit++)g.damageEnemy(b,2000,h,{});
+    assert.equal(b.duel.threshTier,2,`${type} tier 2`);
+    assert.equal(b.duel.cast.tier,2,`${type} cast tier 2`);
+  }
+
+  // 3. Anti-burst (mage delete prevention), anti-tank (~2000 HP), and hero level damage scaling
+  g.loadFloor(10);g.enemies=[];
+  const mal=g.spawnEnemy("boss",400,210);
+  mal.maxHp=mal.hp=10000;mal.duel.base=10000;mal.duel.nextThresh=0.10;mal.duel.cast=null;mal.duel.change=0;mal._burstDmg=0;
+  const h0=mal.hp;
+  g.damageEnemy(mal,4000,h,{});
+  const firstHit=h0-mal.hp;
+  assert(firstHit<=1200,`single hit hard-capped <=12% maxHp (got ${firstHit})`);
+  const prevHp=mal.hp;
+  g.damageEnemy(mal,4000,h,{});
+  const secondHit=prevHp-mal.hp;
+  mal._burstDmg=mal.maxHp*0.45;
+  const thirdBefore=mal.hp;
+  g.damageEnemy(mal,4000,h,{});
+  const thirdHit=thirdBefore-mal.hp;
+  assert(thirdHit<firstHit,`adaptive burst ward reduces sustained burst (${thirdHit} < ${firstHit})`);
+  assert(secondHit<=1200);
+
+  const tank=new w.Hero("dravok",200,210,false);
+  tank.stats.maxHp=tank.hp=2000;tank.stats.armorPct=55;tank.stats.elemResistPct=40;tank.stats.dodgePct=0;tank.level=25;
+  tank.invuln=0;tank.shieldOrbs=0;
+  const bp25=F.bossDamagePayload(mal,g,40,tank,{heavy:true});
+  tank.takeDamage(bp25.dmg,mal.x,g,true,bp25.hitOpts);
+  const tankDmg=2000-tank.hp;
+  assert(tankDmg>=250,`2000-HP tank must take meaningful boss damage (got ${tankDmg})`);
+  const lowHero=new w.Hero("dravok",200,210,false);
+  lowHero.stats.maxHp=lowHero.hp=2000;lowHero.stats.armorPct=55;lowHero.stats.elemResistPct=40;lowHero.level=1;
+  const bp1=F.bossDamagePayload(mal,g,40,lowHero,{heavy:true});
+  assert(bp25.dmg>bp1.dmg,`level 25 boss payload (${bp25.dmg}) > level 1 (${bp1.dmg})`);
+
+  // 4. O Condenado: sector adaptation S1 < S2 < S3 < S4, new abilities, 20% shield, 20s pacifist preserved
+  const cStats=[];
+  for(const fl of [3,13,23,33]){
+    g.loadFloor(fl);g.enemies=[];
+    const c=g.spawnEnemy("condemnedBoss",420,210);
+    assert.equal(c.bossHpMult,undefined,"condemnedBoss must not get bossHpMult");
+    assert.equal(c.adaptedSector,Math.ceil(fl/10));
+    cStats.push({hp:c.maxHp,dmg:c.dmg,lvl:c.level,c});
+  }
+  for(let i=1;i<4;i++){
+    assert(cStats[i].hp>cStats[i-1].hp,"condemned HP increases per sector");
+    assert(cStats[i].dmg>cStats[i-1].dmg,"condemned dmg increases per sector");
+    assert(cStats[i].lvl>cStats[i-1].lvl,"condemned level increases per sector");
+  }
+  g.loadFloor(23);g.enemies=[];
+  const cond=g.spawnEnemy("condemnedBoss",360,210);
+  cond.introTimer=0;cond.wasHitByPlayer=true;cond.crossCd=0;cond.blinkCd=0;cond.sectorSkillCd=0;h.x=260;h.y=210;
+  cond.update(0.05,g);
+  const labels=cond.zones.map(z=>z.label);
+  assert(labels.includes("CRUZ!"),"Condemned must cast CRUZ!");
+  assert(labels.includes("ASAS!"),"Condemned must cast ASAS!");
+  assert(labels.some(l=>l.includes("S3")),"Condemned S3 must cast S3 skill");
+  cond.hp=Math.ceil(cond.maxHp*0.80)+200;cond._burstDmg=0;
+  for(let hit=0;hit<10&&cond.threshTier<1;hit++)g.damageEnemy(cond,2000,h,{});
+  assert.equal(cond.threshTier,1);
+  assert(F.shield(cond),"Condemned must be IMUNE during Sentença");
+  // Pacifist 20s exit still works when untouched
+  g.condemnedPeace=false;g.condemnedTouched=false;g.condemnedCurseActive=false;
+  const pac=g.spawnEnemy("condemnedBoss",360,210);
+  pac.introTimer=0;pac.pacificTimer=19.97;pac.update(0.04,g);pac.update(1.5,g);
+  assert.equal(g.condemnedPeace,true);
+
+  // 5. Fauno minimap hidden by default, shown only during 4s [F] clue, then hidden again
+  g.loadFloor(6);g.faunFloor=6;g.faunSeed=777;g.condemnedPeace=false;
+  const m=w.Fauno.enter(g);m.intro=0;m.open=0;m.hint=0;m.cooldown=0;
+  const hasMinimap=()=>{
+    let seen=false,noop=()=>{},grad=()=>({addColorStop:noop});
+    const ctx=new Proxy({save:noop,restore:noop,createRadialGradient:grad,createLinearGradient:grad,fillText(s){if(String(s).includes("MINIMAPA"))seen=true;}},{get:(o,k)=>o[k]??noop});
+    w.Fauno.render(g,ctx);return seen;
+  };
+  assert.equal(hasMinimap(),false,"Fauno minimap hidden when m.hint === 0");
+  key("KeyF");w.Fauno.hint(g,0.02);g.input.endFrame();key("KeyF",false);
+  assert(m.hint>3.9&&m.hint<=4&&m.cooldown>119.9,"Fauno hint lasts 4s with 120s cd");
+  assert.equal(hasMinimap(),true,"Fauno minimap visible while clue is active");
+  w.Fauno.hint(g,4.1);
+  assert.equal(m.hint,0);
+  assert.equal(hasMinimap(),false,"Fauno minimap hides again when clue expires");
+  g.maze=null;
+
+  // 6. Anomalies scale HP, level, dmg, speed, antiTank, and tear count by sector + glitch shield at 50%
+  const aStats=[];
+  for(const fl of [4,14,24,34]){
+    g.loadFloor(fl);g.enemies=[];
+    g.anomalyDirector.defeatedTotal=0;
+    const ab=g.spawnEnemy("anomalyBoss",360,210);
+    assert.equal(ab.bossHpMult,undefined,"anomalyBoss must not get bossHpMult");
+    assert.equal(ab.anomalySectorMult,Math.ceil(fl/10)+0.5);
+    ab.emergence=0;ab.tearCd=0;ab.update(0.02,g);
+    aStats.push({hp:ab.maxHp,dmg:ab.dmg,lvl:ab.level,spd:ab.spdMult,tears:ab.tears.length,ab});
+  }
+  for(let i=1;i<4;i++){
+    assert(aStats[i].hp>aStats[i-1].hp,"anomaly HP grows per sector");
+    assert(aStats[i].dmg>aStats[i-1].dmg,"anomaly dmg grows per sector");
+    assert(aStats[i].lvl>aStats[i-1].lvl,"anomaly level grows per sector");
+    assert(aStats[i].spd>aStats[i-1].spd,"anomaly speed grows per sector");
+  }
+  assert(aStats[2].tears>=2&&aStats[3].tears>=3,"anomaly vertical tears scale in S3/S4");
+  const ab3=aStats[2].ab;ab3.hp=Math.ceil(ab3.maxHp*0.50)+100;ab3._burstDmg=0;
+  for(let hit=0;hit<10&&!(ab3.bossShieldTimer>0);hit++)g.damageEnemy(ab3,2000,h,{});
+  assert(ab3.bossShieldTimer>0&&F.shield(ab3),"anomaly triggers IMUNE glitch shield at 50% HP");
+
+  // 7. Noctoris anomaly drops: 8 items with zero maxMana/manaRegen + 2 unique 0 MP active artifacts working at energy=0
+  const I=w.ItemSystem,seen=new Set(),drops=[];
+  for(let n=0;n<8;n++){
+    const it=I.rollAnomalyArtifact("noctoris",seen);
+    assert(it,`Noctoris anomaly drop ${n}`);
+    assert(!it.stats.maxMana&&!it.stats.manaRegen,`Noctoris drop ${it.templateId} must have zero wasted mana stats`);
+    seen.add(it.templateId);drops.push(it);
+  }
+  assert.equal(drops[0].templateId,"art_anom_noctoris");
+  assert.equal(drops[1].templateId,"anom_noctoris_seal");
+  assert.equal(drops[0].activeSkill.mana,0);
+  assert.equal(drops[1].activeSkill.mana,0);
+  const bNoct=I.createItemInstance("boss_noctoris",0),cNoct=I.createItemInstance("core_noctoris",0);
+  assert(!bNoct.stats.maxMana&&!bNoct.stats.manaRegen&&!cNoct.stats.maxMana&&!cNoct.stats.manaRegen);
+  g.loadFloor(10);g.selectedHeroId="noctoris";g.startNewRun();g.enemies=[];
+  const noct=g.heroes[0];
+  noct.equip.artifacts=[drops[0],drops[1],null];noct.recalcStats();
+  assert.equal(noct.getSkillSlotMeta("art").cost,0);
+  assert.equal(noct.getSkillSlotMeta("art2").cost,0);
+  const foe=g.spawnEnemy("skeleton",noct.x+50,noct.y);foe.maxHp=foe.hp=5000;
+  noct.energy=0;noct.runes=[];noct.spell={x:noct.x+20,y:noct.y,dx:1,dy:0,stack:[0],held:false,life:1,power:1};
+  assert(noct.tryArtifactSkill(g,0),"eclipseRuneNova fires at 0 MP");
+  assert(noct.runes.length>=2,"eclipseRuneNova inscribes +2 runes");
+  assert(foe.hp<5000,"eclipseRuneNova deals damage");
+  const hpAfterFirst=foe.hp;
+  assert(noct.tryArtifactSkill(g,1),"lunarRiftSeal fires at 0 MP");
+  assert(foe.hp<hpAfterFirst&&foe.slowTimer>0,"lunarRiftSeal deals damage and slows");
+  assert(noct.spell.power>1.2,"lunarRiftSeal amplifies active spell");
+
+  console.log("OK | 5.27.0: Tirano Glacial (Chuva Gélida/Granizo 4 fases), 8 chefes 20% IMUNE, anti-burst/anti-tank/nível, Condenado S1-S4, minimapa Fauno 4s, Anomalias S1-S4 e Noctoris 0 MP");
+}
+
 async function run(){
+  bossEvolution5270();
   await radar526();
   await baltazar525();
   bossHpScaling5240();

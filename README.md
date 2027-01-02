@@ -1,14 +1,25 @@
-# Eldoria • Velhos Tempos 5.26.0
+# Eldoria • Velhos Tempos 5.27.0
 
-## [▶ Jogar Eldoria 5.26.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.26.0) · [📲 Baixar App Android (.APK)](https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk)
+## [▶ Jogar Eldoria 5.27.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.27.0) · [📲 Baixar App Android (.APK)](https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem quatro setores com dez andares cada (40/100 andares).
 
 - **App Android oficial (.APK):** baixe direto pelo [GitHub Releases](https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk) — atualizações futuras chegam automaticamente pelo GitHub sem precisar reinstalar o aplicativo (sincronização delta por SHA-256 + modo offline completo).
 - **iPhone / iPad ou PWA no navegador:** toque em **📲 Instalar** no topo da página para abrir a **Central do App**. No Safari (iOS), escolha **Compartilhar → Adicionar à Tela de Início**; no Chrome/Edge (Android/PC), use **Instalar Agora**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v5.26.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v5.27.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## Chefes Anti-Burst/Anti-Tanque, Condenado Adaptativo, Tirano Glacial, Minimapa de Fauno, Anomalias e Noctoris · 5.27.0
+
+**2 de janeiro de 2027** · Grande evolução no desafio de chefes, Anomalias, Labirinto de Fauno e recompensas do Noctoris (preservando integralmente Baltazar/Obsidiana da `5.25.0` e o Radar/PA/Progressão 1–100 da `5.26.0`):
+
+- **Chefes contra tanques (~2000 PV) e magos de explosão:** todo golpe de chefe agora escala dano pelo nível do herói e do chefe na curva 1–100 e aplica `armorPiercePct` + `% PV máximo` progressivo via `Fights.bossDamagePayload`. No lado defensivo, todos os chefes ganham **soft/hard cap por golpe** e **Barreira Adaptativa** contra rajadas multi-hit em `damageEnemy`, impedindo que sejam apagados em segundos.
+- **Tirano Glacial (`25F`) e limiares invulneráveis de 20% PV em todos os 8 chefes:** o Tirano Glacial está mais rápido (`speed: 68`, `windup: 0.36`, `cd: 1.18`), ganhou **Chuva Gélida** (lentidão intensa em área que desacelera até heróis com `coldResist` via `frostSlowTimer`) e **Chuva de Granizo** invulnerável a cada 20% de PV (80%, 60%, 40%, 20%), crescendo em frequência e quantidade a cada fase. Os demais 7 chefes (`Irk`, `Malakor`, `Capitão Corrupto`, `Barão Sanguinário`, `Rendall`, `Leviatã das Portas` e `Corsário Distorcido`) também ganham contra-ataques invulneráveis exclusivos a cada 20% de PV.
+- **O Condenado (`condemnedBoss`) evoluído e adaptativo por setor:** atributos reforçados, novas habilidades (`CRUZ!`, `ASAS!`) e kit exclusivo que se adapta ao setor onde aparece (**S1 Sombras**, **S2 Carmesim**, **S3 Abismo**, **S4+ Fenda**), incluindo **Sentença** invulnerável a cada 20% de PV e aparição amaldiçoada nos andares 33 e 38. A rota secreta pacífica de 20s foi preservada.
+- **Labirinto de Fauno — minimapa sob demanda:** o minimapa agora fica oculto por padrão e aparece apenas enquanto a pista `[F]` (ou o **Faro** do rato) estiver ativa. A pista foi encurtada de **6s para 4s**, mantendo a recarga de 2 minutos.
+- **Anomalias escalando como chefes:** `AnomalyBoss` agora escala **PV** (`sec + 0.5×` + bônus por abates), **nível** (curva 1–100), **dano**, **velocidade**, **anti-tanque**, **cadência** e **quantidade de fendas verticais** por setor, além de ativar **Fase Glitch** imune aos 50% de PV (e 25% no Setor 3+).
+- **Drops de Anomalia do Noctoris refeitos (zero mana desperdiçada):** `boss_noctoris`, `core_noctoris` e todas as **8 relíquias da Anomalia** para Noctoris tiveram `maxMana`/`manaRegen` removidos em favor de ataque, crítico, poder elemental, velocidade, esquiva, recarga e execução. Os 2 primeiros drops garantidos agora são artefatos únicos ativos de **`0 MP`**: **Astrolábio do Eclipse Rúnico** (`[Q]` *Eclipse Rúnico*) e **Selo Lunar da Ruptura** (`[Q/5/6]` *Lanças da Lua Negra*).
 
 ## Atributos e progressão · 5.26.0
 
