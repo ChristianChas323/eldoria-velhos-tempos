@@ -1,14 +1,23 @@
-# Eldoria • Velhos Tempos 5.24.0
+# Eldoria • Velhos Tempos 5.25.0
 
-## [▶ Jogar Eldoria 5.24.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.24.0) · [📲 Baixar App Android (.APK)](https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk)
+## [▶ Jogar Eldoria 5.25.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.25.0) · [📲 Baixar App Android (.APK)](https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem quatro setores com dez andares cada (40/100 andares).
 
 - **App Android oficial (.APK):** baixe direto pelo [GitHub Releases](https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk) — atualizações futuras chegam automaticamente pelo GitHub sem precisar reinstalar o aplicativo (sincronização delta por SHA-256 + modo offline completo).
 - **iPhone / iPad ou PWA no navegador:** toque em **📲 Instalar** no topo da página para abrir a **Central do App**. No Safari (iOS), escolha **Compartilhar → Adicionar à Tela de Início**; no Chrome/Edge (Android/PC), use **Instalar Agora**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v5.24.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v5.25.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## Baltazar Grayskin · 5.25.0
+
+Na seleção de personagens, escolha **Clássico** ou **Obsidiana** pelos retratos ou pela tecla **G**. No modo online, escolha o visual na sala. O jogo guarda a preferência no dispositivo e mantém a skin da partida ao carregar o progresso.
+
+- **Clássico** preserva o machado, o escudo e as asas vermelhas do dragão. **Obsidiana** traz uma katana, capa longa e um dragão de asas negras com escamas em brasa.
+- Cada visual tem oito quadros de caminhada, novos gestos de combate e retratos expressivos. As asas continuam disponíveis em **H**.
+- Quando um dos três golpes básicos, o mergulho ou as garras do dragão derrubam uma criatura, o espírito de fogo marca a derrota. Você pode continuar agindo durante a finalização. O efeito é visual e mantém o dano, a cadência e os espólios originais.
+- Deixe Baltazar parado em segurança. Aos **5 s** ele faz um ritual e conversa com os ancestrais. Aos **14 s** ele segura a garganta, resiste à transformação em dhampiro e volta ao normal. As cenas se alternam e cedem aos comandos do jogador.
 
 ## Vida dos Chefes Multiplicada por Setor · 5.24.0
 

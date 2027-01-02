@@ -5882,7 +5882,130 @@ function bossHpScaling5240(){
   console.log("OK | 5.24.0: Vida dos chefes multiplicada por setor (F5..F40: ×1.5, ×2.0, ×2.5, ×3.0, ×3.5, ×4.0, ×4.5, ×5.0), barras/Abismo/resume, idempotência e Codex");
 }
 
+async function baltazar525(){
+  const {g,w,key}=gameContext(),B=w.Baltazar;
+  const sw=fs.readFileSync("sw.js","utf8"),ota=JSON.parse(fs.readFileSync("app_update.json","utf8"));
+  for(const id of ["baltazarPoses","baltazarFaces","baltazarSpirits"]){
+    const url=w.ELDORIA_ASSETS[id],path=url.split("?")[0],bytes=fs.readFileSync(path);
+    assert(sw.includes("./"+url));assert.equal(bytes.length,ota.files[path].size);
+    assert.equal(bytes.toString("ascii",8,12),"WEBP");
+    assert.equal(require("node:crypto").createHash("sha256").update(bytes).digest("hex"),ota.files[path].sha256);
+  }
+  g._setState("SELECT");g._selectRosterHero("dravok");
+  assert.equal(g.baltazarSkin,"classic");
+  key("KeyG");g.update(.016);g.input.endFrame();key("KeyG",false);
+  assert.equal(g.baltazarSkin,"obsidian");
+  g._handleCanvasClick(46,165);assert.equal(g.baltazarSkin,"classic");
+  g._handleCanvasClick(133,165);assert.equal(B.preference(),"obsidian");
+  g.soloNoAlly=true;g.startNewRun();assert.equal(g.heroes[0].baltazar.skin,"obsidian");
+  const data=JSON.parse(JSON.stringify(g._buildSaveDataObject())),re=gameContext().g,old=gameContext().g;
+  assert(re.loadSavedRun(data));assert.equal(re.heroes[0].baltazar.skin,"obsidian");
+  delete data.heroes[0].baltazarSkin;
+  assert(old.loadSavedRun(data));assert.equal(old.heroes[0].baltazar.skin,"classic");
+  assert(!arena460("dravok2").h.baltazar);
+  console.log("OK | Baltazar · skins, atalhos, retratos, cache, salvamento, partida anterior e Dravok separado");
+  for(const skin of ["classic","obsidian"]){
+    const {w,g,h,key,step,spawn}=arena460("dravok"),B=w.Baltazar;
+    B.init(h,skin);g.currentZoneIdx=g.zones.length;
+    g.dhampirSpawnTimer=g.dhampiraSpawnTimer=100;
+    const sprites={baltazarPoses:{},baltazarFaces:{},baltazarSpirits:{},dravok:{}};
+    const calls=[],n=()=>B.frame(h,g.time,w.SoulArts.pose(h));
+    g.ctx.measureText=t=>({width:t.length*4});
+    g.ctx.createRadialGradient=()=>({addColorStop(){}});
+    g.ctx.drawImage=(...a)=>calls.push(a);
+    const paint=()=>{
+      calls.length=0;h.draw(g.ctx,0,sprites,g.time,true,false);
+      const c=calls.find(a=>a[0]===sprites.baltazarPoses),row=skin==="obsidian"?6:0;
+      if(h.dragonTimer>0)return assert(calls.some(a=>a[0]===sprites.baltazarSpirits&&a[2]<896));
+      assert(c);assert.equal(c[1],n()%8*192);assert.equal(c[2],(row+(n()>>3))*192);
+    };
+    const advance=(k=1)=>step(k,1/60);
+    key("KeyD");const walk=new Set();
+    for(let i=0;i<47;i++){advance();walk.add(n());paint();}
+    assert.deepEqual([...walk].sort(),[0,1,2,3,4,5,6,7]);
+    key("KeyD",false);advance(3);
+    const before=[h.x,h.y,h.hp,h.energy,g.gold,g.heroes.length,g.enemies.length];
+    const frames=new Set(),fx=new Set();
+    for(let j=0;j<1277;j++){
+      advance();const a=B.rest(h);
+      if(j<290)assert(!a);
+      if(!a)continue;
+      paint();frames.add(n());
+      for(const c of calls)if(c[0]===sprites.baltazarSpirits)fx.add(c[2]/224);
+    }
+    for(let j=32;j<=47;j++)assert(frames.has(j),"repouso "+j);
+    assert.deepEqual([...fx].sort(),[4,5,6]);
+    assert.deepEqual([h.x,h.y,h.hp,h.energy,g.gold,g.heroes.length,g.enemies.length],before);
+    assert(!B.rest(h));
+    h.still=h.baltazar.idle=16.5;key("KeyA");advance();key("KeyA",false);
+    assert(!B.rest(h)&&n()<8);advance();
+    h.still=h.baltazar.idle=7;const e=spawn(43);advance();assert(!B.rest(h));
+    for(let j=1;j<=3;j++){
+      Object.assign(h,{x:e.x-43,y:e.y,facing:1,attackCooldown:0});
+      assert(h.tryAttack(g));assert.equal(h.basicStrike.step,j);
+      assert.equal(h.stateTimer,j===3 ? .38 : .3);
+      const seen=new Set(),hp=e.hp;
+      for(let i=0;i<28;i++){seen.add(n());advance();assert(!h.baltazar.finish);}
+      assert(e.hp<hp);
+      assert(seen.size>=4,"gestos do golpe "+j);
+    }
+    g.damageEnemy(e,100000,h,{burn:true});assert(!e.alive&&!h.baltazar.finish);
+    const victim=spawn(42),other=spawn(48);victim.hp=other.hp=1;
+    h.attackCooldown=0;assert(h.tryAttack(g));advance(2);
+    assert(!victim.alive&&!other.alive);assert.equal(h.baltazar.finish.marks.length,2);
+    const rewards=[g.gold,g.totalKills,h.hp,h.energy],seen=new Set();
+    const guest=gameContext().g;guest.onlineRole="guest";guest.netCoop.mySlotIdx=0;
+    guest.applyOnlineSnapshot(JSON.parse(JSON.stringify(g.buildOnlineSnapshot([]))));
+    assert.equal(guest.heroes[0].baltazar.finish.marks.length,2);
+    assert.equal(guest.heroes[0].baltazar.skin,skin);
+    for(let j=0;j<55;j++){seen.add(n());paint();advance();}
+    for(let j=28;j<=31;j++)assert(seen.has(j),"finalização "+j);
+    assert(!h.baltazar.finish);
+    assert.deepEqual([g.gold,g.totalKills,h.hp,h.energy],rewards);
+    console.log("OK | Baltazar · "+skin+" · 8 passadas, 16 poses AFK, interrupções, 3 golpes, morte dupla com uma pose e sem recompensa extra");
+  }
+  {
+    const {g,h,spawn,step,key}=arena460("dravok");
+    const boss=g.spawnEnemy("dwarfBoss",h.x+42,h.y);
+    boss.hp=0;g.killEnemy(boss,h,true);
+    assert(boss.alive&&boss.formX&&!h.baltazar.finish);
+    g.enemies.length=0;
+    const a=spawn(25);a.hp=1;
+    h.z=23;h.state="jump";assert(h.tryAttack(g));assert.equal(h.state,"airSlam");
+    step(10);assert(!a.alive&&h.baltazar.finish);
+    key("KeyA");step(2);assert(!h.baltazar.finish.pose);key("KeyA",false);step(60);
+    assert(!h.baltazar.finish);
+    h.rage=100;assert(h.trySuper(g));assert(h.dragonTimer>0&&!h.baltazar.finish);
+    h.attackCooldown=0;
+    const b=spawn(23);b.hp=1;
+    assert(h.tryAttack(g));assert.equal(h.state,"dragonSlash");
+    assert(!b.alive&&h.baltazar.finish?.dragon);
+    g.loadFloor(2);assert(!h.baltazar.finish);
+    console.log("OK | Baltazar · fase intermediária, mergulho, movimento livre, garras de dragão e troca de andar");
+  }
+  const host=gameContext(),guest=gameContext(),aNet=host.g.netCoop,bNet=guest.g.netCoop;
+  try{
+    host.g.selectedHeroId="dravok";host.g.startNewRun();
+    await aNet.createRoom({isPublic:false});await until(()=>aNet.status==="playing","sala de Baltazar");
+    guest.w.Baltazar.choose(guest.g,"obsidian");bNet.setMyHero("dravok");
+    await bNet.joinRoom(aNet.roomCode);await until(()=>bNet.status==="playing","Baltazar em P2");
+    const [p1,p2]=host.g.heroes;
+    assert.equal(p1.baltazar.skin,"classic");assert.equal(p2.baltazar.skin,"obsidian");
+    p2.banterText="Ao combate!";p2.emoteTimer=p2.banterTimer=1;
+    aNet.tick(.12);
+    await until(()=>guest.g.heroes[1]?.emoteTimer>0,"gesto anterior ao ritual");
+    p2.banterTimer=p2.emoteTimer=0;
+    p2.state="idle";p2.still=p2.baltazar.idle=17;p2.z=p2.hitFlash=0;aNet.tick(.1);
+    await until(()=>guest.g.heroes[1]?.baltazar?.idle>=17,"sede de P2");
+    const p=guest.g.heroes[1];
+    assert.equal(p.baltazar.skin,"obsidian");assert(guest.w.Baltazar.rest(p)?.blood);
+    assert.equal(guest.g.heroes[0].baltazar.skin,"classic");
+  }finally{bNet.leaveRoom(true,true);aNet.leaveRoom(true,true);}
+  console.log("OK | Baltazar · dois trajes na mesma sala e transformação parcial de P2 sincronizada");
+}
+
 async function run(){
+  await baltazar525();
   bossHpScaling5240();
   await keysAndCardsHardening5230();
   await mapAndRoomFixes5220();

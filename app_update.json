@@ -1,14 +1,14 @@
 {
   "repo": "ChristianChas323/eldoria-velhos-tempos",
-  "versionCode": 56,
-  "versionName": "5.24.0",
+  "versionCode": 57,
+  "versionName": "5.25.0",
   "minNativeVersionCode": 51,
-  "notes": "Eldoria 5.24.0: App Mobile instalável, novo ícone e atualizações automáticas via GitHub.",
+  "notes": "Baltazar Grayskin ganhou o visual Obsidiana, novos passos e combos, finalizações com ataques básicos e duas cenas em repouso. Escolha a skin na seleção de personagens.",
   "pagesBaseUrl": "https://christianchas323.github.io/eldoria-velhos-tempos/",
   "rawBaseUrl": "https://raw.githubusercontent.com/ChristianChas323/eldoria-velhos-tempos/main/",
   "apkUrl": "https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk",
-  "totalFiles": 74,
-  "totalBytes": 39056106,
+  "totalFiles": 77,
+  "totalBytes": 41292567,
   "files": {
     "apple-touch-icon.png": {
       "sha256": "ffad737b56adfcd526b9be913ae19d9ac962f13a40d681b413544bc76ec6d067",
@@ -55,11 +55,11 @@
       "size": 299240
     },
     "index.html": {
-      "sha256": "06fc84abbe33a945c07c89207fcf5b5c89203f966271ab5ceeaf8c2879081756",
-      "size": 7494367
+      "sha256": "c9616bf2bc2165e10394e1555361388e454c7bd8dc727a8c9feab33beb6a5001",
+      "size": 7514014
     },
     "manifest.webmanifest": {
-      "sha256": "462faeb84c4cfb8c37243adcfd2245107fccb6b90f74d0e42edf92d1844dc32c",
+      "sha256": "7ba5b56ff4a4657d403fa89dab76ca358fa506bc6ac64e10afaf2ff39d7bc71e",
       "size": 1637
     },
     "media/abismo.mp3": {
@@ -77,6 +77,18 @@
     "media/armory_ui.webp": {
       "sha256": "8196616cd1d5dd3c8319f1a3b10eb25b3c20ef43659c8c80bbc717331751789f",
       "size": 55842
+    },
+    "media/baltazar-espiritos.webp": {
+      "sha256": "ede01bf847aa6394e9bc32143265b09d1b8039bfb6bc1df2fa1c2d3174e6518f",
+      "size": 707770
+    },
+    "media/baltazar-poses.webp": {
+      "sha256": "8083d4adf1026a8a79818ffe76819030fcf5c2e647fc9b60dcfe098442c36421",
+      "size": 1390708
+    },
+    "media/baltazar-rostos.webp": {
+      "sha256": "330dc8d0d5f962b756258dd59ea920460c77b7940addfe4e1217af584620539e",
+      "size": 118336
     },
     "media/constelacoes-atributos.webp": {
       "sha256": "ebfbb74fe6f8d8bc2f52d066017171749fd258139eb1d72ec29b687d15dfc4c8",
