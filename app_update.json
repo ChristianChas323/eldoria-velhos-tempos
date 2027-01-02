@@ -1,14 +1,14 @@
 {
   "repo": "ChristianChas323/eldoria-velhos-tempos",
-  "versionCode": 55,
-  "versionName": "5.23.0",
+  "versionCode": 56,
+  "versionName": "5.24.0",
   "minNativeVersionCode": 51,
-  "notes": "Eldoria 5.23.0: App Mobile instalável, novo ícone e atualizações automáticas via GitHub.",
+  "notes": "Eldoria 5.24.0: App Mobile instalável, novo ícone e atualizações automáticas via GitHub.",
   "pagesBaseUrl": "https://christianchas323.github.io/eldoria-velhos-tempos/",
   "rawBaseUrl": "https://raw.githubusercontent.com/ChristianChas323/eldoria-velhos-tempos/main/",
   "apkUrl": "https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk",
   "totalFiles": 74,
-  "totalBytes": 39055029,
+  "totalBytes": 39056106,
   "files": {
     "apple-touch-icon.png": {
       "sha256": "ffad737b56adfcd526b9be913ae19d9ac962f13a40d681b413544bc76ec6d067",
@@ -55,11 +55,11 @@
       "size": 299240
     },
     "index.html": {
-      "sha256": "9f52829634894b9873092d429f832625a39f1239d22c05ee425125c7804f989b",
-      "size": 7493290
+      "sha256": "06fc84abbe33a945c07c89207fcf5b5c89203f966271ab5ceeaf8c2879081756",
+      "size": 7494367
     },
     "manifest.webmanifest": {
-      "sha256": "c3dbbe4ba824986fdc86e0325745c9cc85b2247396b157698b24b6c93cc1e885",
+      "sha256": "462faeb84c4cfb8c37243adcfd2245107fccb6b90f74d0e42edf92d1844dc32c",
       "size": 1637
     },
     "media/abismo.mp3": {

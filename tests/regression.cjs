@@ -5796,7 +5796,94 @@ async function keysAndCardsHardening5230(){
   console.log("OK | 5.23.0: Chaves/cartões blindados (7/7 salas, 20 portas, auto-cura cache/save, alias, auto-collect/hack, fallback/radar, ROOM wipe e sync modal online)");
 }
 
+function bossHpScaling5240(){
+  const {g,w,modal}=start(1);
+  const F=w.Fights;
+  const cases=[
+    [5,"irkBoss",1.5,1.06],
+    [10,"boss",2.0,0.76],
+    [15,"guardBoss",2.5,1.17],
+    [20,"baronBoss",3.0,0.80],
+    [25,"iceBoss",3.5,1.46],
+    [30,"dwarfBoss",4.0,2.0],
+    [35,"krakenBoss",4.5,1.45],
+    [40,"corsairBoss",5.0,1.25],
+  ];
+  for(const [fl,,mult] of cases)assert.equal(F.bossHpMult(fl),mult,`bossHpMult(${fl})`);
+  for(const fl of [1,2,11,26,31])assert.equal(F.bossHpMult(fl),1,`non-boss floor ${fl}`);
+
+  for(const [fl,type,mult,bar2Ratio] of cases){
+    g.loadFloor(fl);g.enemies=[];
+    g._spawnWave(g.zones[0],0);
+    const e=g.enemies[0];
+    assert.equal(e.type,type);
+    const rawBar1=Math.round(w.ENEMY_DEFS[type].maxHp*(1.25+g.floorCfg.scale*0.58));
+    const expectedBar1=Math.round(rawBar1*mult);
+    assert.equal(e.bossHpMult,mult,`${type} bossHpMult`);
+    assert.equal(e.maxHp,expectedBar1,`${type} bar1 maxHp`);
+    assert.equal(e.hp,expectedBar1,`${type} bar1 hp`);
+    assert.equal(e.duel.base,expectedBar1,`${type} duel.base`);
+    // Idempotency
+    F.attach(e,g);
+    assert.equal(e.maxHp,expectedBar1,`${type} attach idempotency`);
+
+    // Escorts on floors 10/20/30/40 must NOT receive bossHpMult
+    for(const other of g.enemies.slice(1)){
+      assert.equal(other.bossHpMult,undefined,`${other.type} escort must not be scaled`);
+    }
+
+    // Multi-bar & Abyss scaling
+    e.duel.change=0;
+    assert(F.next(e,g),`${type} advance to bar 2`);
+    if(type==="dwarfBoss"){
+      assert.equal(e.maxHp,expectedBar1*2,"Rendall X doubles scaled bar1 HP");
+    }else if(type==="krakenBoss"){
+      assert(g.abyss,"krakenBoss enters Abyss on bar 2");
+      const expectedAbyss=Math.round(expectedBar1*1.45);
+      assert.equal(g.abyss.units[0].max,expectedAbyss,"krakenBoss Abyss HP");
+      const saved=w.Abyss.checkpoint(g);
+      w.Abyss.clear(g);g.enemies=[];
+      w.Abyss.resume(g,saved);
+      assert.equal(g.abyss.units[0].max,expectedAbyss,"krakenBoss Abyss resume HP");
+    }else if(type==="corsairBoss"){
+      assert.equal(e.maxHp,Math.round(expectedBar1*bar2Ratio),"corsairBoss bar 2 HP");
+      e.duel.change=0;
+      assert(F.next(e,g),"corsairBoss advance to bar 3");
+      assert.equal(e.maxHp,Math.round(expectedBar1*1.4),"corsairBoss bar 3 HP");
+      e.duel.change=0;
+      assert(F.next(e,g),"corsairBoss enters Abyss from bar 3");
+      const expectedUnit=Math.round(expectedBar1*0.68);
+      assert.equal(g.abyss.units.length,2);
+      assert.equal(g.abyss.units[0].max,expectedUnit,"corsairBoss Abyss unit 0 HP");
+      assert.equal(g.abyss.units[1].max,expectedUnit,"corsairBoss Abyss unit 1 HP");
+      const saved=w.Abyss.checkpoint(g);
+      w.Abyss.clear(g);g.enemies=[];
+      w.Abyss.resume(g,saved);
+      assert.equal(g.abyss.units[0].max,expectedUnit,"corsairBoss Abyss resume HP");
+    }else{
+      assert.equal(e.maxHp,Math.round(expectedBar1*bar2Ratio),`${type} bar 2 HP`);
+    }
+  }
+
+  // Non-target special enemies are never scaled by bossHpMult
+  g.loadFloor(10);
+  for(const type of ["irkClone","condemnedBoss","anomalyBoss"]){
+    const x=g.spawnEnemy(type,280,200);
+    assert.equal(x.bossHpMult,undefined,`${type} must not get bossHpMult`);
+  }
+
+  // Codex bosses tab shows all 8 multipliers
+  g.modals.open("codex",{tab:"bosses"});
+  for(const tag of ["PV ×1.5","PV ×2.0","PV ×2.5","PV ×3.0","PV ×3.5","PV ×4.0","PV ×4.5","PV ×5.0"]){
+    assert(modal.innerHTML.includes(tag),`Codex missing ${tag}`);
+  }
+  g.modals.close();
+
+  console.log("OK | 5.24.0: Vida dos chefes multiplicada por setor (F5..F40: ×1.5, ×2.0, ×2.5, ×3.0, ×3.5, ×4.0, ×4.5, ×5.0), barras/Abismo/resume, idempotência e Codex");
+}
+
 async function run(){
+  bossHpScaling5240();
   await keysAndCardsHardening5230();
   await mapAndRoomFixes5220();
   await attributeScaling5210();

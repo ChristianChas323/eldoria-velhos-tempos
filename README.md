@@ -1,14 +1,22 @@
-# Eldoria • Velhos Tempos 5.23.0
+# Eldoria • Velhos Tempos 5.24.0
 
-## [▶ Jogar Eldoria 5.23.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.23.0) · [📲 Baixar App Android (.APK)](https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk)
+## [▶ Jogar Eldoria 5.24.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.24.0) · [📲 Baixar App Android (.APK)](https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem quatro setores com dez andares cada (40/100 andares).
 
 - **App Android oficial (.APK):** baixe direto pelo [GitHub Releases](https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk) — atualizações futuras chegam automaticamente pelo GitHub sem precisar reinstalar o aplicativo (sincronização delta por SHA-256 + modo offline completo).
 - **iPhone / iPad ou PWA no navegador:** toque em **📲 Instalar** no topo da página para abrir a **Central do App**. No Safari (iOS), escolha **Compartilhar → Adicionar à Tela de Início**; no Chrome/Edge (Android/PC), use **Instalar Agora**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v5.23.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v5.24.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## Vida dos Chefes Multiplicada por Setor · 5.24.0
+
+**1 de janeiro de 2027** · Todos os chefes de andar 5 e andar 10 receberam multiplicador progressivo de vida por setor via `Fights.bossHpMult(floor)` (aplicado de forma idempotente em `Fights.attach`, escalando também todas as barras extras, Rendall X e as fases/checkpoints do Abismo nos andares 35 e 40, sem alterar escoltas, clones nem inimigos comuns):
+
+- **Andares 5 (`+0,5×` por setor):** Setor 1 (Irk, 5F) **`×1.5`**, Setor 2 (Capitão Corrupto, 15F) **`×2.5`**, Setor 3 (Tirano Glacial, 25F) **`×3.5`**, Setor 4 (Leviatã das Portas, 35F) **`×4.5`**.
+- **Andares 10 (`+1,0×` por setor):** Setor 1 (Malakor, 10F) **`×2.0`**, Setor 2 (Barão Sanguinário, 20F) **`×3.0`**, Setor 3 (Rendall, 30F) **`×4.0`**, Setor 4 (Corsário Distorcido, 40F) **`×5.0`**.
+- **Codex atualizado:** a aba **Chefes & Rendall** agora exibe os multiplicadores de vida de todos os 8 chefes, incluindo Leviatã das Portas e Corsário Distorcido.
 
 ## Chaves, Cartões & Terminais Blindados · 5.23.0
 
