@@ -3,7 +3,7 @@
   "name": "Eldoria: Velhos Tempos",
   "short_name": "Eldoria",
   "description": "Explore 40 andares com 12 heróis, 22 técnicas especiais na taverna e quatro tavernas. Jogue sozinho ou em grupo de até 4 jogadores, com atualizações automáticas pelo GitHub.",
-  "version": "5.25.0",
+  "version": "5.26.0",
   "start_url": "./?source=pwa",
   "scope": "./",
   "display_override": [
@@ -22,19 +22,19 @@
   ],
   "icons": [
     {
-      "src": "./icon-192.png?v=5.25.0",
+      "src": "./icon-192.png?v=5.26.0",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png?v=5.25.0",
+      "src": "./icon-512.png?v=5.26.0",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-maskable-512.png?v=5.25.0",
+      "src": "./icon-maskable-512.png?v=5.26.0",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -47,7 +47,7 @@
       "url": "./?open=online&source=shortcut",
       "icons": [
         {
-          "src": "./icon-192.png?v=5.25.0",
+          "src": "./icon-192.png?v=5.26.0",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -59,7 +59,7 @@
       "url": "./?open=minigames&source=shortcut",
       "icons": [
         {
-          "src": "./icon-192.png?v=5.25.0",
+          "src": "./icon-192.png?v=5.26.0",
           "sizes": "192x192",
           "type": "image/png"
         }

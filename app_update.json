@@ -1,14 +1,14 @@
 {
   "repo": "ChristianChas323/eldoria-velhos-tempos",
-  "versionCode": 57,
-  "versionName": "5.25.0",
+  "versionCode": 58,
+  "versionName": "5.26.0",
   "minNativeVersionCode": 51,
-  "notes": "Baltazar Grayskin ganhou o visual Obsidiana, novos passos e combos, finalizações com ataques básicos e duas cenas em repouso. Escolha a skin na seleção de personagens.",
+  "notes": "Radar de atributos, pontos por nível, conversões e inimigos com progressão pelos quatro setores.",
   "pagesBaseUrl": "https://christianchas323.github.io/eldoria-velhos-tempos/",
   "rawBaseUrl": "https://raw.githubusercontent.com/ChristianChas323/eldoria-velhos-tempos/main/",
   "apkUrl": "https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk",
   "totalFiles": 77,
-  "totalBytes": 41292567,
+  "totalBytes": 41321523,
   "files": {
     "apple-touch-icon.png": {
       "sha256": "ffad737b56adfcd526b9be913ae19d9ac962f13a40d681b413544bc76ec6d067",
@@ -55,11 +55,11 @@
       "size": 299240
     },
     "index.html": {
-      "sha256": "c9616bf2bc2165e10394e1555361388e454c7bd8dc727a8c9feab33beb6a5001",
-      "size": 7514014
+      "sha256": "25baefcd1593a75fdae338e5df61c9875615a520152f899f6e174cbcad13a359",
+      "size": 7542970
     },
     "manifest.webmanifest": {
-      "sha256": "7ba5b56ff4a4657d403fa89dab76ca358fa506bc6ac64e10afaf2ff39d7bc71e",
+      "sha256": "0a70a55308d6ed1ebcd7e36f5f4699c023041777fbbdfe9b6c1595b67e26ee5a",
       "size": 1637
     },
     "media/abismo.mp3": {

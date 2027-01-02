@@ -1,14 +1,24 @@
-# Eldoria • Velhos Tempos 5.25.0
+# Eldoria • Velhos Tempos 5.26.0
 
-## [▶ Jogar Eldoria 5.25.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.25.0) · [📲 Baixar App Android (.APK)](https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk)
+## [▶ Jogar Eldoria 5.26.0](https://christianchas323.github.io/eldoria-velhos-tempos/?v=5.26.0) · [📲 Baixar App Android (.APK)](https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk)
 
 Entre em **Conta** para recuperar seu progresso. Escolha **Jogar**, selecione a dupla e clique em **Entrar na Dungeon**. A campanha tem quatro setores com dez andares cada (40/100 andares).
 
 - **App Android oficial (.APK):** baixe direto pelo [GitHub Releases](https://github.com/ChristianChas323/eldoria-velhos-tempos/releases/latest/download/Eldoria_Velhos_Tempos.apk) — atualizações futuras chegam automaticamente pelo GitHub sem precisar reinstalar o aplicativo (sincronização delta por SHA-256 + modo offline completo).
 - **iPhone / iPad ou PWA no navegador:** toque em **📲 Instalar** no topo da página para abrir a **Central do App**. No Safari (iOS), escolha **Compartilhar → Adicionar à Tela de Início**; no Chrome/Edge (Android/PC), use **Instalar Agora**.
 - Para jogar em grupo, abram a mesma versão. Em **Online (Salas)**, criem uma sala ou entrem pelo código.
-- Confira se aparece **v5.25.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
+- Confira se aparece **v5.26.0** no menu. Se ainda aparecer uma versão anterior, reabra o link e atualize a página. Evite apagar os dados do site, que podem incluir seu progresso.
 - Para jogar a partir de um arquivo, [baixe o jogo](https://github.com/ChristianChas323/eldoria-velhos-tempos/archive/refs/heads/main.zip), extraia o ZIP e abra **index.html**. Mantenha as pastas **assets** e **media** junto ao arquivo. Os dados locais ficam separados dos da página instalada. Faça o backup da conta antes de mudar de endereço.
+
+## Atributos e progressão · 5.26.0
+
+Abra o inventário com **B** e entre em **Atributos**. O radar **Investimento** compara os pontos aplicados com o rendimento. Em **Totais**, confira o valor bruto e o resultado depois dos limites. O traço lilás liga os eixos quando o excedente de um aumenta outro. Por exemplo, cada 1% de armadura além de 55% vale 3 PV máximos antes dos modificadores de vida.
+
+- Cada personagem começa com 1 ponto de atributo (PA) e ganha mais 1 por nível. Os pontos de habilidade (PH) continuam separados. Emília tem eixos próprios de cura, alcance, proteção e foco clínico.
+- Escolha o passo de 1 ou 5 PA. Use **+** e **−** para testar, **Zerar** para redistribuir e **Confirmar** para salvar gratuitamente. **Desfazer** descarta a prévia. Aumentar o máximo de vida não cura o personagem.
+- Os primeiros 12 PA por eixo rendem 100%. Do 13º ao 24º rendem 50%, do 25º ao 48º rendem 25% e os seguintes rendem 12,5%. A ficha separa os efeitos de nível, equipamentos, talentos e PA e mostra o que muda antes da confirmação.
+- Cada setor libera 25 níveis cumulativos. Os tetos nos andares 1–10, 11–20, 21–30 e 31–40 são 25, 50, 75 e 100. Ao atingir o teto, a experiência volta a contar ao liberar o próximo setor. Campanhas anteriores conservam nível e progresso proporcional de XP e recebem os PA correspondentes.
+- As criaturas têm nível por andar e ganham vida e dano extras com o avanço. Elites e chefes atingem os níveis altos da faixa mais cedo. A vida dos chefes mantém a curva própria de cada encontro. Em grupo, o anfitrião valida a distribuição de cada jogador.
 
 ## Baltazar Grayskin · 5.25.0
 

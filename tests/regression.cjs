@@ -6004,7 +6004,119 @@ async function baltazar525(){
   console.log("OK | Baltazar · dois trajes na mesma sala e transformação parcial de P2 sincronizada");
 }
 
+async function radar526(){
+  const ctx=start(),{g,w,modal}=ctx,P=w.Progression,act=(...args)=>click54(ctx,...args);
+  const blank=()=>Array(8).fill(0);
+  const open=()=>{g.modals.open("equip");act("ar-page",{page:"stats"});};
+  for(const id of Object.keys(w.HERO_DEFS)){
+    const h=new w.Hero(id,210,200,false);
+    g.heroes=[h];g.activeIdx=0;g.generalBag=[];
+    h.bag=[];
+    assert.equal(P.points(h),1);
+    const initial=h.skills.points,oldHp=h.hp;
+    h.gainXp(50000,g);
+    assert.equal(h.level,25);assert.equal(h.hp,oldHp);assert.equal(h.skills.points,initial+24);
+    open();
+    const old=JSON.stringify(h.stats);
+    assert(modal.innerHTML.includes("Ficha completa")&&!modal.innerHTML.includes("Aplicar e equipar"));
+    assert(!/NaN|undefined|Infinity/.test(modal.innerHTML),id);
+    act("ar-rd-step",{value:5});
+    act("ar-rd-adjust",{idx:1,dir:1});
+    assert.equal(P.points(h),25);assert.equal(g.modals.rdDraft[1],5);
+    assert.equal(JSON.stringify(h.stats),old);
+    act("ar-rd-back");assert.equal(g.modals.rdDraft[1],0);
+    act("ar-rd-adjust",{idx:1,dir:1});
+    act("ar-rd-confirm");
+    assert.equal(P.points(h),20);assert.equal(h.skills.points,initial+24);
+    assert.equal(h.hp,oldHp);
+    if(id==="emilia"){assert.equal(h.stats.dosePlus,3);assert(modal.innerHTML.includes("Cura por dose"));}
+    else assert(h.stats.atk>JSON.parse(old).atk,id);
+    act("ar-rd-graph",{value:"stats"});
+    assert(modal.innerHTML.includes("Radar de atributos totais"));
+    act("ar-rd-clear");act("ar-rd-confirm");assert.equal(P.points(h),25);
+    act("ar-page",{page:"gear"});assert(modal.innerHTML.includes("Aplicar e equipar"));
+    g.modals.close();
+  }
+  console.log("OK | Atributos · radar, prévia, confirmação e redistribuição para todos os protagonistas, incluindo cura da Emília");
+  {
+    const t=arena460("dravok"),{g,h,w}=t;
+    h.gainXp(50000,g);
+    const a=[0,0,25,0,0,0,0,0],empty=blank().join(),before=h.hp;
+    for(const bad of [[-1,1,0,0,0,0,0,0],[26,...a.slice(1)],[],[1.5,...blank().slice(1)],null,"0,0,1,0,0,0,0,0"]){
+      assert(w.Arsenal.apply(g,0,{training:bad,previous:empty}).includes("inválida"));
+      assert.equal(P.points(h),25);
+    }
+    assert.equal(P.effect(12),12);assert.equal(P.effect(24),18);assert.equal(P.effect(48),24);assert.equal(P.effect(56),25);
+    w.Arsenal.apply(g,0,{training:a,previous:empty});assert.equal(P.points(h),0);
+    assert(h.stats.armorPct===55&&h.stats.armorLife>0&&h.stats.overflow.armorPct);
+    assert.equal(h.hp,before);
+    assert(w.Arsenal.apply(g,0,{training:blank(),previous:empty}).includes("mudou"));
+    assert.equal(P.points(h),0);
+    g.modals.open("equip");click54(t,"ar-page",{page:"stats"});click54(t,"ar-rd-graph",{value:"stats"});
+    assert(t.modal.innerHTML.includes("→ 55%"));assert(!/NaN|undefined|Infinity/.test(t.modal.innerHTML));
+    g.modals.close();
+    const save=JSON.parse(JSON.stringify(g._buildSaveDataObject()));
+    const again=gameContext().g;assert(again.loadSavedRun(save));
+    const resumed=again.heroes[0];
+    assert.equal(P.allocation(resumed).join(),a.join());assert.equal(resumed.stats.maxHp,h.stats.maxHp);
+    delete save.heroes[0].skills.training;delete save.heroes[0].skills.rankSector;
+    Object.assign(save.heroes[0],{level:7,xp:300,xpNext:600});
+    const legacy=gameContext().g;assert(legacy.loadSavedRun(save));
+    assert.equal(legacy.heroes[0].skills.rankOrigin,7);
+    assert.equal(P.growth(7,7),6);assert.equal(P.growth(100,7),P.growth(100));
+    assert.equal(P.points(legacy.heroes[0]),7);assert.equal(legacy.heroes[0].xp,P.need(7)/2);
+    console.log("OK | Atributos · limites, conversão de armadura em vida sem curar, orçamento, revisão, salvamento e XP legado");
+  }
+  {
+    const {g,h}=arena460("kirk");
+    let last=0,hp=0,dmg=0;
+    for(let f=1;f<=40;f++){
+      g.loadFloor(f);assert.equal(P.cap(h),Math.ceil(f/10)*25);
+      const e=g.spawnEnemy("skeleton",300,210);
+      assert(e.level>last&&e.maxHp>hp&&e.dmg>=dmg,"nível e escala do andar "+f);
+      last=e.level;hp=e.maxHp;dmg=e.dmg;
+      P.scale(e,40);assert.equal(e.maxHp,hp);assert.equal(e.dmg,dmg);
+      for(const row of g.zones.flatMap(z=>z.waves.flat())){
+        const def=w.ENEMY_DEFS[row.type];if(def?.noLoot)continue;
+        h.gainXp(P.reward({def,isElite:!!row.elite},f),null);
+      }
+      if(!(f%10))assert.equal(h.level,f*2.5,"XP das ondas do setor "+f/10);
+    }
+    assert.equal(last,100);assert.equal(P.points(h),100);
+    h.gainXp(300000,g);assert.equal(h.level,100);assert.equal(h.xp,0);
+    assert(P.rank(15,false,true)>P.rank(15,true,false));assert(P.rank(15,true,false)>P.rank(15));
+    console.log("OK | Campanha · ondas de 40 andares, tetos 25/50/75/100 e escala crescente de inimigos sem duplicação");
+  }
+  const host=gameContext(),guest=gameContext(),aNet=host.g.netCoop,bNet=guest.g.netCoop;
+  try{
+    host.g.selectedHeroId="dravok";host.g.startNewRun();
+    await aNet.createRoom({isPublic:false});await until(()=>aNet.status==="playing","sala de atributos");
+    bNet.setMyHero("kirk");await bNet.joinRoom(aNet.roomCode);await until(()=>bNet.status==="playing","P2 na ficha");
+    const [h,p]=host.g.heroes;
+    h.skills.training=[1,0,0,0,0,0,0,0];h.recalcStats();
+    p.gainXp(5000,host.g);
+    const enemy=host.g.spawnEnemy("skeleton",220,210);
+    aNet.tick(.11);
+    await until(()=>guest.g.heroes[1]?.level===25&&guest.g.heroes[1]?.xpNext===p.xpNext,"XP sincronizado");
+    const {g,modal}=guest;
+    assert(!g.heroes[0].skills.training);
+    g.modals.open("equip");click54(guest,"tab-hero",{idx:1});click54(guest,"ar-page",{page:"stats"});
+    click54(guest,"ar-rd-adjust",{idx:0,dir:1});click54(guest,"ar-rd-confirm");
+    await until(()=>p.skills.training?.[0]===1,"confirmar no anfitrião");
+    aNet.tick(.12);
+    await until(()=>g.heroes[1]?.skills.training?.[0]===1,"confirmação no cliente");
+    assert.equal(g.heroes[1].stats.maxHp,p.stats.maxHp);
+    assert(modal.innerHTML.includes("24 PA livres"));
+    const se=g.enemies.find(e=>e.uid===enemy.uid);assert(se&&se.level===enemy.level&&se.dmg===enemy.dmg);
+    host.g.handleOnlineGuestRpc(1,{act:"armory",data:{training:[99,0,0,0,0,0,0,0],previous:p.skills.training.join()}});
+    assert.equal(P.points(p),24);
+    click54(guest,"tab-hero",{idx:0});assert(!modal.innerHTML.includes("Ficha completa"));
+  }finally{bNet.leaveRoom(true,true);aNet.leaveRoom(true,true);}
+  console.log("OK | Atributos online · confirmação no anfitrião, orçamento, privacidade de P1, sincronização de P2 e dos inimigos");
+}
+
 async function run(){
+  await radar526();
   await baltazar525();
   bossHpScaling5240();
   await keysAndCardsHardening5230();
